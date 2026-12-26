@@ -4,6 +4,11 @@ import type powerbi from "powerbi-visuals-api";
 import { createEmptyDataCache, mapDataViewToRows } from "../src/dataMapper";
 import { InteractivityController } from "../src/interactivity";
 import {
+  checkGgbiProLicense,
+  notifyProFeatureBlocked,
+  PRO_PRESETS
+} from "../src/licensing";
+import {
   DATA_REDUCTION_DEFAULTS,
   getDataReductionSettings,
   toGGSpec,
@@ -67,13 +72,20 @@ function createMockHost(options?: {
     hide: vi.fn()
   };
   const fetchMoreData = vi.fn().mockReturnValue(options?.fetchMoreResult ?? false);
+  let onSelectCallback: ((ids: powerbi.extensibility.ISelectionId[]) => void) | null = null;
+  const registerOnSelectCallback = vi.fn(
+    (cb: (ids: powerbi.extensibility.ISelectionId[]) => void) => {
+      onSelectCallback = cb;
+    }
+  );
 
   const selectionManager = {
     select,
     clear,
     showContextMenu,
     hasSelection: () => selected.length > 0,
-    getSelectionIds: () => [...selected]
+    getSelectionIds: () => [...selected],
+    registerOnSelectCallback
   };
 
   const host = {
@@ -113,7 +125,11 @@ function createMockHost(options?: {
     clear,
     showContextMenu,
     tooltipService,
-    fetchMoreData
+    fetchMoreData,
+    registerOnSelectCallback,
+    triggerBookmarkRestore: (ids: powerbi.extensibility.ISelectionId[]) => {
+      onSelectCallback?.(ids);
+    }
   };
 }
 
@@ -282,9 +298,9 @@ describe("dataMapper", () => {
 });
 
 describe("settings", () => {
-  it("exposes all 7 formatting cards and clamps numeric/enum inputs safely", () => {
+  it("exposes all 8 formatting cards and clamps numeric/enum inputs safely", () => {
     const model = new VisualFormattingSettingsModel();
-    expect(model.cards).toHaveLength(7);
+    expect(model.cards).toHaveLength(8);
 
     model.repelConfigCard.force.value = -5;
     model.repelConfigCard.forcePull.value = Number.NaN;
@@ -304,6 +320,29 @@ describe("settings", () => {
     const reduction = getDataReductionSettings(model);
     expect(reduction.maxRows).toBe(DATA_REDUCTION_DEFAULTS.maxMaxRows);
     expect(reduction.canvasThreshold).toBe(DATA_REDUCTION_DEFAULTS.minCanvasThreshold);
+  });
+
+  it("applies valid Dual-Mode Grammar JSON overrides and ignores malformed JSON safely", () => {
+    const model = new VisualFormattingSettingsModel();
+    model.chartConfigCard.preset.value = { value: "scatter_repel", displayName: "Scatter" };
+    model.chartConfigCard.theme.value = { value: "minimal", displayName: "Minimal" };
+    model.chartConfigCard.palette.value = { value: "viridis", displayName: "Viridis" };
+    model.chartConfigCard.grammarSpecJson.value = JSON.stringify({
+      preset: "pca_umap_biplot",
+      theme: "classic",
+      palette: "okabe_ito"
+    });
+
+    const overridden = toGGSpec(model);
+    expect(overridden.preset).toBe("pca_umap_biplot");
+    expect(overridden.theme).toBe("classic");
+    expect(overridden.palette).toBe("okabe_ito");
+
+    model.chartConfigCard.grammarSpecJson.value = "{not valid json";
+    const fallback = toGGSpec(model);
+    expect(fallback.preset).toBe("scatter_repel");
+    expect(fallback.theme).toBe("minimal");
+    expect(fallback.palette).toBe("viridis");
   });
 });
 
@@ -379,6 +418,29 @@ describe("InteractivityController", () => {
     expect(panel).not.toBeNull();
     expect(panel.style.backgroundColor).toBe("rgb(0, 0, 0)");
     expect(title.style.color).toBe("rgb(0, 255, 255)");
+  });
+
+  it("restores selection state and triggers re-render via bookmark registerOnSelectCallback", () => {
+    const { selectionManager, registerOnSelectCallback, triggerBookmarkRestore } =
+      createMockHost();
+    const ctrl = new InteractivityController(selectionManager as never);
+    const onChanged = vi.fn();
+    ctrl.registerSelectionRestoreCallback(onChanged);
+    expect(registerOnSelectCallback).toHaveBeenCalledTimes(1);
+
+    const idA = makeSelectionId("bk-a");
+    const idB = makeSelectionId("bk-b");
+    triggerBookmarkRestore([idA, idB]);
+
+    expect(ctrl.isSelected(idA)).toBe(true);
+    expect(ctrl.isSelected(idB)).toBe(true);
+    expect(ctrl.hasActiveSelection()).toBe(true);
+    expect(onChanged).toHaveBeenCalledTimes(1);
+
+    triggerBookmarkRestore([]);
+    expect(ctrl.isSelected(idA)).toBe(false);
+    expect(ctrl.hasActiveSelection()).toBe(false);
+    expect(onChanged).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -507,7 +569,7 @@ describe("Visual integration", () => {
     visual.destroy();
   });
 
-  it("supports High Contrast mode and returns all 7 formatting cards", () => {
+  it("supports High Contrast mode and returns all 8 formatting cards", () => {
     const el = document.createElement("div");
     const { host, renderingFinished } = createMockHost({ isHighContrast: true });
     const visual = new Visual({ element: el, host: host as never });
@@ -527,9 +589,161 @@ describe("Visual integration", () => {
       "facetConfig-card",
       "clinicalConfig-card",
       "spcConfig-card",
+      "analyticsConfig-card",
       "dataReductionConfig-card"
     ]);
     expect(renderingFinished).toHaveBeenCalledTimes(1);
+    visual.destroy();
+  });
+
+  it("maps and renders Power BI Visual Calculations (ROWPAGES / RUNNINGSUM) columns cleanly", () => {
+    const el = document.createElement("div");
+    const { host, renderingStarted, renderingFinished, renderingFailed } = createMockHost();
+    const visual = new Visual({ element: el, host: host as never });
+
+    const visCalcDataView = makeTableDataView({
+      preset: "scatter_repel",
+      columns: [
+        { displayName: "ROWPAGES", queryName: "VisualCalc.ROWPAGES", roles: { x: true } },
+        { displayName: "RUNNINGSUM", queryName: "VisualCalc.RUNNINGSUM", roles: { y: true } },
+        { displayName: "Point Label", queryName: "t.label", roles: { label: true } }
+      ],
+      rows: [
+        [1, 10, "P1"],
+        [2, 25, "P2"],
+        [3, 45, "P3"]
+      ]
+    });
+
+    const mapped = mapDataViewToRows(visCalcDataView, host as never);
+    expect(mapped.columnLabels.x).toBe("ROWPAGES");
+    expect(mapped.columnLabels.y).toBe("RUNNINGSUM");
+    expect(mapped.rows).toHaveLength(3);
+
+    visual.update({
+      viewport: { width: 640, height: 400 },
+      dataViews: [visCalcDataView]
+    } as never);
+
+    expect(renderingStarted).toHaveBeenCalledTimes(1);
+    expect(renderingFinished).toHaveBeenCalledTimes(1);
+    expect(renderingFailed).not.toHaveBeenCalled();
+    expect(el.querySelector("svg")).not.toBeNull();
+    visual.destroy();
+  });
+
+  it("checks Pro license states cleanly and notifies only on Pro presets when unlicensed", async () => {
+    const flushPromises = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    // Active plan
+    const activeHost = {
+      licenseManager: {
+        getAvailableServicePlans: vi.fn().mockResolvedValue({
+          plans: [{ spIdentifier: "ggbi_pro_monthly", state: 1 }],
+          isLicenseUnsupportedEnv: false,
+          isLicenseInfoAvailable: true
+        }),
+        notifyFeatureBlocked: vi.fn().mockResolvedValue(true)
+      }
+    };
+    expect(await checkGgbiProLicense(activeHost as never)).toEqual({
+      hasProLicense: true,
+      isUnsupportedEnv: false,
+      isLicenseInfoAvailable: true
+    });
+
+    // Warning (grace period) plan counts as licensed
+    const warningHost = {
+      licenseManager: {
+        getAvailableServicePlans: vi.fn().mockResolvedValue({
+          plans: [{ spIdentifier: "ggbi_pro_monthly", state: 2 }],
+          isLicenseUnsupportedEnv: false,
+          isLicenseInfoAvailable: true
+        })
+      }
+    };
+    expect(await checkGgbiProLicense(warningHost as never)).toEqual({
+      hasProLicense: true,
+      isUnsupportedEnv: false,
+      isLicenseInfoAvailable: true
+    });
+
+    // Unsupported env (offline Desktop / PDF export) stays unblocked
+    const unsupportedHost = {
+      licenseManager: {
+        getAvailableServicePlans: vi.fn().mockResolvedValue({
+          plans: [],
+          isLicenseUnsupportedEnv: true,
+          isLicenseInfoAvailable: false
+        })
+      }
+    };
+    expect(await checkGgbiProLicense(unsupportedHost as never)).toEqual({
+      hasProLicense: true,
+      isUnsupportedEnv: true,
+      isLicenseInfoAvailable: false
+    });
+
+    // Missing licenseManager falls back gracefully
+    expect(await checkGgbiProLicense({} as never)).toEqual({
+      hasProLicense: true,
+      isUnsupportedEnv: true,
+      isLicenseInfoAvailable: false
+    });
+
+    // notifyProFeatureBlocked helper works safely
+    const notifyFn = vi.fn().mockResolvedValue(true);
+    notifyProFeatureBlocked({ licenseManager: { notifyFeatureBlocked: notifyFn } } as never, "roc_delong");
+    expect(notifyFn).toHaveBeenCalledTimes(1);
+    expect(PRO_PRESETS.has("scatter_repel")).toBe(false);
+    expect(PRO_PRESETS.has("pca_umap_biplot")).toBe(true);
+
+    // Visual integration: unlicensed triggers notifyFeatureBlocked on Pro preset, not Core 10
+    const { host } = createMockHost();
+    const visualNotify = vi.fn().mockResolvedValue(true);
+    const unlicensedHost = {
+      ...host,
+      licenseManager: {
+        getAvailableServicePlans: vi.fn().mockResolvedValue({
+          plans: [],
+          isLicenseUnsupportedEnv: false,
+          isLicenseInfoAvailable: true
+        }),
+        notifyFeatureBlocked: visualNotify
+      }
+    };
+    const el = document.createElement("div");
+    const visual = new Visual({ element: el, host: unlicensedHost as never });
+    await flushPromises();
+
+    visual.update({
+      viewport: { width: 640, height: 400 },
+      dataViews: [
+        makeTableDataView({
+          preset: "scatter_repel",
+          rows: [
+            [1, 2],
+            [2, 3]
+          ]
+        })
+      ]
+    } as never);
+    expect(visualNotify).not.toHaveBeenCalled();
+
+    visual.update({
+      viewport: { width: 640, height: 400 },
+      dataViews: [
+        makeTableDataView({
+          preset: "spc_control_suite",
+          rows: [
+            ["Jan", 10],
+            ["Feb", 12],
+            ["Mar", 11]
+          ]
+        })
+      ]
+    } as never);
+    expect(visualNotify).toHaveBeenCalledTimes(1);
     visual.destroy();
   });
 

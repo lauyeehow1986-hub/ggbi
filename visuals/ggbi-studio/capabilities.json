@@ -182,8 +182,33 @@
               {
                 "value": "spc_control_suite",
                 "displayName": "15. [SPC] Control Chart Suite"
+              },
+              {
+                "value": "corrplot_clustered",
+                "displayName": "16. [Analytics] Clustered Correlation Matrix"
+              },
+              {
+                "value": "pca_umap_biplot",
+                "displayName": "17. [Analytics] PCA / UMAP Biplot"
+              },
+              {
+                "value": "shap_beeswarm",
+                "displayName": "18. [Analytics] SHAP Beeswarm / Waterfall"
+              },
+              {
+                "value": "alluvial_mosaic",
+                "displayName": "19. [Analytics] Alluvial & Mosaic Plot"
+              },
+              {
+                "value": "hexbin_contour",
+                "displayName": "20. [Analytics] Hexbin & 2D Contour"
               }
             ]
+          }
+        },
+        "grammarSpecJson": {
+          "type": {
+            "text": true
           }
         },
         "theme": {
@@ -662,8 +687,124 @@
           }
         }
       }
+    },
+    "analyticsConfig": {
+      "properties": {
+        "correlationMethod": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "pearson",
+                "displayName": "Pearson (Linear)"
+              },
+              {
+                "value": "spearman",
+                "displayName": "Spearman (Rank)"
+              }
+            ]
+          }
+        },
+        "correlationLayout": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "full",
+                "displayName": "Full Matrix"
+              },
+              {
+                "value": "upper",
+                "displayName": "Upper Triangle"
+              },
+              {
+                "value": "lower",
+                "displayName": "Lower Triangle"
+              }
+            ]
+          }
+        },
+        "projectionMethod": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "pca",
+                "displayName": "PCA"
+              },
+              {
+                "value": "umap",
+                "displayName": "UMAP"
+              }
+            ]
+          }
+        },
+        "showConfidenceEllipses": {
+          "type": {
+            "bool": true
+          }
+        },
+        "shapMode": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "beeswarm",
+                "displayName": "Beeswarm"
+              },
+              {
+                "value": "waterfall",
+                "displayName": "Waterfall"
+              }
+            ]
+          }
+        },
+        "categoricalMode": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "alluvial",
+                "displayName": "Alluvial / Sankey"
+              },
+              {
+                "value": "mosaic",
+                "displayName": "Mosaic Plot"
+              }
+            ]
+          }
+        },
+        "densityMode": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "hexbin",
+                "displayName": "Hexbin"
+              },
+              {
+                "value": "contour",
+                "displayName": "2D Contour"
+              },
+              {
+                "value": "both",
+                "displayName": "Hexbin + Contour"
+              }
+            ]
+          }
+        },
+        "enableBrushLasso": {
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    },
+    "general": {
+      "properties": {
+        "filter": {
+          "type": {
+            "filter": {}
+          }
+        }
+      }
     }
   },
+  "supportsEmptyDataView": true,
   "supportsHighlight": true,
   "supportsKeyboardFocus": true,
   "supportsLandingPage": true,

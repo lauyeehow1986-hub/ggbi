@@ -66,6 +66,18 @@ export class InteractivityController {
     this.tooltipService = tooltipService;
   }
 
+  public registerSelectionRestoreCallback(onSelectionChanged: () => void): void {
+    if (typeof this.selectionManager.registerOnSelectCallback !== "function") {
+      return;
+    }
+    this.selectionManager.registerOnSelectCallback((ids: ISelectionId[]) => {
+      this.selectionVersion++;
+      this.selectedIds = Array.isArray(ids) ? ids.slice() : [];
+      this.rebuildKeyIndex();
+      onSelectionChanged();
+    });
+  }
+
   public isSelected(selectionId: ISelectionId): boolean {
     if (this.selectedIds.length === 0) {
       return false;

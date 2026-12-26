@@ -13,7 +13,12 @@ export type GGPreset =
   | "oncology_waterfall_swimmer"
   | "roc_delong"
   | "upset_plot"
-  | "spc_control_suite";
+  | "spc_control_suite"
+  | "corrplot_clustered"
+  | "pca_umap_biplot"
+  | "shap_beeswarm"
+  | "alluvial_mosaic"
+  | "hexbin_contour";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -117,6 +122,28 @@ export const DEFAULT_GG_SPC_CONFIG: GGSpcConfig = {
   cusumH: 4.0
 };
 
+export interface GGAnalyticsConfig {
+  correlationMethod: "pearson" | "spearman";
+  correlationLayout: "full" | "upper" | "lower";
+  projectionMethod: "pca" | "umap";
+  showConfidenceEllipses: boolean;
+  shapMode: "beeswarm" | "waterfall";
+  categoricalMode: "alluvial" | "mosaic";
+  densityMode: "hexbin" | "contour" | "both";
+  enableBrushLasso: boolean;
+}
+
+export const DEFAULT_GG_ANALYTICS_CONFIG: GGAnalyticsConfig = {
+  correlationMethod: "pearson",
+  correlationLayout: "full",
+  projectionMethod: "pca",
+  showConfidenceEllipses: true,
+  shapMode: "beeswarm",
+  categoricalMode: "alluvial",
+  densityMode: "hexbin",
+  enableBrushLasso: true
+};
+
 export interface GGSpec {
   preset: GGPreset;
   theme: GGThemeName;
@@ -127,9 +154,11 @@ export interface GGSpec {
   overdispersion: boolean;
   clusterMethod: "ward" | "complete" | "average" | "none";
   showRiskTable: boolean;
+  grammarSpecJson?: string;
   facet?: GGFacetConfig;
   clinical?: GGClinicalConfig;
   spc?: GGSpcConfig;
+  analytics?: GGAnalyticsConfig;
 }
 
 export const DEFAULT_GG_CLINICAL_CONFIG: GGClinicalConfig = {
@@ -164,12 +193,14 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   overdispersion: false,
   clusterMethod: "ward",
   showRiskTable: true,
+  grammarSpecJson: "",
   facet: {
     mode: "none",
     scales: "fixed"
   },
   clinical: DEFAULT_GG_CLINICAL_CONFIG,
-  spc: DEFAULT_GG_SPC_CONFIG
+  spc: DEFAULT_GG_SPC_CONFIG,
+  analytics: DEFAULT_GG_ANALYTICS_CONFIG
 };
 
 export interface GGAesMapping {

@@ -1,7 +1,10 @@
+import { parseGrammarJsonOverlay } from "@ggbi/analytics";
 import {
+  DEFAULT_GG_ANALYTICS_CONFIG,
   DEFAULT_GG_CLINICAL_CONFIG,
   DEFAULT_GG_SPC_CONFIG,
   DEFAULT_GG_SPEC,
+  type GGAnalyticsConfig,
   type GGClinicalConfig,
   type GGFacetConfig,
   type GGPaletteName,
@@ -33,7 +36,12 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "oncology_waterfall_swimmer",
   "roc_delong",
   "upset_plot",
-  "spc_control_suite"
+  "spc_control_suite",
+  "corrplot_clustered",
+  "pca_umap_biplot",
+  "shap_beeswarm",
+  "alluvial_mosaic",
+  "hexbin_contour"
 ]);
 
 const VALID_THEMES: ReadonlySet<GGThemeName> = new Set<GGThemeName>([
@@ -99,6 +107,32 @@ const VALID_SPC_RULE_SETS: ReadonlySet<GGSpcRuleSet> = new Set<GGSpcRuleSet>([
 ]);
 const VALID_SPC_DIRECTIONS: ReadonlySet<GGSpcImprovementDirection> =
   new Set<GGSpcImprovementDirection>(["neutral", "increase", "decrease"]);
+const VALID_CORR_METHODS: ReadonlySet<GGAnalyticsConfig["correlationMethod"]> = new Set([
+  "pearson",
+  "spearman"
+]);
+const VALID_CORR_LAYOUTS: ReadonlySet<GGAnalyticsConfig["correlationLayout"]> = new Set([
+  "full",
+  "upper",
+  "lower"
+]);
+const VALID_PROJECTION_METHODS: ReadonlySet<GGAnalyticsConfig["projectionMethod"]> = new Set([
+  "pca",
+  "umap"
+]);
+const VALID_SHAP_MODES: ReadonlySet<GGAnalyticsConfig["shapMode"]> = new Set([
+  "beeswarm",
+  "waterfall"
+]);
+const VALID_CATEGORICAL_MODES: ReadonlySet<GGAnalyticsConfig["categoricalMode"]> = new Set([
+  "alluvial",
+  "mosaic"
+]);
+const VALID_DENSITY_MODES: ReadonlySet<GGAnalyticsConfig["densityMode"]> = new Set([
+  "hexbin",
+  "contour",
+  "both"
+]);
 
 const VALID_DIRECTIONS: ReadonlySet<"both" | "x" | "y"> = new Set(["both", "x", "y"]);
 const VALID_SMOOTH: ReadonlySet<"none" | "ols" | "loess"> = new Set(["none", "ols", "loess"]);
@@ -168,7 +202,12 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "oncology_waterfall_swimmer", displayName: "Oncology Waterfall + Swimmer" },
       { value: "roc_delong", displayName: "ROC / PR Curve (DeLong)" },
       { value: "upset_plot", displayName: "UpSet Plot (Set Intersections)" },
-      { value: "spc_control_suite", displayName: "15. [SPC] Control Chart Suite" }
+      { value: "spc_control_suite", displayName: "15. [SPC] Control Chart Suite" },
+      { value: "corrplot_clustered", displayName: "16. [Analytics] Clustered Correlation Matrix" },
+      { value: "pca_umap_biplot", displayName: "17. [Analytics] PCA / UMAP Biplot" },
+      { value: "shap_beeswarm", displayName: "18. [Analytics] SHAP Beeswarm / Waterfall" },
+      { value: "alluvial_mosaic", displayName: "19. [Analytics] Alluvial & Mosaic Plot" },
+      { value: "hexbin_contour", displayName: "20. [Analytics] Hexbin & 2D Contour" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -212,9 +251,22 @@ export class ChartConfigCard extends FormattingSettingsCard {
     value: false
   });
 
+  grammarSpecJson = new formattingSettings.TextInput({
+    name: "grammarSpecJson",
+    displayName: "Grammar JSON Override",
+    value: "",
+    placeholder: "{\"preset\":\"pca_umap_biplot\"}"
+  });
+
   name = "chartConfig";
   displayName = "Grammar & Theme";
-  slices: Array<FormattingSettingsSlice> = [this.preset, this.theme, this.palette, this.coordFlip];
+  slices: Array<FormattingSettingsSlice> = [
+    this.preset,
+    this.theme,
+    this.palette,
+    this.coordFlip,
+    this.grammarSpecJson
+  ];
 }
 
 export class RepelConfigCard extends FormattingSettingsCard {
@@ -547,6 +599,95 @@ export class SpcConfigCard extends FormattingSettingsCard {
   ];
 }
 
+export class AnalyticsConfigCard extends FormattingSettingsCard {
+  correlationMethod = new formattingSettings.ItemDropdown({
+    name: "correlationMethod",
+    displayName: "Correlation Method",
+    items: [
+      { value: "pearson", displayName: "Pearson (Linear)" },
+      { value: "spearman", displayName: "Spearman (Rank)" }
+    ],
+    value: { value: "pearson", displayName: "Pearson (Linear)" }
+  });
+
+  correlationLayout = new formattingSettings.ItemDropdown({
+    name: "correlationLayout",
+    displayName: "Correlation Layout",
+    items: [
+      { value: "full", displayName: "Full Matrix" },
+      { value: "upper", displayName: "Upper Triangle" },
+      { value: "lower", displayName: "Lower Triangle" }
+    ],
+    value: { value: "full", displayName: "Full Matrix" }
+  });
+
+  projectionMethod = new formattingSettings.ItemDropdown({
+    name: "projectionMethod",
+    displayName: "Projection Method",
+    items: [
+      { value: "pca", displayName: "PCA" },
+      { value: "umap", displayName: "UMAP" }
+    ],
+    value: { value: "pca", displayName: "PCA" }
+  });
+
+  showConfidenceEllipses = new formattingSettings.ToggleSwitch({
+    name: "showConfidenceEllipses",
+    displayName: "Show Confidence Ellipses",
+    value: DEFAULT_GG_ANALYTICS_CONFIG.showConfidenceEllipses
+  });
+
+  shapMode = new formattingSettings.ItemDropdown({
+    name: "shapMode",
+    displayName: "SHAP Mode",
+    items: [
+      { value: "beeswarm", displayName: "Beeswarm" },
+      { value: "waterfall", displayName: "Waterfall" }
+    ],
+    value: { value: "beeswarm", displayName: "Beeswarm" }
+  });
+
+  categoricalMode = new formattingSettings.ItemDropdown({
+    name: "categoricalMode",
+    displayName: "Categorical Mode",
+    items: [
+      { value: "alluvial", displayName: "Alluvial / Sankey" },
+      { value: "mosaic", displayName: "Mosaic Plot" }
+    ],
+    value: { value: "alluvial", displayName: "Alluvial / Sankey" }
+  });
+
+  densityMode = new formattingSettings.ItemDropdown({
+    name: "densityMode",
+    displayName: "Density Mode",
+    items: [
+      { value: "hexbin", displayName: "Hexbin" },
+      { value: "contour", displayName: "2D Contour" },
+      { value: "both", displayName: "Hexbin + Contour" }
+    ],
+    value: { value: "hexbin", displayName: "Hexbin" }
+  });
+
+  enableBrushLasso = new formattingSettings.ToggleSwitch({
+    name: "enableBrushLasso",
+    displayName: "Enable Brush Lasso",
+    value: DEFAULT_GG_ANALYTICS_CONFIG.enableBrushLasso
+  });
+
+  name = "analyticsConfig";
+  displayName = "Analytics & Interactivity";
+  slices: Array<FormattingSettingsSlice> = [
+    this.correlationMethod,
+    this.correlationLayout,
+    this.projectionMethod,
+    this.showConfidenceEllipses,
+    this.shapMode,
+    this.categoricalMode,
+    this.densityMode,
+    this.enableBrushLasso
+  ];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   repelConfigCard = new RepelConfigCard();
@@ -554,6 +695,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   facetConfigCard = new FacetConfigCard();
   clinicalConfigCard = new ClinicalConfigCard();
   spcConfigCard = new SpcConfigCard();
+  analyticsConfigCard = new AnalyticsConfigCard();
   dataReductionCard = new DataReductionCard();
 
   cards = [
@@ -563,6 +705,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.facetConfigCard,
     this.clinicalConfigCard,
     this.spcConfigCard,
+    this.analyticsConfigCard,
     this.dataReductionCard
   ];
 }
@@ -574,15 +717,19 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const facet = model.facetConfigCard;
   const clinical = model.clinicalConfigCard;
   const spc = model.spcConfigCard;
+  const analytics = model.analyticsConfigCard;
   const rawTarget = spc.targetValue.value;
   const targetValue =
     typeof rawTarget === "number" && Number.isFinite(rawTarget) ? rawTarget : null;
+  const rawGrammarJson =
+    typeof chart.grammarSpecJson.value === "string" ? chart.grammarSpecJson.value : "";
 
-  return {
+  const baseSpec: GGSpec = {
     preset: asEnum(chart.preset.value?.value, VALID_PRESETS, DEFAULT_GG_SPEC.preset),
     theme: asEnum(chart.theme.value?.value, VALID_THEMES, DEFAULT_GG_SPEC.theme),
     palette: asEnum(chart.palette.value?.value, VALID_PALETTES, DEFAULT_GG_SPEC.palette),
     coordFlip: Boolean(chart.coordFlip.value),
+    grammarSpecJson: rawGrammarJson,
     repel: {
       enabled: Boolean(repel.enabled.value),
       force: clampNumber(repel.force.value, DEFAULT_GG_SPEC.repel.force, 0, 50),
@@ -671,8 +818,48 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
       ewmaL: clampNumber(spc.ewmaL.value, DEFAULT_GG_SPC_CONFIG.ewmaL, 1.0, 5.0),
       cusumK: clampNumber(spc.cusumK.value, DEFAULT_GG_SPC_CONFIG.cusumK, 0.1, 3.0),
       cusumH: clampNumber(spc.cusumH.value, DEFAULT_GG_SPC_CONFIG.cusumH, 1.0, 15.0)
+    },
+    analytics: {
+      correlationMethod: asEnum(
+        analytics.correlationMethod.value?.value,
+        VALID_CORR_METHODS,
+        DEFAULT_GG_ANALYTICS_CONFIG.correlationMethod
+      ),
+      correlationLayout: asEnum(
+        analytics.correlationLayout.value?.value,
+        VALID_CORR_LAYOUTS,
+        DEFAULT_GG_ANALYTICS_CONFIG.correlationLayout
+      ),
+      projectionMethod: asEnum(
+        analytics.projectionMethod.value?.value,
+        VALID_PROJECTION_METHODS,
+        DEFAULT_GG_ANALYTICS_CONFIG.projectionMethod
+      ),
+      showConfidenceEllipses: Boolean(analytics.showConfidenceEllipses.value),
+      shapMode: asEnum(
+        analytics.shapMode.value?.value,
+        VALID_SHAP_MODES,
+        DEFAULT_GG_ANALYTICS_CONFIG.shapMode
+      ),
+      categoricalMode: asEnum(
+        analytics.categoricalMode.value?.value,
+        VALID_CATEGORICAL_MODES,
+        DEFAULT_GG_ANALYTICS_CONFIG.categoricalMode
+      ),
+      densityMode: asEnum(
+        analytics.densityMode.value?.value,
+        VALID_DENSITY_MODES,
+        DEFAULT_GG_ANALYTICS_CONFIG.densityMode
+      ),
+      enableBrushLasso: Boolean(analytics.enableBrushLasso.value)
     }
   };
+
+  const overlay = parseGrammarJsonOverlay(
+    rawGrammarJson,
+    baseSpec as unknown as Record<string, unknown>
+  );
+  return overlay.spec as unknown as GGSpec;
 }
 
 export function getDataReductionSettings(

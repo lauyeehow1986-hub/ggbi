@@ -1,17 +1,22 @@
 import { reAdjustFacetBrackets, type GroupSignificanceSummary } from "@ggbi/clinical";
 import { computeFacetLayout, resolveTheme, type GGSpec } from "@ggbi/core";
+import { renderAlluvialMosaic } from "./alluvialMosaic";
 import { renderBlandAltman } from "./blandAltman";
 import { mountCanvasLayer } from "./canvasLayer";
+import { renderCorrplotClustered } from "./corrplotClustered";
 import { renderForestPlot } from "./forestPlot";
 import { renderFunnelConversion } from "./funnelConversion";
 import { renderFunnelSpiegelhalter } from "./funnelSpiegelhalter";
 import { renderHeatmapClustered } from "./heatmapClustered";
+import { renderHexbinContour } from "./hexbinContour";
 import { renderKaplanMeier } from "./kaplanMeier";
 import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
+import { renderPcaUmapBiplot } from "./pcaUmapBiplot";
 import { renderRaincloud } from "./raincloud";
 import { renderRidgeline } from "./ridgeline";
 import { renderRocDelong } from "./rocDelong";
 import { renderScatterRepel } from "./scatterRepel";
+import { renderShapBeeswarm } from "./shapBeeswarm";
 import {
   buildGroupSummaryFromRows,
   renderSignificanceBrackets
@@ -79,6 +84,16 @@ function dispatchPreset<TSelectionId>(
       return renderUpSetPlot(ctx);
     case "spc_control_suite":
       return renderSpcControlSuite(ctx);
+    case "corrplot_clustered":
+      return renderCorrplotClustered(ctx);
+    case "pca_umap_biplot":
+      return renderPcaUmapBiplot(ctx);
+    case "shap_beeswarm":
+      return renderShapBeeswarm(ctx);
+    case "alluvial_mosaic":
+      return renderAlluvialMosaic(ctx);
+    case "hexbin_contour":
+      return renderHexbinContour(ctx);
   }
 }
 
@@ -125,6 +140,8 @@ export function renderChart<TSelectionId = unknown>(
   const isCompact = viewport.width < 360 || viewport.height < 240;
   const hasCategoricalYLabels =
     spec.preset === "ridgeline" ||
+    spec.preset === "corrplot_clustered" ||
+    spec.preset === "shap_beeswarm" ||
     ((spec.preset === "raincloud" || spec.preset === "violin_beeswarm") && spec.coordFlip) ||
     (spec.preset === "bland_altman" &&
       rows.some(

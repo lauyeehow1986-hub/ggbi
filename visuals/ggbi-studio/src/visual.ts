@@ -7,6 +7,12 @@ import {
   type DataCache
 } from "./dataMapper";
 import { InteractivityController } from "./interactivity";
+import {
+  checkGgbiProLicense,
+  notifyProFeatureBlocked,
+  PRO_PRESETS,
+  type LicenseStatus
+} from "./licensing";
 import { renderChart } from "./renderers/index";
 import {
   getDataReductionSettings,
@@ -38,6 +44,7 @@ export class Visual implements IVisual {
   private lastFetchRequestedAtRowCount = -1;
   private fetchExhausted = false;
   private isDestroyed = false;
+  private licenseStatus: LicenseStatus | null = null;
 
   constructor(options?: VisualConstructorOptions) {
     if (!options) {
@@ -49,6 +56,17 @@ export class Visual implements IVisual {
     this.interactivity = new InteractivityController(
       options.host.createSelectionManager(),
       options.host.tooltipService
+    );
+    this.interactivity.registerSelectionRestoreCallback(() => {
+      this.renderCurrentState();
+    });
+    void checkGgbiProLicense(this.host).then(
+      (status) => {
+        if (!this.isDestroyed) {
+          this.licenseStatus = status;
+        }
+      },
+      () => undefined
     );
     this.formattingSettingsService = new FormattingSettingsService();
     this.formattingSettings = new VisualFormattingSettingsModel();
@@ -148,6 +166,16 @@ export class Visual implements IVisual {
   private renderCurrentState(): void {
     if (this.isDestroyed || !this.lastSpec || this.dataCache.rows.length === 0) {
       return;
+    }
+
+    if (
+      this.licenseStatus &&
+      this.licenseStatus.isLicenseInfoAvailable &&
+      !this.licenseStatus.isUnsupportedEnv &&
+      !this.licenseStatus.hasProLicense &&
+      PRO_PRESETS.has(this.lastSpec.preset)
+    ) {
+      notifyProFeatureBlocked(this.host, this.lastSpec.preset);
     }
 
     const rowsToRender =

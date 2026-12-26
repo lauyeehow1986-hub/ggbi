@@ -1,6 +1,7 @@
 import { createLinearScale, type GGDataRow } from "@ggbi/core";
 import type { RepelObstacle } from "@ggbi/repel";
 import { computeLoess, computeOls } from "@ggbi/stats";
+import { attachBrushLasso } from "./brushLasso";
 import {
   attachCanvasPointHitOverlay,
   drawCanvasPoints,
@@ -242,6 +243,19 @@ export function renderScatterRepel<TSelectionId>(
       });
       clipped.appendChild(circle);
     }
+  }
+
+  if (!useCanvas && spec.analytics?.enableBrushLasso !== false) {
+    attachBrushLasso(
+      panelGroup,
+      panelRect,
+      plotted.map((p) => ({
+        x: p.px,
+        y: p.py,
+        selectionId: p.row.selectionId
+      })),
+      callbacks
+    );
   }
 
   panelGroup.appendChild(clipped);
