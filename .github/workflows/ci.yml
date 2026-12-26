@@ -35,14 +35,14 @@ jobs:
       - name: Lint Power BI visual (eslint-plugin-powerbi-visuals)
         run: npm run lint
 
-      - name: Run Vitest suite
-        run: npm test
-
       - name: Verify mcp-server (install, audit, build)
         run: |
           npm --prefix mcp-server ci
           npm --prefix mcp-server audit --audit-level=moderate
           npm --prefix mcp-server run build
+
+      - name: Run Vitest suite
+        run: npm test
 
       - name: Export standalone certification snapshot & audit pbiviz
         run: |
