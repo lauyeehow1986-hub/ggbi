@@ -11,6 +11,9 @@ updates:
     labels:
       - "dependencies"
       - "autofix"
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-minor-patch:
         dependency-type: "development"
@@ -30,6 +33,9 @@ updates:
       - "dependencies"
       - "autofix"
       - "mcp-server"
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

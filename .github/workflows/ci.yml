@@ -38,6 +38,11 @@ jobs:
       - name: Run Vitest suite
         run: npm test
 
+      - name: Verify mcp-server (install, build)
+        run: |
+          npm --prefix mcp-server ci
+          npm --prefix mcp-server run build
+
       - name: Export standalone certification snapshot & audit pbiviz
         run: |
           node scripts/export-certification-branch.mjs --out "$RUNNER_TEMP/certification-export"
