@@ -1,0 +1,245 @@
+import type { GGPaletteName } from "./types.js";
+
+type RGB = readonly [number, number, number];
+
+export const PALETTE_NAMES: readonly GGPaletteName[] = [
+  "viridis",
+  "cividis",
+  "inferno",
+  "plasma",
+  "okabe_ito",
+  "rdbu"
+];
+
+/**
+ * Exact 8-color Okabe-Ito colorblind-safe qualitative palette (Okabe & Ito 2008 / Wong 2011).
+ */
+export const OKABE_ITO_COLORS: readonly string[] = [
+  "#e69f00",
+  "#56b4e9",
+  "#009e73",
+  "#f0e442",
+  "#0072b2",
+  "#d55e00",
+  "#cc79a7",
+  "#000000"
+];
+
+const VIRIDIS_STOPS: readonly RGB[] = [
+  [68, 1, 84],
+  [72, 36, 117],
+  [65, 68, 135],
+  [53, 95, 141],
+  [42, 120, 142],
+  [33, 145, 140],
+  [34, 168, 132],
+  [68, 191, 112],
+  [122, 209, 81],
+  [189, 223, 38],
+  [253, 231, 37]
+];
+
+const CIVIDIS_STOPS: readonly RGB[] = [
+  [0, 32, 77],
+  [0, 50, 110],
+  [42, 64, 108],
+  [72, 82, 107],
+  [97, 101, 111],
+  [124, 123, 120],
+  [151, 145, 121],
+  [179, 167, 114],
+  [208, 190, 99],
+  [235, 212, 77],
+  [255, 234, 70]
+];
+
+const INFERNO_STOPS: readonly RGB[] = [
+  [0, 0, 4],
+  [22, 11, 57],
+  [66, 10, 104],
+  [106, 23, 110],
+  [147, 38, 103],
+  [188, 55, 84],
+  [221, 81, 58],
+  [243, 118, 27],
+  [252, 165, 10],
+  [246, 215, 70],
+  [252, 255, 164]
+];
+
+const PLASMA_STOPS: readonly RGB[] = [
+  [13, 8, 135],
+  [65, 4, 157],
+  [106, 0, 168],
+  [143, 13, 164],
+  [177, 42, 144],
+  [204, 71, 120],
+  [225, 100, 98],
+  [242, 132, 75],
+  [252, 166, 54],
+  [252, 206, 37],
+  [240, 249, 33]
+];
+
+// ColorBrewer 11-class diverging RdBu palette (red -> neutral -> blue)
+const RDBU_STOPS: readonly RGB[] = [
+  [103, 0, 31],
+  [178, 24, 43],
+  [214, 96, 77],
+  [244, 165, 130],
+  [253, 219, 199],
+  [247, 247, 247],
+  [209, 229, 240],
+  [146, 197, 222],
+  [67, 147, 195],
+  [33, 102, 172],
+  [5, 48, 97]
+];
+
+const OKABE_ITO_STOPS: readonly RGB[] = [
+  [230, 159, 0],
+  [86, 180, 233],
+  [0, 158, 115],
+  [240, 228, 66],
+  [0, 114, 178],
+  [213, 94, 0],
+  [204, 121, 167],
+  [0, 0, 0]
+];
+
+const PALETTE_LUTS: Readonly<Record<GGPaletteName, readonly RGB[]>> = {
+  viridis: VIRIDIS_STOPS,
+  cividis: CIVIDIS_STOPS,
+  inferno: INFERNO_STOPS,
+  plasma: PLASMA_STOPS,
+  rdbu: RDBU_STOPS,
+  okabe_ito: OKABE_ITO_STOPS
+};
+
+const DEFAULT_DISCRETE_SAMPLES = 8;
+
+function clampByte(v: number): number {
+  if (!Number.isFinite(v)) {
+    return 0;
+  }
+  if (v <= 0) {
+    return 0;
+  }
+  if (v >= 255) {
+    return 255;
+  }
+  return Math.round(v);
+}
+
+function byteToHex(v: number): string {
+  return clampByte(v).toString(16).padStart(2, "0");
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  return `#${byteToHex(r)}${byteToHex(g)}${byteToHex(b)}`;
+}
+
+function clampUnit(t: number): number {
+  if (Number.isNaN(t)) {
+    return 0.5;
+  }
+  if (t <= 0) {
+    return 0;
+  }
+  if (t >= 1) {
+    return 1;
+  }
+  return t;
+}
+
+function wrapIndex(index: number, length: number): number {
+  if (length <= 0) {
+    return 0;
+  }
+  const safe = Number.isFinite(index) ? Math.trunc(index) : 0;
+  return ((safe % length) + length) % length;
+}
+
+function interpolateStops(stops: readonly RGB[], t: number): string {
+  const clamped = clampUnit(t);
+  const lastIdx = stops.length - 1;
+  if (lastIdx <= 0) {
+    const only = stops[0] ?? ([128, 128, 128] as const);
+    return rgbToHex(only[0], only[1], only[2]);
+  }
+  const scaled = clamped * lastIdx;
+  const lo = Math.floor(scaled);
+  const hi = Math.min(lastIdx, lo + 1);
+  const frac = scaled - lo;
+  const c0 = stops[lo];
+  const c1 = stops[hi];
+  const r = c0[0] + (c1[0] - c0[0]) * frac;
+  const g = c0[1] + (c1[1] - c0[1]) * frac;
+  const b = c0[2] + (c1[2] - c0[2]) * frac;
+  return rgbToHex(r, g, b);
+}
+
+/**
+ * Sample a continuous color from an offline perceptual/diverging LUT.
+ * Clamps `t` to `[0, 1]`; `NaN` maps cleanly to midpoint (`0.5`).
+ */
+export function getContinuousColor(palette: GGPaletteName, t: number): string {
+  const stops = PALETTE_LUTS[palette] ?? VIRIDIS_STOPS;
+  return interpolateStops(stops, t);
+}
+
+/**
+ * Sample a discrete category color.
+ * For `okabe_ito`, wraps modulo 8 across the exact Okabe-Ito swatch table.
+ * For continuous palettes, distributes `total` (default 8) evenly across `[0, 1]`
+ * and wraps `index` cleanly modulo `total`.
+ */
+export function getDiscreteColor(
+  palette: GGPaletteName,
+  index: number,
+  total?: number
+): string {
+  if (palette === "okabe_ito") {
+    return OKABE_ITO_COLORS[wrapIndex(index, OKABE_ITO_COLORS.length)];
+  }
+  const safeTotal =
+    total !== undefined && Number.isFinite(total) && Math.trunc(total) >= 1
+      ? Math.trunc(total)
+      : DEFAULT_DISCRETE_SAMPLES;
+  if (safeTotal === 1) {
+    return getContinuousColor(palette, 0.5);
+  }
+  const wrapped = wrapIndex(index, safeTotal);
+  return getContinuousColor(palette, wrapped / (safeTotal - 1));
+}
+
+/**
+ * Map a list of category labels to deterministic hex colors.
+ * Preserves first-seen order for unique categories and uses prototype-safe assignment.
+ */
+export function resolveCategoryColors(
+  palette: GGPaletteName,
+  categories: readonly string[]
+): Record<string, string> {
+  const unique: string[] = [];
+  const seen = new Set<string>();
+  for (const cat of categories) {
+    if (!seen.has(cat)) {
+      seen.add(cat);
+      unique.push(cat);
+    }
+  }
+  const result: Record<string, string> = {};
+  const total = unique.length;
+  for (let i = 0; i < total; i++) {
+    const key = unique[i];
+    const color = getDiscreteColor(palette, i, total);
+    Object.defineProperty(result, key, {
+      value: color,
+      enumerable: true,
+      writable: true,
+      configurable: true
+    });
+  }
+  return result;
+}

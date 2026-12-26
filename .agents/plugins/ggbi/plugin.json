@@ -1,0 +1,11 @@
+{
+  "name": "ggbi",
+  "displayName": "ggBI Power BI Visual Kit",
+  "description": "TypeScript MCP server (ggbi-mcp) for ggBI Grammar-of-Graphics, ggrepel-ts benchmarking, statistical oracles, Power BI capabilities scaffolding, R-to-ggBI migration analysis, and Microsoft certification auditing.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "List all 10 ggBI Power BI chart presets and their data roles",
+    "Benchmark ggrepel-ts layout on a 100-label clustered scatter plot",
+    "Audit visuals/ggbi-studio for Microsoft Power BI certification blockers"
+  ]
+}

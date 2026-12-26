@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "ggbi-mcp": {
+      "command": "node",
+      "args": [
+        "./mcp-server/dist/index.js"
+      ],
+      "env": {
+        "GGBI_WORKSPACE_ROOT": ".",
+        "NODE_ENV": "production"
+      }
+    }
+  }
+}

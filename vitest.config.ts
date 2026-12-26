@@ -1,0 +1,19 @@
+import { defineConfig } from "vitest/config";
+import path from "node:path";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@ggbi/core": path.resolve(__dirname, "packages/ggbi-core/src/index.ts"),
+      "@ggbi/repel": path.resolve(__dirname, "packages/ggbi-repel/src/index.ts"),
+      "@ggbi/stats": path.resolve(__dirname, "packages/ggbi-stats/src/index.ts")
+    }
+  },
+  test: {
+    include: [
+      "packages/*/tests/**/*.test.ts",
+      "visuals/*/tests/**/*.test.ts"
+    ],
+    environment: "node"
+  }
+});

@@ -1,0 +1,231 @@
+export type GGPreset =
+  | "scatter_repel"
+  | "funnel_spiegelhalter"
+  | "funnel_conversion"
+  | "heatmap_clustered"
+  | "raincloud"
+  | "ridgeline"
+  | "violin_beeswarm"
+  | "kaplan_meier"
+  | "forest_plot"
+  | "bland_altman";
+
+export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
+export type GGPaletteName = "viridis" | "cividis" | "inferno" | "plasma" | "okabe_ito" | "rdbu";
+export type GGScaleType = "linear" | "log10" | "sqrt" | "band" | "time";
+
+export interface GGFacetConfig {
+  mode: "none" | "wrap" | "grid";
+  ncol?: number;
+  scales?: "fixed" | "free" | "free_x" | "free_y";
+}
+
+export interface GGDataRow<TSelectionId = unknown> {
+  rowIndex: number;
+  x?: string | number | Date | null;
+  y?: number | null;
+  y2?: number | null;
+  color?: string | number | null;
+  size?: number | null;
+  label?: string | null;
+  labelPriority?: number | null;
+  facetRow?: string | null;
+  facetCol?: string | null;
+  tooltipExtras: Array<{ displayName: string; value: string }>;
+  selectionId: TSelectionId;
+}
+
+export interface GGRepelOptions {
+  enabled: boolean;
+  force: number;
+  forcePull: number;
+  boxPadding: number;
+  pointPadding: number;
+  maxOverlaps: number;
+  minSegmentLength: number;
+  direction: "both" | "x" | "y";
+  maxIter: number;
+  maxTimeMs: number;
+  seed: number;
+}
+
+export interface GGSpec {
+  preset: GGPreset;
+  theme: GGThemeName;
+  palette: GGPaletteName;
+  coordFlip: boolean;
+  repel: GGRepelOptions;
+  smoothMethod: "none" | "ols" | "loess";
+  overdispersion: boolean;
+  clusterMethod: "ward" | "complete" | "average" | "none";
+  showRiskTable: boolean;
+  facet?: GGFacetConfig;
+}
+
+export const DEFAULT_GG_SPEC: GGSpec = {
+  preset: "scatter_repel",
+  theme: "minimal",
+  palette: "viridis",
+  coordFlip: false,
+  repel: {
+    enabled: true,
+    force: 1.0,
+    forcePull: 1.0,
+    boxPadding: 4,
+    pointPadding: 4,
+    maxOverlaps: 10,
+    minSegmentLength: 6,
+    direction: "both",
+    maxIter: 1500,
+    maxTimeMs: 200,
+    seed: 42
+  },
+  smoothMethod: "none",
+  overdispersion: false,
+  clusterMethod: "ward",
+  showRiskTable: true,
+  facet: {
+    mode: "none",
+    scales: "fixed"
+  }
+};
+
+export interface GGAesMapping {
+  x?: string;
+  y?: string;
+  y2?: string;
+  ymin?: string;
+  ymax?: string;
+  xend?: string;
+  yend?: string;
+  color?: string;
+  fill?: string;
+  size?: string;
+  shape?: string;
+  alpha?: string;
+  label?: string;
+  labelPriority?: string;
+  group?: string;
+  facetRow?: string;
+  facetCol?: string;
+}
+
+export type GGStatType =
+  | "identity"
+  | "bin"
+  | "density"
+  | "boxplot"
+  | "smooth"
+  | "summary"
+  | "km"
+  | "funnel"
+  | "cluster"
+  | "bland_altman"
+  | "count";
+
+export interface GGStatSpec {
+  type: GGStatType;
+  params?: Readonly<Record<string, string | number | boolean | null>>;
+}
+
+export type GGGeomType =
+  | "point"
+  | "line"
+  | "path"
+  | "area"
+  | "ribbon"
+  | "bar"
+  | "col"
+  | "tile"
+  | "rect"
+  | "segment"
+  | "text"
+  | "text_repel"
+  | "label_repel"
+  | "violin"
+  | "boxplot"
+  | "density_ridge"
+  | "step"
+  | "error_bar"
+  | "hline"
+  | "vline"
+  | "abline"
+  | "rug";
+
+export interface GGGeomLayer {
+  id?: string;
+  geom: GGGeomType;
+  aes?: Partial<GGAesMapping>;
+  stat?: GGStatSpec;
+  position?: "identity" | "jitter" | "dodge" | "stack" | "fill";
+  params?: Readonly<Record<string, string | number | boolean | null>>;
+  visible?: boolean;
+  zIndex?: number;
+  seed?: number;
+}
+
+export interface GGCoordSpec {
+  type: "cartesian" | "flip" | "fixed";
+  xlim?: readonly [number, number];
+  ylim?: readonly [number, number];
+  clip?: boolean;
+  aspectRatio?: number;
+}
+
+export interface GGViewport {
+  width: number;
+  height: number;
+}
+
+export interface GGMargins {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface GGPanelRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface GGLayeredSpec {
+  preset?: GGPreset;
+  aes: GGAesMapping;
+  layers: readonly GGGeomLayer[];
+  scales?: {
+    x?: GGScaleType;
+    y?: Exclude<GGScaleType, "time">;
+    color?: GGPaletteName;
+    sizeRange?: readonly [number, number];
+  };
+  coord: GGCoordSpec;
+  facet: GGFacetConfig;
+  theme: GGThemeName;
+  palette: GGPaletteName;
+  repel?: Partial<GGRepelOptions>;
+  title?: string;
+  subtitle?: string;
+  caption?: string;
+  xLabel?: string;
+  yLabel?: string;
+}
+
+export interface HighContrastPalette {
+  isHighContrast: boolean;
+  background: string;
+  foreground: string;
+  foregroundNeutralSecondary?: string;
+  foregroundNeutralLight?: string;
+  hyperlink?: string;
+  tableAccent?: string;
+  good?: string;
+  neutral?: string;
+  bad?: string;
+  grid?: string;
+  axis?: string;
+  selection?: string;
+  muted?: string;
+}

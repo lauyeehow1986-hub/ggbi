@@ -1,0 +1,366 @@
+import type { GGDataRow } from "@ggbi/core";
+import powerbi from "powerbi-visuals-api";
+
+import DataView = powerbi.DataView;
+import DataViewMetadataColumn = powerbi.DataViewMetadataColumn;
+import DataViewTable = powerbi.DataViewTable;
+import DataViewTableRow = powerbi.DataViewTableRow;
+import ISelectionId = powerbi.extensibility.ISelectionId;
+import IVisualHost = powerbi.extensibility.visual.IVisualHost;
+
+export interface GGColumnLabels {
+  x?: string;
+  y?: string;
+  y2?: string;
+  color?: string;
+  size?: string;
+  label?: string;
+  facetRow?: string;
+  facetCol?: string;
+}
+
+export interface MappedDataView {
+  rows: GGDataRow<ISelectionId>[];
+  columnLabels: GGColumnLabels;
+  isSegmented: boolean;
+  totalRows: number;
+}
+
+export interface DataCache {
+  rows: GGDataRow<ISelectionId>[];
+  lastMergeIndex: number;
+  columnLabels: GGColumnLabels;
+  columnSignature: string;
+}
+
+export interface MapDataViewResult extends MappedDataView {
+  cache: DataCache;
+}
+
+interface RoleColumnIndices {
+  x: number;
+  y: number;
+  y2: number;
+  color: number;
+  size: number;
+  label: number;
+  labelPriority: number;
+  facetRow: number;
+  facetCol: number;
+  tooltips: number[];
+}
+
+interface SegmentWithMergeIndex {
+  lastMergeIndex?: number;
+}
+
+function getLastMergeIndex(dataView: DataView): number | undefined {
+  const segment = dataView.metadata?.segment as SegmentWithMergeIndex | undefined;
+  if (!segment || typeof segment !== "object") {
+    return undefined;
+  }
+  const idx = segment.lastMergeIndex;
+  if (typeof idx === "number" && Number.isFinite(idx) && idx >= 0) {
+    return Math.floor(idx);
+  }
+  return undefined;
+}
+
+function buildColumnSignature(columns: DataViewMetadataColumn[]): string {
+  return columns
+    .map((col) => {
+      const roles = col.roles
+        ? Object.keys(col.roles)
+            .filter((k) => col.roles?.[k])
+            .sort()
+            .join(",")
+        : "";
+      return `${col.queryName ?? col.displayName ?? ""}:${roles}`;
+    })
+    .join("|");
+}
+
+function indexColumns(columns: DataViewMetadataColumn[]): {
+  indices: RoleColumnIndices;
+  labels: GGColumnLabels;
+} {
+  const indices: RoleColumnIndices = {
+    x: -1,
+    y: -1,
+    y2: -1,
+    color: -1,
+    size: -1,
+    label: -1,
+    labelPriority: -1,
+    facetRow: -1,
+    facetCol: -1,
+    tooltips: []
+  };
+  const labels: GGColumnLabels = {};
+
+  for (let i = 0; i < columns.length; i++) {
+    const col = columns[i];
+    const roles = col?.roles;
+    if (!roles) {
+      continue;
+    }
+    const displayName = col.displayName ?? col.queryName ?? `Column ${i + 1}`;
+    if (roles["x"] && indices.x === -1) {
+      indices.x = i;
+      labels.x = displayName;
+    }
+    if (roles["y"] && indices.y === -1) {
+      indices.y = i;
+      labels.y = displayName;
+    }
+    if (roles["y2"] && indices.y2 === -1) {
+      indices.y2 = i;
+      labels.y2 = displayName;
+    }
+    if (roles["color"] && indices.color === -1) {
+      indices.color = i;
+      labels.color = displayName;
+    }
+    if (roles["size"] && indices.size === -1) {
+      indices.size = i;
+      labels.size = displayName;
+    }
+    if (roles["label"] && indices.label === -1) {
+      indices.label = i;
+      labels.label = displayName;
+    }
+    if (roles["labelPriority"] && indices.labelPriority === -1) {
+      indices.labelPriority = i;
+    }
+    if (roles["facetRow"] && indices.facetRow === -1) {
+      indices.facetRow = i;
+      labels.facetRow = displayName;
+    }
+    if (roles["facetCol"] && indices.facetCol === -1) {
+      indices.facetCol = i;
+      labels.facetCol = displayName;
+    }
+    if (roles["tooltips"]) {
+      indices.tooltips.push(i);
+    }
+  }
+
+  return { indices, labels };
+}
+
+function toFiniteNumber(value: unknown): number | null {
+  if (value === null || value === undefined || typeof value === "boolean") {
+    return null;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed.length === 0) {
+      return null;
+    }
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function toXValue(value: unknown): string | number | Date | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (value instanceof Date) {
+    return Number.isFinite(value.getTime()) ? value : null;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  if (typeof value === "boolean") {
+    return String(value);
+  }
+  return String(value);
+}
+
+function toColorValue(value: unknown): string | number | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (value instanceof Date) {
+    return Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : null;
+  }
+  return String(value);
+}
+
+function toStringOrNull(value: unknown): string | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (value instanceof Date) {
+    return Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : null;
+  }
+  if (typeof value === "number" && !Number.isFinite(value)) {
+    return null;
+  }
+  return String(value);
+}
+
+function formatTooltipValue(value: unknown): string {
+  if (value === null || value === undefined) {
+    return "—";
+  }
+  if (value instanceof Date) {
+    return Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : "—";
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      return "—";
+    }
+    return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(6)));
+  }
+  return String(value);
+}
+
+function buildSelectionId(
+  host: IVisualHost,
+  table: DataViewTable,
+  localRowIndex: number
+): ISelectionId {
+  return host.createSelectionIdBuilder().withTable(table, localRowIndex).createSelectionId();
+}
+
+function mapSingleRow(
+  rawRow: DataViewTableRow,
+  columns: DataViewMetadataColumn[],
+  indices: RoleColumnIndices,
+  table: DataViewTable,
+  host: IVisualHost,
+  localRowIndex: number,
+  globalRowIndex: number
+): GGDataRow<ISelectionId> {
+  const tooltipExtras: Array<{ displayName: string; value: string }> = [];
+  for (let t = 0; t < indices.tooltips.length; t++) {
+    const colIdx = indices.tooltips[t];
+    const col = columns[colIdx];
+    const displayName = col?.displayName ?? col?.queryName ?? `Tooltip ${t + 1}`;
+    tooltipExtras.push({
+      displayName,
+      value: formatTooltipValue(rawRow[colIdx])
+    });
+  }
+
+  return {
+    rowIndex: globalRowIndex,
+    x: indices.x >= 0 ? toXValue(rawRow[indices.x]) : null,
+    y: indices.y >= 0 ? toFiniteNumber(rawRow[indices.y]) : null,
+    y2: indices.y2 >= 0 ? toFiniteNumber(rawRow[indices.y2]) : null,
+    color: indices.color >= 0 ? toColorValue(rawRow[indices.color]) : null,
+    size: indices.size >= 0 ? toFiniteNumber(rawRow[indices.size]) : null,
+    label: indices.label >= 0 ? toStringOrNull(rawRow[indices.label]) : null,
+    labelPriority: indices.labelPriority >= 0 ? toFiniteNumber(rawRow[indices.labelPriority]) : null,
+    facetRow: indices.facetRow >= 0 ? toStringOrNull(rawRow[indices.facetRow]) : null,
+    facetCol: indices.facetCol >= 0 ? toStringOrNull(rawRow[indices.facetCol]) : null,
+    tooltipExtras,
+    selectionId: buildSelectionId(host, table, localRowIndex)
+  };
+}
+
+export function createEmptyDataCache(): DataCache {
+  return {
+    rows: [],
+    lastMergeIndex: -1,
+    columnLabels: {},
+    columnSignature: ""
+  };
+}
+
+export function mapDataViewToRows(
+  dataView: DataView,
+  host: IVisualHost,
+  prevCache?: DataCache
+): MapDataViewResult {
+  const table = dataView?.table;
+  const columns = table?.columns ?? [];
+  const rawRows = table?.rows ?? [];
+  const isSegmented = Boolean(dataView?.metadata?.segment);
+  const rawLastMergeIndex = getLastMergeIndex(dataView);
+  const columnSignature = buildColumnSignature(columns);
+  const { indices, labels } = indexColumns(columns);
+
+  const canContinueCache =
+    Boolean(prevCache) &&
+    prevCache!.rows.length > 0 &&
+    prevCache!.columnSignature === columnSignature &&
+    rawLastMergeIndex !== undefined;
+
+  let mergedRows: GGDataRow<ISelectionId>[];
+  let nextLastMergeIndex: number;
+
+  if (canContinueCache && prevCache && rawLastMergeIndex !== undefined) {
+    mergedRows = prevCache.rows.slice();
+    const isAggregatedBatch = rawRows.length > rawLastMergeIndex + 1;
+
+    if (isAggregatedBatch) {
+      // Power BI aggregateSegments=true sends rows [0..N-1] with lastMergeIndex marking the prior tail.
+      const startIndex = Math.min(rawRows.length, rawLastMergeIndex + 1);
+      for (let i = startIndex; i < rawRows.length; i++) {
+        const rawRow = rawRows[i];
+        if (!Array.isArray(rawRow)) {
+          continue;
+        }
+        mergedRows.push(mapSingleRow(rawRow, columns, indices, table!, host, i, i));
+      }
+      nextLastMergeIndex = rawRows.length - 1;
+    } else if (rawLastMergeIndex > prevCache.lastMergeIndex) {
+      // Delta segment batch containing only newly fetched rows.
+      for (let i = 0; i < rawRows.length; i++) {
+        const rawRow = rawRows[i];
+        if (!Array.isArray(rawRow)) {
+          continue;
+        }
+        const globalIndex = mergedRows.length;
+        mergedRows.push(mapSingleRow(rawRow, columns, indices, table!, host, i, globalIndex));
+      }
+      nextLastMergeIndex = Math.max(rawLastMergeIndex, mergedRows.length - 1);
+    } else {
+      // Duplicate segment notification with no new rows.
+      nextLastMergeIndex = prevCache.lastMergeIndex;
+    }
+  } else {
+    mergedRows = [];
+    if (table) {
+      for (let i = 0; i < rawRows.length; i++) {
+        const rawRow = rawRows[i];
+        if (!Array.isArray(rawRow)) {
+          continue;
+        }
+        mergedRows.push(mapSingleRow(rawRow, columns, indices, table, host, i, i));
+      }
+    }
+    nextLastMergeIndex =
+      rawLastMergeIndex !== undefined && rawRows.length <= rawLastMergeIndex + 1
+        ? rawLastMergeIndex
+        : mergedRows.length - 1;
+  }
+
+  const cache: DataCache = {
+    rows: mergedRows,
+    lastMergeIndex: nextLastMergeIndex,
+    columnLabels: labels,
+    columnSignature
+  };
+
+  return {
+    rows: mergedRows,
+    columnLabels: labels,
+    isSegmented,
+    totalRows: mergedRows.length,
+    cache
+  };
+}

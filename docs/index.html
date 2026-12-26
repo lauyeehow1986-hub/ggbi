@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ggBI Studio — Pure TypeScript Grammar-of-Graphics &amp; ggrepel-ts for Power BI</title>
+  <meta name="description" content="Replace retiring Power BI R and Python visuals (May 2027) with a pure TypeScript, zero-network, certification-audited Grammar-of-Graphics &amp; ggrepel-ts custom visual suite." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ggBI Studio Home">
+        <span class="brand-mark" aria-hidden="true">gg</span>
+        <span class="brand-text">ggBI <strong>Studio</strong></span>
+        <span class="version-pill">v1.1.0</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#gallery">Gallery</a>
+        <a href="#migration">R → ggBI</a>
+        <a href="#install">Install</a>
+        <a href="#architecture">Architecture</a>
+        <a href="https://github.com/lauyeehow1986-hub/ggbi" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Built for the May 2027 Power BI R &amp; Python Retirement</p>
+          <h1>Publication-grade <code>ggplot2</code> visuals in Power BI — 100% pure TypeScript.</h1>
+          <p class="hero-copy">
+            <strong>ggBI Studio</strong> replaces static 72-DPI R visuals with native, interactive
+            Power BI custom visuals featuring a CSP-safe <code>ggrepel-ts</code> label engine,
+            Spiegelhalter funnel plots, clustered heatmaps with dendrograms, Kaplan-Meier survival
+            curves, forest plots, Bland-Altman agreement, and automatic Canvas2D rendering.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">
+              Download v1.1.0 (.pbiviz)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">
+              Demo Workbook (.pbix)
+            </a>
+            <a class="btn btn-ghost" href="#gallery">Explore 13 Live Charts →</a>
+          </div>
+          <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.10 · Zero R · Zero Python · Zero Network</p>
+        </div>
+
+        <figure class="hero-preview">
+          <img src="assets/screenshots/volcano_repel.png" alt="Live Power BI Desktop Volcano plot with LOESS curve, discrete legend, and 40 non-overlapping ggrepel-ts gene labels" />
+          <figcaption>Live in Power BI Desktop v2.157 — 3,000 genes (Canvas2D) + LOESS + 40 repelled SVG labels</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="metrics-bar" aria-label="Certification and verification summary">
+      <div class="container metrics-grid">
+        <div class="metric-card">
+          <span class="metric-val"><code>privileges: []</code></span>
+          <span class="metric-label">Zero external network calls</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val">PASS</span>
+          <span class="metric-label"><code>pbiviz --certification-audit</code></span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val">0 vulns</span>
+          <span class="metric-label"><code>npm audit --audit-level=moderate</code></span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val">0 warnings</span>
+          <span class="metric-label"><code>eslint-plugin-powerbi-visuals</code></span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val">11 / 11</span>
+          <span class="metric-label">Live Power BI pages verified</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val">SVG + 2D</span>
+          <span class="metric-label">Hybrid Canvas2D &gt; 2,500 marks</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Live Power BI Desktop Showcase</h2>
+            <p class="section-sub">
+              Every screenshot below was rendered inside Power BI Desktop's CSP sandbox
+              (<code>cvSandboxPack.html</code>) using open-source scientific &amp; benchmark datasets.
+              Click any card to inspect full resolution, exact field wells, and the equivalent R code.
+            </p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter charts by category">
+            <button class="filter-btn active" type="button" data-filter="all">All (13)</button>
+            <button class="filter-btn" type="button" data-filter="statistical">Statistical</button>
+            <button class="filter-btn" type="button" data-filter="distributions">Distributions</button>
+            <button class="filter-btn" type="button" data-filter="canvas2d">Canvas2D High-Density</button>
+            <button class="filter-btn" type="button" data-filter="repel">ggrepel-ts</button>
+          </div>
+        </div>
+
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <section id="migration" class="section section-alt">
+      <div class="container">
+        <h2>1:1 R / <code>ggplot2</code> → <code>ggBI Studio</code> Preset Matrix</h2>
+        <p class="section-sub">
+          Drop columns into the Power BI Grammar field wells and select the matching preset under
+          <strong>Format visual → Grammar &amp; Theme</strong>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>R / <code>ggplot2</code> Ecosystem</th>
+                <th><code>ggBI</code> Preset</th>
+                <th>Primary Power BI Field Wells</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><code>geom_point</code> + <code>geom_smooth</code> + <code>ggrepel</code></td>
+                <td><code>scatter_repel</code></td>
+                <td><code>X</code>, <code>Y</code>, <code>Color</code>, <code>Size</code>, <code>Repel Label</code>, <code>Label Priority</code></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><code>FunnelPlotR::funnel_plot</code> (Spiegelhalter 2005)</td>
+                <td><code>funnel_spiegelhalter</code></td>
+                <td><code>Y</code> (Numerator), <code>Y2</code> (Denominator / Expected), <code>Color</code>, <code>Repel Label</code></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><code>ggplot2</code> stepped conversion funnel</td>
+                <td><code>funnel_conversion</code></td>
+                <td><code>X</code> (Stage), <code>Y</code> (Count), <code>Color</code></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><code>ComplexHeatmap::Heatmap</code> / <code>pheatmap</code></td>
+                <td><code>heatmap_clustered</code></td>
+                <td><code>X</code> (Column), <code>Y</code> (Value), <code>Color</code> / <code>Repel Label</code> (Row)</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><code>ggdist::stat_halfeye</code> + boxplot + raindrops</td>
+                <td><code>raincloud</code></td>
+                <td><code>X</code> (Group), <code>Y</code> (Value), <code>Color</code></td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><code>ggridges::geom_density_ridges</code></td>
+                <td><code>ridgeline</code></td>
+                <td><code>X</code> (Group), <code>Y</code> (Value), <code>Color</code> (Group)</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><code>geom_violin</code> + <code>ggbeeswarm::geom_sina</code></td>
+                <td><code>violin_beeswarm</code></td>
+                <td><code>X</code> (Group), <code>Y</code> (Value), <code>Color</code></td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><code>survival::survfit</code> + <code>survminer::ggsurvplot</code></td>
+                <td><code>kaplan_meier</code></td>
+                <td><code>X</code> (Time), <code>Y</code> (Event <code>0/1</code>), <code>Color</code> (Strata) · <em>bind row ID to <code>Tooltips</code></em></td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td><code>metafor</code> / <code>forestplot</code> / <code>ggforest</code></td>
+                <td><code>forest_plot</code></td>
+                <td><code>X</code> / <code>Repel Label</code> (Study), <code>Y</code> (Effect), <code>Y2</code> (SE)</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td><code>blandr</code> / Bland-Altman &amp; slopegraph</td>
+                <td><code>bland_altman</code></td>
+                <td>Bland-Altman: <code>Y</code>, <code>Y2</code>, <code>Repel Label</code> (<em><code>X</code> empty</em>) · Dumbbell: <code>X</code>, <code>Y</code>, <code>Y2</code>, <code>Color</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="section-link">
+          <a href="https://github.com/lauyeehow1986-hub/ggbi/blob/main/R_TO_GGBI_MIGRATION_GUIDE.md" target="_blank" rel="noopener noreferrer">
+            Read the full R → ggBI migration guide with 5 worked scripts →
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <h2>5-Step Install in Power BI Desktop</h2>
+        <ol class="install-steps">
+          <li>
+            <strong>Download the visual:</strong> Grab
+            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.1.0.0.pbiviz</code> from
+            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">Release v1.1.0</a>.
+          </li>
+          <li>
+            <strong>Open Power BI Desktop</strong> and navigate to the <strong>Visualizations</strong> pane.
+          </li>
+          <li>
+            <strong>Import from file:</strong> Click <strong><code>...</code></strong> →
+            <em>Import a visual from a file</em> → select the <code>.pbiviz</code> → confirm <strong>Import</strong>.
+          </li>
+          <li>
+            <strong>Bind your data:</strong> Drag columns into <code>X</code>, <code>Y</code>, <code>Y2</code>,
+            <code>Color</code>, <code>Size</code>, <code>Repel Label</code>, <code>Label Priority</code>,
+            <code>Facet Row</code>, <code>Facet Column</code>, or <code>Tooltips</code>.
+          </li>
+          <li>
+            <strong>Style like <code>ggplot2</code>:</strong> Open <strong>Format visual → Grammar &amp; Theme</strong>
+            to pick a preset, theme (<code>minimal</code>, <code>bw</code>, <code>classic</code>, <code>light</code>,
+            <code>dark</code>, <code>pubr</code>), and colorblind-safe palette (<code>viridis</code>, <code>cividis</code>,
+            <code>inferno</code>, <code>plasma</code>, <code>Okabe-Ito</code>, <code>RdBu</code>).
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <h2>Monorepo Architecture</h2>
+        <div class="arch-grid">
+          <article class="arch-card">
+            <h3><code>@ggbi/core</code></h3>
+            <p>Layered Grammar IR (<code>GGSpec</code>), scales (<code>linear</code>, <code>log10</code>, <code>sqrt</code>, <code>band</code>, <code>time</code>), perceptual palettes, <code>facet_wrap</code>/<code>facet_grid</code>, and 6 themes with High Contrast override.</p>
+          </article>
+          <article class="arch-card">
+            <h3><code>@ggbi/repel</code></h3>
+            <p>CSP-safe <code>ggrepel-ts</code> solver: Mulberry32 deterministic PRNG, 2D spatial hash grid, box–box &amp; box–point repulsion, Hookean spring pull, <code>maxOverlaps</code> pruning, and ray-AABB leader lines.</p>
+          </article>
+          <article class="arch-card">
+            <h3><code>@ggbi/stats</code></h3>
+            <p>Pure TypeScript statistical computing: Spiegelhalter (2005) funnel + overdispersion <code>φ</code>, KDE (<code>nrd0</code>), OLS/LOESS, <code>ml-hclust</code> dendrograms, Kaplan-Meier (Greenwood CI + log-rank), DerSimonian-Laird Forest, and Bland-Altman.</p>
+          </article>
+          <article class="arch-card">
+            <h3><code>visuals/ggbi-studio</code></h3>
+            <p>Power BI <code>IVisual</code> (API v5.10), 10 geom renderers, Hybrid SVG + Canvas2D, <code>FormattingSettingsModel</code>, <code>ISelectionManager</code>, modern tooltips, context menus, keyboard navigation, and Landing Page.</p>
+          </article>
+        </div>
+
+        <div class="doc-links">
+          <a href="https://github.com/lauyeehow1986-hub/ggbi/blob/main/POWERBI_STRESS_TEST_REPORT.md" target="_blank" rel="noopener noreferrer">Stress-Test Report</a>
+          <a href="https://github.com/lauyeehow1986-hub/ggbi/blob/main/CERTIFICATION_REPORT.md" target="_blank" rel="noopener noreferrer">Certification Report</a>
+          <a href="https://github.com/lauyeehow1986-hub/ggbi/blob/main/R_TO_GGBI_MIGRATION_GUIDE.md" target="_blank" rel="noopener noreferrer">R Migration Guide</a>
+          <a href="https://github.com/lauyeehow1986-hub/ggbi/blob/main/ARCHITECTURE_PLAN.md" target="_blank" rel="noopener noreferrer">Architecture Plan</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>MIT License © 2026 <a href="https://github.com/lauyeehow1986-hub" target="_blank" rel="noopener noreferrer">lauyeehow1986-hub</a></span>
+      <span>100% pure TypeScript · Zero external requests · Verified in Power BI Desktop v2.157</span>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-backdrop" data-close="true"></div>
+    <div class="lightbox-panel">
+      <button class="lightbox-close" type="button" data-close="true" aria-label="Close preview">×</button>
+      <img id="lb-img" src="" alt="" />
+      <div class="lightbox-meta">
+        <div class="lightbox-head">
+          <h3 id="lb-title"></h3>
+          <span id="lb-dataset" class="badge"></span>
+        </div>
+        <p id="lb-desc"></p>
+        <div class="lightbox-details">
+          <div>
+            <h4>Power BI Field Wells</h4>
+            <p id="lb-wells"></p>
+          </div>
+          <div>
+            <h4>Equivalent R / <code>ggplot2</code></h4>
+            <pre><code id="lb-rcode"></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

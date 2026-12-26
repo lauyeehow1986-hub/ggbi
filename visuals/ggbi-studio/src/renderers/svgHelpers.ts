@@ -1,0 +1,741 @@
+import type {
+  GGDataRow,
+  GGPaletteName,
+  GGPanelRect,
+  GGThemeTokens,
+  HighContrastPalette
+} from "@ggbi/core";
+import { getContinuousColor, getDiscreteColor, resolveCategoryColors } from "@ggbi/core";
+import type {
+  GGColumnLabels,
+  RenderChartCallbacks,
+  TooltipItem,
+  TooltipPayload
+} from "./types";
+
+export const SVG_NS = "http://www.w3.org/2000/svg";
+
+export type AttrValue = string | number | boolean | null | undefined;
+
+export function elSvg<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs?: Record<string, AttrValue>,
+  text?: string
+): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    for (const key of Object.keys(attrs)) {
+      const value = attrs[key];
+      if (value === null || value === undefined || value === false) {
+        continue;
+      }
+      node.setAttribute(key, String(value));
+    }
+  }
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+export function elHtml<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs?: Record<string, AttrValue>,
+  text?: string
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const key of Object.keys(attrs)) {
+      const value = attrs[key];
+      if (value === null || value === undefined || value === false) {
+        continue;
+      }
+      node.setAttribute(key, String(value));
+    }
+  }
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+export function safeNum(value: number, fallback = 0): number {
+  return Number.isFinite(value) ? value : fallback;
+}
+
+export function formatNum(value: number | null | undefined, maxDecimals = 2): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return "—";
+  }
+  const abs = Math.abs(value);
+  if (abs === 0) {
+    return "0";
+  }
+  if (abs >= 1e6 || (abs > 0 && abs < 1e-3)) {
+    return value.toExponential(Math.min(2, maxDecimals));
+  }
+  if (abs >= 1000) {
+    return value.toLocaleString("en-US", { maximumFractionDigits: Math.min(1, maxDecimals) });
+  }
+  if (Number.isInteger(value)) {
+    return String(value);
+  }
+  return value.toFixed(maxDecimals).replace(/\.?0+$/, "");
+}
+
+export function formatPValue(p: number | null | undefined): string {
+  if (p === null || p === undefined || !Number.isFinite(p)) {
+    return "—";
+  }
+  if (p < 0.0001) {
+    return "< 0.0001";
+  }
+  return p.toFixed(4);
+}
+
+export function formatPEquation(p: number | null | undefined): string {
+  if (p === null || p === undefined || !Number.isFinite(p)) {
+    return "p = —";
+  }
+  if (p < 0.0001) {
+    return "p < 0.0001";
+  }
+  return `p = ${p.toFixed(4)}`;
+}
+
+export function toNumericX(x: GGDataRow["x"]): number | null {
+  if (x === null || x === undefined) {
+    return null;
+  }
+  if (x instanceof Date) {
+    const ms = x.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof x === "number") {
+    return Number.isFinite(x) ? x : null;
+  }
+  const trimmed = x.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function extentOf(values: readonly number[], padRatio = 0.05): [number, number] {
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (Number.isFinite(v)) {
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max)) {
+    return [0, 1];
+  }
+  if (min === max) {
+    const delta = min === 0 ? 1 : Math.abs(min) * 0.1;
+    return [min - delta, max + delta];
+  }
+  const pad = (max - min) * padRatio;
+  return [min - pad, max + pad];
+}
+
+export function estimateTextWidth(text: string, fontSize: number): number {
+  return Math.max(12, text.length * fontSize * 0.58 + 8);
+}
+
+export function truncateLabel(text: string, maxChars: number): string {
+  if (maxChars <= 1) {
+    return text.slice(0, 1);
+  }
+  if (text.length <= maxChars) {
+    return text;
+  }
+  return `${text.slice(0, maxChars - 1)}…`;
+}
+
+export function buildLinePath(points: ReadonlyArray<{ x: number; y: number }>): string {
+  const parts: string[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+      continue;
+    }
+    const cmd = parts.length === 0 ? "M" : "L";
+    parts.push(`${cmd}${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+  }
+  return parts.join(" ");
+}
+
+export function buildAreaPath(
+  upper: ReadonlyArray<{ x: number; y: number }>,
+  lower: ReadonlyArray<{ x: number; y: number }>
+): string {
+  const validUpper = upper.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  const validLower = lower.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  if (validUpper.length === 0 || validLower.length === 0) {
+    return "";
+  }
+  const parts: string[] = [];
+  for (let i = 0; i < validUpper.length; i++) {
+    const p = validUpper[i];
+    parts.push(`${i === 0 ? "M" : "L"}${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+  }
+  for (let i = validLower.length - 1; i >= 0; i--) {
+    const p = validLower[i];
+    parts.push(`L${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+  }
+  parts.push("Z");
+  return parts.join(" ");
+}
+
+export function buildRowTooltip<TSelectionId>(
+  row: GGDataRow<TSelectionId>,
+  columnLabels: GGColumnLabels,
+  extras?: TooltipItem[]
+): TooltipPayload<TSelectionId> {
+  const items: TooltipItem[] = [];
+  if (row.label !== null && row.label !== undefined && String(row.label).trim() !== "") {
+    items.push({ displayName: columnLabels.label ?? "Label", value: String(row.label) });
+  }
+  if (row.x !== null && row.x !== undefined) {
+    const xVal =
+      row.x instanceof Date
+        ? row.x.toISOString().slice(0, 10)
+        : typeof row.x === "number"
+          ? formatNum(row.x, 3)
+          : String(row.x);
+    items.push({ displayName: columnLabels.x ?? "X", value: xVal });
+  }
+  if (typeof row.y === "number" && Number.isFinite(row.y)) {
+    items.push({ displayName: columnLabels.y ?? "Y", value: formatNum(row.y, 4) });
+  }
+  if (typeof row.y2 === "number" && Number.isFinite(row.y2)) {
+    items.push({ displayName: columnLabels.y2 ?? "Y2", value: formatNum(row.y2, 4) });
+  }
+  if (row.color !== null && row.color !== undefined) {
+    const cVal = typeof row.color === "number" ? formatNum(row.color, 3) : String(row.color);
+    items.push({ displayName: columnLabels.color ?? "Group", value: cVal });
+  }
+  if (typeof row.size === "number" && Number.isFinite(row.size)) {
+    items.push({ displayName: columnLabels.size ?? "Size", value: formatNum(row.size, 2) });
+  }
+  if (row.tooltipExtras.length > 0) {
+    for (const extra of row.tooltipExtras) {
+      items.push({ displayName: extra.displayName, value: extra.value });
+    }
+  }
+  if (extras && extras.length > 0) {
+    for (const extra of extras) {
+      items.push(extra);
+    }
+  }
+  return { items, selectionId: row.selectionId };
+}
+
+export function isRowSelected<TSelectionId>(
+  callbacks: RenderChartCallbacks<TSelectionId>,
+  selectionId: TSelectionId
+): boolean {
+  return callbacks.isSelected ? callbacks.isSelected(selectionId) : false;
+}
+
+export function computeMarkOpacity<TSelectionId>(
+  callbacks: RenderChartCallbacks<TSelectionId>,
+  selectionId: TSelectionId,
+  baseOpacity = 0.88
+): number {
+  const hasSelection = callbacks.hasActiveSelection ? callbacks.hasActiveSelection() : false;
+  if (!hasSelection) {
+    return baseOpacity;
+  }
+  return isRowSelected(callbacks, selectionId) ? Math.min(1, baseOpacity + 0.12) : 0.25;
+}
+
+export function getEventPoint(event: Event): { x: number; y: number } {
+  if ("clientX" in event && "clientY" in event) {
+    const pe = event as MouseEvent | PointerEvent;
+    return { x: safeNum(pe.clientX), y: safeNum(pe.clientY) };
+  }
+  return { x: 0, y: 0 };
+}
+
+export interface MarkInteractivityOptions<TSelectionId> {
+  rowIndex: number;
+  ariaLabel: string;
+  selectionId: TSelectionId;
+  tooltip: TooltipPayload<TSelectionId>;
+  callbacks: RenderChartCallbacks<TSelectionId>;
+  theme: GGThemeTokens;
+  highContrast?: HighContrastPalette;
+  baseOpacity?: number;
+  applyOpacity?: boolean;
+}
+
+export function attachMarkInteractivity<TSelectionId>(
+  el: SVGElement,
+  options: MarkInteractivityOptions<TSelectionId>
+): void {
+  const {
+    rowIndex,
+    ariaLabel,
+    selectionId,
+    tooltip,
+    callbacks,
+    theme,
+    highContrast,
+    baseOpacity = 0.88,
+    applyOpacity = true
+  } = options;
+
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("role", "graphics-symbol");
+  el.setAttribute("aria-label", ariaLabel);
+  el.setAttribute("data-row-index", String(rowIndex));
+  el.setAttribute("class", `${el.getAttribute("class") ?? ""} ggbi-mark`.trim());
+  el.style.cursor = "pointer";
+
+  const selected = isRowSelected(callbacks, selectionId);
+  if (applyOpacity) {
+    el.setAttribute("opacity", String(computeMarkOpacity(callbacks, selectionId, baseOpacity)));
+  }
+  if (selected) {
+    el.setAttribute("data-selected", "true");
+    el.setAttribute(
+      "stroke",
+      highContrast?.isHighContrast
+        ? (highContrast.selection ?? highContrast.foreground)
+        : theme.textPrimary
+    );
+    const prevWidth = Number(el.getAttribute("stroke-width") ?? "1");
+    el.setAttribute("stroke-width", String(Math.max(2, Number.isFinite(prevWidth) ? prevWidth + 1 : 2)));
+  }
+
+  el.addEventListener("click", (evt: Event) => {
+    evt.stopPropagation();
+    const me = evt as MouseEvent;
+    const multi = Boolean(me.ctrlKey || me.metaKey || me.shiftKey);
+    callbacks.onSelect(selectionId, multi);
+  });
+
+  el.addEventListener("keydown", (evt: Event) => {
+    const ke = evt as KeyboardEvent;
+    if (ke.key === "Enter" || ke.key === " ") {
+      ke.preventDefault();
+      ke.stopPropagation();
+      const multi = Boolean(ke.ctrlKey || ke.metaKey || ke.shiftKey);
+      callbacks.onSelect(selectionId, multi);
+    }
+  });
+
+  el.addEventListener("contextmenu", (evt: Event) => {
+    evt.preventDefault();
+    evt.stopPropagation();
+    callbacks.onContextMenu(selectionId, getEventPoint(evt));
+  });
+
+  el.addEventListener("pointerenter", (evt: Event) => {
+    callbacks.onTooltipShow(tooltip, getEventPoint(evt));
+  });
+
+  el.addEventListener("pointermove", (evt: Event) => {
+    callbacks.onTooltipMove(tooltip, getEventPoint(evt));
+  });
+
+  el.addEventListener("pointerleave", () => {
+    callbacks.onTooltipHide();
+  });
+}
+
+export interface AxisTick {
+  pos: number;
+  label: string;
+}
+
+export interface AxesAndGridOptions {
+  xTicks?: AxisTick[];
+  yTicks?: AxisTick[];
+  xTitle?: string;
+  yTitle?: string;
+  showXAxis?: boolean;
+  showYAxis?: boolean;
+  showXGrid?: boolean;
+  showYGrid?: boolean;
+  rotateXLabels?: boolean;
+}
+
+export function compactTickCount(spanPx: number, targetPx = 68, maxTicks = 7): number {
+  if (!Number.isFinite(spanPx) || spanPx <= 0) {
+    return 2;
+  }
+  return Math.max(2, Math.min(maxTicks, Math.floor(spanPx / targetPx)));
+}
+
+export function buildNumericTicks(
+  scale: { scale(v: number): number; ticks(count?: number): number[] },
+  spanPx: number,
+  maxDecimals = 2
+): AxisTick[] {
+  const count = compactTickCount(spanPx);
+  const raw = scale.ticks(count);
+  return raw
+    .map((v) => ({ pos: scale.scale(v), label: formatNum(v, maxDecimals) }))
+    .filter((t) => Number.isFinite(t.pos));
+}
+
+export function drawAxesAndGrid(
+  parent: SVGGElement,
+  rect: GGPanelRect,
+  theme: GGThemeTokens,
+  opts: AxesAndGridOptions
+): SVGGElement {
+  const group = elSvg("g", { class: "ggbi-axes-grid" });
+  const xTicks = opts.xTicks ?? [];
+  const yTicks = opts.yTicks ?? [];
+  const showXAxis = opts.showXAxis ?? true;
+  const showYAxis = opts.showYAxis ?? true;
+  const showXGrid = opts.showXGrid ?? true;
+  const showYGrid = opts.showYGrid ?? true;
+
+  // Panel background and optional border
+  group.appendChild(
+    elSvg("rect", {
+      class: "ggbi-panel-bg",
+      x: safeNum(rect.x),
+      y: safeNum(rect.y),
+      width: Math.max(0, safeNum(rect.width)),
+      height: Math.max(0, safeNum(rect.height)),
+      fill: theme.panelBackground,
+      stroke: theme.panelBorderWidth > 0 ? theme.panelBorder : "none",
+      "stroke-width": theme.panelBorderWidth > 0 ? theme.panelBorderWidth : 0
+    })
+  );
+
+  // Minor gridlines (midpoints between major ticks)
+  if (theme.showGridMinor && theme.gridMinorWidth > 0) {
+    if (showXGrid && xTicks.length > 1) {
+      for (let i = 0; i < xTicks.length - 1; i++) {
+        const mid = (xTicks[i].pos + xTicks[i + 1].pos) * 0.5;
+        if (mid > rect.x && mid < rect.x + rect.width) {
+          group.appendChild(
+            elSvg("line", {
+              class: "ggbi-grid-minor",
+              x1: mid,
+              y1: rect.y,
+              x2: mid,
+              y2: rect.y + rect.height,
+              stroke: theme.gridMinor,
+              "stroke-width": theme.gridMinorWidth
+            })
+          );
+        }
+      }
+    }
+    if (showYGrid && yTicks.length > 1) {
+      for (let i = 0; i < yTicks.length - 1; i++) {
+        const mid = (yTicks[i].pos + yTicks[i + 1].pos) * 0.5;
+        if (mid > rect.y && mid < rect.y + rect.height) {
+          group.appendChild(
+            elSvg("line", {
+              class: "ggbi-grid-minor",
+              x1: rect.x,
+              y1: mid,
+              x2: rect.x + rect.width,
+              y2: mid,
+              stroke: theme.gridMinor,
+              "stroke-width": theme.gridMinorWidth
+            })
+          );
+        }
+      }
+    }
+  }
+
+  // Major gridlines
+  if (theme.gridMajorWidth > 0) {
+    if (showXGrid) {
+      for (const tick of xTicks) {
+        if (tick.pos >= rect.x - 0.5 && tick.pos <= rect.x + rect.width + 0.5) {
+          group.appendChild(
+            elSvg("line", {
+              class: "ggbi-grid-major",
+              x1: tick.pos,
+              y1: rect.y,
+              x2: tick.pos,
+              y2: rect.y + rect.height,
+              stroke: theme.gridMajor,
+              "stroke-width": theme.gridMajorWidth
+            })
+          );
+        }
+      }
+    }
+    if (showYGrid) {
+      for (const tick of yTicks) {
+        if (tick.pos >= rect.y - 0.5 && tick.pos <= rect.y + rect.height + 0.5) {
+          group.appendChild(
+            elSvg("line", {
+              class: "ggbi-grid-major",
+              x1: rect.x,
+              y1: tick.pos,
+              x2: rect.x + rect.width,
+              y2: tick.pos,
+              stroke: theme.gridMajor,
+              "stroke-width": theme.gridMajorWidth
+            })
+          );
+        }
+      }
+    }
+  }
+
+  const fontSize = rect.width < 260 || rect.height < 140
+    ? Math.max(8, theme.fontSizeAxisTick - 1.5)
+    : theme.fontSizeAxisTick;
+
+  // Axis lines
+  if (theme.showAxisLines && theme.axisLineWidth > 0) {
+    if (showXAxis) {
+      group.appendChild(
+        elSvg("line", {
+          class: "ggbi-axis-line",
+          x1: rect.x,
+          y1: rect.y + rect.height,
+          x2: rect.x + rect.width,
+          y2: rect.y + rect.height,
+          stroke: theme.axisLine,
+          "stroke-width": theme.axisLineWidth
+        })
+      );
+    }
+    if (showYAxis) {
+      group.appendChild(
+        elSvg("line", {
+          class: "ggbi-axis-line",
+          x1: rect.x,
+          y1: rect.y,
+          x2: rect.x,
+          y2: rect.y + rect.height,
+          stroke: theme.axisLine,
+          "stroke-width": theme.axisLineWidth
+        })
+      );
+    }
+  }
+
+  // X tick marks & labels
+  if (showXAxis && xTicks.length > 0) {
+    const maxChars = Math.max(5, Math.floor((rect.width / Math.max(1, xTicks.length)) / (fontSize * 0.55)));
+    const rotate = Boolean(opts.rotateXLabels) && rect.width < xTicks.length * 56;
+    for (const tick of xTicks) {
+      if (tick.pos < rect.x - 1 || tick.pos > rect.x + rect.width + 1) {
+        continue;
+      }
+      group.appendChild(
+        elSvg("line", {
+          class: "ggbi-tick",
+          x1: tick.pos,
+          y1: rect.y + rect.height,
+          x2: tick.pos,
+          y2: rect.y + rect.height + 4,
+          stroke: theme.axisTick,
+          "stroke-width": 1
+        })
+      );
+      const label = truncateLabel(tick.label, rotate ? 12 : maxChars);
+      const txt = elSvg(
+        "text",
+        {
+          class: "ggbi-tick-label",
+          x: tick.pos,
+          y: rect.y + rect.height + fontSize + 5,
+          fill: theme.textSecondary,
+          "font-family": theme.fontFamily,
+          "font-size": fontSize,
+          "text-anchor": rotate ? "end" : "middle",
+          transform: rotate
+            ? `rotate(-30 ${tick.pos.toFixed(1)} ${(rect.y + rect.height + fontSize + 5).toFixed(1)})`
+            : undefined
+        },
+        label
+      );
+      group.appendChild(txt);
+    }
+  }
+
+  // Y tick marks & labels
+  if (showYAxis && yTicks.length > 0) {
+    const maxChars = Math.max(4, Math.floor((rect.x - 8) / (fontSize * 0.55)));
+    for (const tick of yTicks) {
+      if (tick.pos < rect.y - 1 || tick.pos > rect.y + rect.height + 1) {
+        continue;
+      }
+      group.appendChild(
+        elSvg("line", {
+          class: "ggbi-tick",
+          x1: rect.x - 4,
+          y1: tick.pos,
+          x2: rect.x,
+          y2: tick.pos,
+          stroke: theme.axisTick,
+          "stroke-width": 1
+        })
+      );
+      group.appendChild(
+        elSvg(
+          "text",
+          {
+            class: "ggbi-tick-label",
+            x: rect.x - 7,
+            y: tick.pos + fontSize * 0.34,
+            fill: theme.textSecondary,
+            "font-family": theme.fontFamily,
+            "font-size": fontSize,
+            "text-anchor": "end"
+          },
+          truncateLabel(tick.label, maxChars)
+        )
+      );
+    }
+  }
+
+  // Axis titles
+  const titleSize = rect.width < 260 ? Math.max(9, theme.fontSizeAxisTitle - 1) : theme.fontSizeAxisTitle;
+  if (opts.xTitle && showXAxis && rect.height >= 80) {
+    group.appendChild(
+      elSvg(
+        "text",
+        {
+          class: "ggbi-axis-title",
+          x: rect.x + rect.width * 0.5,
+          y: rect.y + rect.height + fontSize + titleSize + 12,
+          fill: theme.textPrimary,
+          "font-family": theme.fontFamily,
+          "font-size": titleSize,
+          "font-weight": "600",
+          "text-anchor": "middle"
+        },
+        opts.xTitle
+      )
+    );
+  }
+  if (opts.yTitle && showYAxis && rect.x >= 28 && rect.height >= 60) {
+    const tx = Math.max(11, rect.x - Math.min(44, rect.x - 10));
+    const ty = rect.y + rect.height * 0.5;
+    group.appendChild(
+      elSvg(
+        "text",
+        {
+          class: "ggbi-axis-title",
+          x: tx,
+          y: ty,
+          fill: theme.textPrimary,
+          "font-family": theme.fontFamily,
+          "font-size": titleSize,
+          "font-weight": "600",
+          "text-anchor": "middle",
+          transform: `rotate(-90 ${tx.toFixed(1)} ${ty.toFixed(1)})`
+        },
+        opts.yTitle
+      )
+    );
+  }
+
+  parent.appendChild(group);
+  return group;
+}
+
+export function buildColorScaleFn(
+  palette: GGPaletteName,
+  values: ReadonlyArray<string | number | null | undefined>,
+  theme: GGThemeTokens,
+  highContrast?: HighContrastPalette
+): { getColor: (v: string | number | null | undefined) => string; isContinuous: boolean; categories: string[] } {
+  if (highContrast?.isHighContrast) {
+    const hcPalette = [
+      highContrast.foreground,
+      highContrast.hyperlink ?? highContrast.foreground,
+      highContrast.good ?? highContrast.foreground,
+      highContrast.bad ?? highContrast.foreground
+    ];
+    const cats = Array.from(new Set(values.filter((v): v is string | number => v !== null && v !== undefined).map(String)));
+    return {
+      isContinuous: false,
+      categories: cats,
+      getColor: (v) => {
+        if (v === null || v === undefined) return highContrast.foreground;
+        const idx = cats.indexOf(String(v));
+        return hcPalette[Math.max(0, idx) % hcPalette.length];
+      }
+    };
+  }
+
+  const nonNull = values.filter((v): v is string | number => v !== null && v !== undefined);
+  if (nonNull.length === 0) {
+    return {
+      isContinuous: false,
+      categories: [],
+      getColor: () => theme.accent || getDiscreteColor(palette, 0)
+    };
+  }
+
+  const allNumeric = nonNull.every((v) => typeof v === "number" && Number.isFinite(v));
+  const uniqueStrings = Array.from(new Set(nonNull.map(String)));
+
+  if (allNumeric && uniqueStrings.length > 8) {
+    const nums = nonNull as number[];
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const span = max - min;
+    return {
+      isContinuous: true,
+      categories: [],
+      getColor: (v) => {
+        if (typeof v !== "number" || !Number.isFinite(v)) {
+          return theme.textMuted;
+        }
+        const t = span <= 0 ? 0.5 : (v - min) / span;
+        return getContinuousColor(palette, t);
+      }
+    };
+  }
+
+  const colorMap = resolveCategoryColors(palette, uniqueStrings);
+  return {
+    isContinuous: false,
+    categories: uniqueStrings,
+    getColor: (v) => {
+      if (v === null || v === undefined) {
+        return theme.textMuted;
+      }
+      return Object.prototype.hasOwnProperty.call(colorMap, String(v))
+        ? colorMap[String(v)]
+        : getDiscreteColor(palette, 0);
+    }
+  };
+}
+
+export function getStatusPalette(
+  theme: GGThemeTokens,
+  highContrast?: HighContrastPalette
+): { ok: string; warning: string; alarm: string; accent: string; secondary: string } {
+  if (highContrast?.isHighContrast) {
+    return {
+      ok: highContrast.foreground,
+      warning: highContrast.hyperlink ?? highContrast.foreground,
+      alarm: highContrast.bad ?? highContrast.foreground,
+      accent: highContrast.tableAccent ?? highContrast.foreground,
+      secondary: highContrast.foregroundNeutralSecondary ?? highContrast.foreground
+    };
+  }
+  return {
+    ok: "#0072B2",
+    warning: "#E69F00",
+    alarm: "#D55E00",
+    accent: theme.accent || "#0072B2",
+    secondary: theme.textSecondary
+  };
+}

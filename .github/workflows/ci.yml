@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install monorepo dependencies
+        run: npm ci
+
+      - name: Build core packages
+        run: npm run build:packages
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Lint Power BI visual (eslint-plugin-powerbi-visuals)
+        run: npm run lint
+
+      - name: Run Vitest suite
+        run: npm test
+
+      - name: Export standalone certification snapshot & audit pbiviz
+        run: |
+          node scripts/export-certification-branch.mjs --out .tmp/certification-export
+          cd .tmp/certification-export
+          npm ci
+          npx pbiviz package --certification-audit

@@ -1,0 +1,24 @@
+{
+  "visual": {
+    "name": "ggBIStudio",
+    "displayName": "ggBI Studio (Grammar of Graphics + ggrepel)",
+    "guid": "ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "Native TypeScript ggplot2-grade Grammar of Graphics visual with CSP-safe ggrepel-ts non-overlapping labels, Spiegelhalter funnel plots, clustered heatmaps, rainclouds, Kaplan-Meier, forest, and Bland-Altman charts.",
+    "supportUrl": "https://github.com/your-org/ggbi-studio",
+    "gitHubUrl": "https://github.com/your-org/ggbi-studio"
+  },
+  "apiVersion": "5.10.0",
+  "author": {
+    "name": "ggBI Contributors",
+    "email": "maintainers@example.org"
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": []
+}

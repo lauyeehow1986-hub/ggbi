@@ -1,0 +1,390 @@
+import {
+  DEFAULT_GG_SPEC,
+  type GGFacetConfig,
+  type GGPaletteName,
+  type GGPreset,
+  type GGSpec,
+  type GGThemeName
+} from "@ggbi/core";
+import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
+
+import FormattingSettingsCard = formattingSettings.SimpleCard;
+import FormattingSettingsSlice = formattingSettings.Slice;
+import FormattingSettingsModel = formattingSettings.Model;
+
+const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
+  "scatter_repel",
+  "funnel_spiegelhalter",
+  "funnel_conversion",
+  "heatmap_clustered",
+  "raincloud",
+  "ridgeline",
+  "violin_beeswarm",
+  "kaplan_meier",
+  "forest_plot",
+  "bland_altman"
+]);
+
+const VALID_THEMES: ReadonlySet<GGThemeName> = new Set<GGThemeName>([
+  "minimal",
+  "bw",
+  "classic",
+  "light",
+  "dark",
+  "pubr"
+]);
+
+const VALID_PALETTES: ReadonlySet<GGPaletteName> = new Set<GGPaletteName>([
+  "viridis",
+  "cividis",
+  "inferno",
+  "plasma",
+  "okabe_ito",
+  "rdbu"
+]);
+
+const VALID_DIRECTIONS: ReadonlySet<"both" | "x" | "y"> = new Set(["both", "x", "y"]);
+const VALID_SMOOTH: ReadonlySet<"none" | "ols" | "loess"> = new Set(["none", "ols", "loess"]);
+const VALID_CLUSTER: ReadonlySet<"ward" | "complete" | "average" | "none"> = new Set([
+  "ward",
+  "complete",
+  "average",
+  "none"
+]);
+const VALID_FACET_MODES: ReadonlySet<GGFacetConfig["mode"]> = new Set(["none", "wrap", "grid"]);
+const VALID_FACET_SCALES: ReadonlySet<NonNullable<GGFacetConfig["scales"]>> = new Set([
+  "fixed",
+  "free",
+  "free_x",
+  "free_y"
+]);
+
+export const DATA_REDUCTION_DEFAULTS = {
+  maxRows: 10000,
+  minMaxRows: 100,
+  maxMaxRows: 100000,
+  canvasThreshold: 2500,
+  minCanvasThreshold: 100,
+  maxCanvasThreshold: 50000
+} as const;
+
+export interface DataReductionSettings {
+  maxRows: number;
+  canvasThreshold: number;
+}
+
+function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
+  const num = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(num)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, num));
+}
+
+function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  return Math.round(clampNumber(value, fallback, min, max));
+}
+
+function asEnum<T extends string>(value: unknown, allowed: ReadonlySet<T>, fallback: T): T {
+  if (typeof value === "string" && allowed.has(value as T)) {
+    return value as T;
+  }
+  return fallback;
+}
+
+export class ChartConfigCard extends FormattingSettingsCard {
+  preset = new formattingSettings.ItemDropdown({
+    name: "preset",
+    displayName: "ggplot Chart Preset",
+    items: [
+      { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" },
+      { value: "funnel_spiegelhalter", displayName: "Statistical Funnel (Spiegelhalter)" },
+      { value: "funnel_conversion", displayName: "Conversion Funnel (ggplot)" },
+      { value: "heatmap_clustered", displayName: "Clustered Heatmap" },
+      { value: "raincloud", displayName: "Raincloud Plot" },
+      { value: "ridgeline", displayName: "Ridgeline Plot (ggridges)" },
+      { value: "violin_beeswarm", displayName: "Violin + Beeswarm" },
+      { value: "kaplan_meier", displayName: "Kaplan-Meier Survival" },
+      { value: "forest_plot", displayName: "Forest Plot" },
+      { value: "bland_altman", displayName: "Bland-Altman / Slopegraph" }
+    ],
+    value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
+  });
+
+  theme = new formattingSettings.ItemDropdown({
+    name: "theme",
+    displayName: "ggplot Theme",
+    items: [
+      { value: "minimal", displayName: "theme_minimal()" },
+      { value: "bw", displayName: "theme_bw()" },
+      { value: "classic", displayName: "theme_classic()" },
+      { value: "light", displayName: "theme_light()" },
+      { value: "dark", displayName: "theme_dark()" },
+      { value: "pubr", displayName: "theme_pubr()" }
+    ],
+    value: { value: "minimal", displayName: "theme_minimal()" }
+  });
+
+  palette = new formattingSettings.ItemDropdown({
+    name: "palette",
+    displayName: "Perceptual Color Palette",
+    items: [
+      { value: "viridis", displayName: "Viridis (Colorblind Safe)" },
+      { value: "cividis", displayName: "Cividis (Accessible Default)" },
+      { value: "inferno", displayName: "Inferno" },
+      { value: "plasma", displayName: "Plasma" },
+      { value: "okabe_ito", displayName: "Okabe-Ito Discrete" },
+      { value: "rdbu", displayName: "ColorBrewer RdBu Diverging" }
+    ],
+    value: { value: "viridis", displayName: "Viridis (Colorblind Safe)" }
+  });
+
+  coordFlip = new formattingSettings.ToggleSwitch({
+    name: "coordFlip",
+    displayName: "coord_flip()",
+    value: false
+  });
+
+  name = "chartConfig";
+  displayName = "Grammar & Theme";
+  slices: Array<FormattingSettingsSlice> = [this.preset, this.theme, this.palette, this.coordFlip];
+}
+
+export class RepelConfigCard extends FormattingSettingsCard {
+  enabled = new formattingSettings.ToggleSwitch({
+    name: "enabled",
+    displayName: "Enable ggrepel-ts",
+    value: true
+  });
+  force = new formattingSettings.NumUpDown({
+    name: "force",
+    displayName: "Repulsion Force",
+    value: 1.0
+  });
+  forcePull = new formattingSettings.NumUpDown({
+    name: "forcePull",
+    displayName: "Spring Pull (force_pull)",
+    value: 1.0
+  });
+  boxPadding = new formattingSettings.NumUpDown({
+    name: "boxPadding",
+    displayName: "Box Padding (px)",
+    value: 4
+  });
+  pointPadding = new formattingSettings.NumUpDown({
+    name: "pointPadding",
+    displayName: "Point Padding (px)",
+    value: 4
+  });
+  maxOverlaps = new formattingSettings.NumUpDown({
+    name: "maxOverlaps",
+    displayName: "Max Overlaps",
+    value: 10
+  });
+  minSegmentLength = new formattingSettings.NumUpDown({
+    name: "minSegmentLength",
+    displayName: "Min Leader Line (px)",
+    value: 6
+  });
+  direction = new formattingSettings.ItemDropdown({
+    name: "direction",
+    displayName: "Repel Direction",
+    items: [
+      { value: "both", displayName: "Both Axes" },
+      { value: "y", displayName: "Vertical Only (Slope/Line)" },
+      { value: "x", displayName: "Horizontal Only" }
+    ],
+    value: { value: "both", displayName: "Both Axes" }
+  });
+
+  name = "repelConfig";
+  displayName = "ggrepel-ts Label Engine";
+  slices: Array<FormattingSettingsSlice> = [
+    this.enabled,
+    this.force,
+    this.forcePull,
+    this.boxPadding,
+    this.pointPadding,
+    this.maxOverlaps,
+    this.minSegmentLength,
+    this.direction
+  ];
+}
+
+export class StatsConfigCard extends FormattingSettingsCard {
+  smoothMethod = new formattingSettings.ItemDropdown({
+    name: "smoothMethod",
+    displayName: "Smoother (stat_smooth)",
+    items: [
+      { value: "none", displayName: "None" },
+      { value: "ols", displayName: "OLS Linear + 95% CI" },
+      { value: "loess", displayName: "LOESS Smoother" }
+    ],
+    value: { value: "none", displayName: "None" }
+  });
+  overdispersion = new formattingSettings.ToggleSwitch({
+    name: "overdispersion",
+    displayName: "Funnel Overdispersion (phi)",
+    value: false
+  });
+  clusterMethod = new formattingSettings.ItemDropdown({
+    name: "clusterMethod",
+    displayName: "Cluster Method (hclust)",
+    items: [
+      { value: "ward", displayName: "Ward.D2" },
+      { value: "complete", displayName: "Complete" },
+      { value: "average", displayName: "Average (UPGMA)" },
+      { value: "none", displayName: "No Clustering" }
+    ],
+    value: { value: "ward", displayName: "Ward.D2" }
+  });
+  showRiskTable = new formattingSettings.ToggleSwitch({
+    name: "showRiskTable",
+    displayName: "KM Number-at-Risk Table",
+    value: true
+  });
+
+  name = "statsConfig";
+  displayName = "Statistical Transforms";
+  slices: Array<FormattingSettingsSlice> = [
+    this.smoothMethod,
+    this.overdispersion,
+    this.clusterMethod,
+    this.showRiskTable
+  ];
+}
+
+export class FacetConfigCard extends FormattingSettingsCard {
+  mode = new formattingSettings.ItemDropdown({
+    name: "mode",
+    displayName: "Facet Mode",
+    items: [
+      { value: "none", displayName: "None" },
+      { value: "wrap", displayName: "Facet Wrap" },
+      { value: "grid", displayName: "Facet Grid" }
+    ],
+    value: { value: "none", displayName: "None" }
+  });
+  ncol = new formattingSettings.NumUpDown({
+    name: "ncol",
+    displayName: "Facet Columns (ncol)",
+    value: 2
+  });
+  scales = new formattingSettings.ItemDropdown({
+    name: "scales",
+    displayName: "Panel Scales",
+    items: [
+      { value: "fixed", displayName: "Fixed Scales" },
+      { value: "free", displayName: "Free X & Y" },
+      { value: "free_x", displayName: "Free X" },
+      { value: "free_y", displayName: "Free Y" }
+    ],
+    value: { value: "fixed", displayName: "Fixed Scales" }
+  });
+
+  name = "facetConfig";
+  displayName = "Facet Layout";
+  slices: Array<FormattingSettingsSlice> = [this.mode, this.ncol, this.scales];
+}
+
+export class DataReductionCard extends FormattingSettingsCard {
+  maxRows = new formattingSettings.NumUpDown({
+    name: "maxRows",
+    displayName: "Max Rows (Pagination Cap)",
+    value: DATA_REDUCTION_DEFAULTS.maxRows
+  });
+  canvasThreshold = new formattingSettings.NumUpDown({
+    name: "canvasThreshold",
+    displayName: "Hybrid Canvas Threshold",
+    value: DATA_REDUCTION_DEFAULTS.canvasThreshold
+  });
+
+  name = "dataReductionConfig";
+  displayName = "Data & Rendering";
+  slices: Array<FormattingSettingsSlice> = [this.maxRows, this.canvasThreshold];
+}
+
+export class VisualFormattingSettingsModel extends FormattingSettingsModel {
+  chartConfigCard = new ChartConfigCard();
+  repelConfigCard = new RepelConfigCard();
+  statsConfigCard = new StatsConfigCard();
+  facetConfigCard = new FacetConfigCard();
+  dataReductionCard = new DataReductionCard();
+
+  cards = [
+    this.chartConfigCard,
+    this.repelConfigCard,
+    this.statsConfigCard,
+    this.facetConfigCard,
+    this.dataReductionCard
+  ];
+}
+
+export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
+  const chart = model.chartConfigCard;
+  const repel = model.repelConfigCard;
+  const stats = model.statsConfigCard;
+  const facet = model.facetConfigCard;
+
+  return {
+    preset: asEnum(chart.preset.value?.value, VALID_PRESETS, DEFAULT_GG_SPEC.preset),
+    theme: asEnum(chart.theme.value?.value, VALID_THEMES, DEFAULT_GG_SPEC.theme),
+    palette: asEnum(chart.palette.value?.value, VALID_PALETTES, DEFAULT_GG_SPEC.palette),
+    coordFlip: Boolean(chart.coordFlip.value),
+    repel: {
+      enabled: Boolean(repel.enabled.value),
+      force: clampNumber(repel.force.value, DEFAULT_GG_SPEC.repel.force, 0, 50),
+      forcePull: clampNumber(repel.forcePull.value, DEFAULT_GG_SPEC.repel.forcePull, 0, 50),
+      boxPadding: clampNumber(repel.boxPadding.value, DEFAULT_GG_SPEC.repel.boxPadding, 0, 64),
+      pointPadding: clampNumber(repel.pointPadding.value, DEFAULT_GG_SPEC.repel.pointPadding, 0, 64),
+      maxOverlaps: clampInt(repel.maxOverlaps.value, DEFAULT_GG_SPEC.repel.maxOverlaps, 0, 500),
+      minSegmentLength: clampNumber(
+        repel.minSegmentLength.value,
+        DEFAULT_GG_SPEC.repel.minSegmentLength,
+        0,
+        200
+      ),
+      direction: asEnum(
+        repel.direction.value?.value,
+        VALID_DIRECTIONS,
+        DEFAULT_GG_SPEC.repel.direction
+      ),
+      maxIter: DEFAULT_GG_SPEC.repel.maxIter,
+      maxTimeMs: DEFAULT_GG_SPEC.repel.maxTimeMs,
+      seed: DEFAULT_GG_SPEC.repel.seed
+    },
+    smoothMethod: asEnum(stats.smoothMethod.value?.value, VALID_SMOOTH, DEFAULT_GG_SPEC.smoothMethod),
+    overdispersion: Boolean(stats.overdispersion.value),
+    clusterMethod: asEnum(
+      stats.clusterMethod.value?.value,
+      VALID_CLUSTER,
+      DEFAULT_GG_SPEC.clusterMethod
+    ),
+    showRiskTable: Boolean(stats.showRiskTable.value),
+    facet: {
+      mode: asEnum(facet.mode.value?.value, VALID_FACET_MODES, "none"),
+      ncol: clampInt(facet.ncol.value, 2, 1, 12),
+      scales: asEnum(facet.scales.value?.value, VALID_FACET_SCALES, "fixed")
+    }
+  };
+}
+
+export function getDataReductionSettings(
+  model: VisualFormattingSettingsModel
+): DataReductionSettings {
+  const card = model.dataReductionCard;
+  return {
+    maxRows: clampInt(
+      card.maxRows.value,
+      DATA_REDUCTION_DEFAULTS.maxRows,
+      DATA_REDUCTION_DEFAULTS.minMaxRows,
+      DATA_REDUCTION_DEFAULTS.maxMaxRows
+    ),
+    canvasThreshold: clampInt(
+      card.canvasThreshold.value,
+      DATA_REDUCTION_DEFAULTS.canvasThreshold,
+      DATA_REDUCTION_DEFAULTS.minCanvasThreshold,
+      DATA_REDUCTION_DEFAULTS.maxCanvasThreshold
+    )
+  };
+}

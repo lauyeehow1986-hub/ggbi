@@ -1,0 +1,309 @@
+import { computeFacetLayout, resolveTheme, type GGSpec } from "@ggbi/core";
+import { renderBlandAltman } from "./blandAltman";
+import { mountCanvasLayer } from "./canvasLayer";
+import { renderForestPlot } from "./forestPlot";
+import { renderFunnelConversion } from "./funnelConversion";
+import { renderFunnelSpiegelhalter } from "./funnelSpiegelhalter";
+import { renderHeatmapClustered } from "./heatmapClustered";
+import { renderKaplanMeier } from "./kaplanMeier";
+import { renderRaincloud } from "./raincloud";
+import { renderRidgeline } from "./ridgeline";
+import { renderScatterRepel } from "./scatterRepel";
+import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
+import type {
+  GGColumnLabels,
+  PanelRenderContext,
+  PanelRenderResult,
+  RenderChartCallbacks,
+  RenderChartInput,
+  RenderChartResult,
+  TooltipItem,
+  TooltipPayload
+} from "./types";
+import { renderViolinBeeswarm } from "./violinBeeswarm";
+
+export type {
+  GGColumnLabels,
+  PanelRenderContext,
+  PanelRenderResult,
+  RenderChartCallbacks,
+  RenderChartInput,
+  RenderChartResult,
+  TooltipItem,
+  TooltipPayload
+};
+
+let clipCounter = 0;
+
+function dispatchPreset<TSelectionId>(
+  preset: GGSpec["preset"],
+  ctx: PanelRenderContext<TSelectionId>
+): PanelRenderResult {
+  switch (preset) {
+    case "scatter_repel":
+      return renderScatterRepel(ctx);
+    case "funnel_spiegelhalter":
+      return renderFunnelSpiegelhalter(ctx);
+    case "funnel_conversion":
+      return renderFunnelConversion(ctx);
+    case "heatmap_clustered":
+      return renderHeatmapClustered(ctx);
+    case "raincloud":
+      return renderRaincloud(ctx);
+    case "ridgeline":
+      return renderRidgeline(ctx);
+    case "violin_beeswarm":
+      return renderViolinBeeswarm(ctx);
+    case "kaplan_meier":
+      return renderKaplanMeier(ctx);
+    case "forest_plot":
+      return renderForestPlot(ctx);
+    case "bland_altman":
+      return renderBlandAltman(ctx);
+  }
+}
+
+export function renderChart<TSelectionId = unknown>(
+  input: RenderChartInput<TSelectionId>
+): RenderChartResult {
+  const {
+    container,
+    rows,
+    spec,
+    columnLabels,
+    highContrast,
+    callbacks
+  } = input;
+
+  const viewport = {
+    width: Math.max(120, safeNum(input.viewport.width, 600)),
+    height: Math.max(100, safeNum(input.viewport.height, 400))
+  };
+  const canvasThreshold = input.canvasThreshold ?? 2500;
+  const theme = resolveTheme(spec.theme, highContrast);
+
+  // Safe DOM clear (never innerHTML)
+  while (container.firstChild) {
+    container.removeChild(container.firstChild);
+  }
+  container.style.position = container.style.position || "relative";
+
+  // Auto-detect facet mode when facetRow or facetCol are bound
+  const hasFacetRow = rows.some((r) => r.facetRow !== null && r.facetRow !== undefined && String(r.facetRow).trim() !== "");
+  const hasFacetCol = rows.some((r) => r.facetCol !== null && r.facetCol !== undefined && String(r.facetCol).trim() !== "");
+  const requestedMode = spec.facet?.mode;
+  const facetMode: "none" | "wrap" | "grid" =
+    requestedMode && requestedMode !== "none"
+      ? requestedMode
+      : hasFacetRow && hasFacetCol
+        ? "grid"
+        : hasFacetRow || hasFacetCol
+          ? "wrap"
+          : "none";
+
+  const isCompact = viewport.width < 360 || viewport.height < 240;
+  const hasCategoricalYLabels =
+    spec.preset === "ridgeline" ||
+    ((spec.preset === "raincloud" || spec.preset === "violin_beeswarm") && spec.coordFlip) ||
+    (spec.preset === "bland_altman" &&
+      rows.some(
+        (r) => typeof r.x === "string" && r.x.trim() !== "" && Number.isNaN(Number(r.x.trim()))
+      ));
+  let dynamicLeftMargin = isCompact ? 38 : 56;
+  if (hasCategoricalYLabels && !isCompact) {
+    let maxCatLen = 0;
+    for (const r of rows) {
+      if (r.x !== null && r.x !== undefined) {
+        const len = String(r.x).trim().length;
+        if (len > maxCatLen) {
+          maxCatLen = len;
+        }
+      }
+    }
+    const cappedLen = Math.min(20, maxCatLen);
+    dynamicLeftMargin = Math.min(
+      Math.floor(viewport.width * 0.24),
+      Math.max(56, Math.ceil(cappedLen * 6.4 + 22))
+    );
+  }
+  const margins =
+    spec.preset === "forest_plot"
+      ? { top: 14, right: 14, bottom: 44, left: 16 }
+      : spec.preset === "funnel_conversion"
+        ? { top: 12, right: 12, bottom: 12, left: 12 }
+        : spec.preset === "heatmap_clustered"
+          ? { top: 16, right: 14, bottom: isCompact ? 28 : 44, left: isCompact ? 28 : 54 }
+          : {
+              top: isCompact ? 14 : 20,
+              right: isCompact ? 12 : 20,
+              bottom: isCompact ? 30 : 44,
+              left: dynamicLeftMargin
+            };
+
+  const facetLayout = computeFacetLayout(rows, viewport, {
+    mode: facetMode,
+    ncol: spec.facet?.ncol,
+    scales: spec.facet?.scales ?? "fixed",
+    margins,
+    panelGapX: isCompact ? 8 : 14,
+    panelGapY: isCompact ? 10 : 18,
+    stripHeight: isCompact ? 16 : 22
+  });
+
+  const svg = elSvg("svg", {
+    class: "ggbi-svg",
+    width: viewport.width,
+    height: viewport.height,
+    viewBox: `0 0 ${viewport.width} ${viewport.height}`,
+    role: "img",
+    "aria-label": `ggBI ${spec.preset} chart`
+  });
+  svg.style.display = "block";
+  svg.style.position = "relative";
+  svg.style.zIndex = "1";
+
+  const defs = elSvg("defs");
+  svg.appendChild(defs);
+
+  // Outer background click clears selection
+  const bgRect = elSvg("rect", {
+    class: "ggbi-chart-bg",
+    x: 0,
+    y: 0,
+    width: viewport.width,
+    height: viewport.height,
+    fill: theme.background
+  });
+  bgRect.addEventListener("click", () => {
+    callbacks.onClearSelection();
+  });
+  bgRect.addEventListener("contextmenu", (evt: Event) => {
+    evt.preventDefault();
+    const me = evt as MouseEvent;
+    callbacks.onContextMenu(null, { x: safeNum(me.clientX), y: safeNum(me.clientY) });
+  });
+  svg.appendChild(bgRect);
+
+  container.appendChild(svg);
+
+  // Lazy Canvas2D layer (mounted behind SVG only when a panel exceeds canvasThreshold)
+  let sharedCanvasCtx: CanvasRenderingContext2D | null = null;
+  let canvasMounted = false;
+  const ensureCanvas = (markCount: number): CanvasRenderingContext2D | null => {
+    if (!canvasMounted) {
+      const canvas = mountCanvasLayer(container, viewport, markCount);
+      sharedCanvasCtx = canvas.getContext?.("2d") ?? null;
+      canvasMounted = true;
+      // Make outer SVG background transparent so canvas shows through cleanly
+      bgRect.setAttribute("fill", "transparent");
+      container.style.backgroundColor = theme.background;
+    }
+    return sharedCanvasCtx;
+  };
+
+  let hasHybridCanvas = false;
+  let totalMarks = 0;
+  let totalLabels = 0;
+
+  facetLayout.panels.forEach((panel, panelIndex) => {
+    const clipId = `ggbi-clip-${++clipCounter}`;
+    const clipPath = elSvg("clipPath", { id: clipId });
+    clipPath.appendChild(
+      elSvg("rect", {
+        x: Math.max(0, panel.rect.x - 2),
+        y: Math.max(0, panel.rect.y - 2),
+        width: Math.max(0, panel.rect.width + 4),
+        height: Math.max(0, panel.rect.height + 4)
+      })
+    );
+    defs.appendChild(clipPath);
+
+    // Facet strip header
+    if (panel.stripRect && panel.stripLabel) {
+      const sr = panel.stripRect;
+      svg.appendChild(
+        elSvg("rect", {
+          class: "ggbi-facet-strip",
+          x: sr.x,
+          y: sr.y,
+          width: Math.max(0, sr.width),
+          height: Math.max(0, sr.height),
+          fill: theme.stripBackground,
+          stroke: theme.stripBorder,
+          "stroke-width": 1
+        })
+      );
+      svg.appendChild(
+        elSvg(
+          "text",
+          {
+            class: "ggbi-facet-strip-label",
+            x: sr.x + sr.width * 0.5,
+            y: sr.y + sr.height * 0.5 + (isCompact ? 3 : 3.5),
+            fill: theme.stripText,
+            "font-family": theme.fontFamily,
+            "font-size": isCompact ? 9 : theme.fontSizeStrip,
+            "font-weight": "600",
+            "text-anchor": "middle"
+          },
+          truncateLabel(panel.stripLabel, Math.max(8, Math.floor(sr.width / 6.5)))
+        )
+      );
+    }
+
+    const panelGroup = elSvg("g", {
+      class: "ggbi-panel",
+      "data-panel-id": panel.id
+    });
+    svg.appendChild(panelGroup);
+
+    const ctx: PanelRenderContext<TSelectionId> = {
+      svg,
+      panelGroup,
+      defs,
+      container,
+      viewport,
+      panelRect: panel.rect,
+      panelId: panel.id,
+      panelIndex,
+      panelCount: facetLayout.panels.length,
+      rows: panel.rows,
+      spec,
+      theme,
+      columnLabels,
+      highContrast,
+      canvasThreshold,
+      canvasCtx: sharedCanvasCtx,
+      ensureCanvas,
+      xDomain: panel.xDomain,
+      yDomain: panel.yDomain,
+      callbacks,
+      clipId
+    };
+
+    const res = dispatchPreset(spec.preset, ctx);
+    if (res.renderMode === "hybrid_canvas") {
+      hasHybridCanvas = true;
+    }
+    totalMarks += res.markCount;
+    totalLabels += res.visibleLabelCount;
+  });
+
+  const overallMode: "svg" | "hybrid_canvas" = hasHybridCanvas ? "hybrid_canvas" : "svg";
+
+  // In hybrid canvas mode, make panel backgrounds transparent so canvas marks are visible
+  if (hasHybridCanvas) {
+    const panelBgs = svg.querySelectorAll(".ggbi-panel-bg");
+    for (let i = 0; i < panelBgs.length; i++) {
+      panelBgs[i].setAttribute("fill", "transparent");
+    }
+  }
+
+  return {
+    preset: spec.preset,
+    renderMode: overallMode,
+    panelCount: facetLayout.panels.length,
+    markCount: totalMarks,
+    visibleLabelCount: totalLabels
+  };
+}

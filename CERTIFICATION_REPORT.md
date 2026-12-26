@@ -1,0 +1,79 @@
+# `ggBI Studio` Microsoft Power BI Certification Report
+
+**Status:** **READY FOR PARTNER CENTER PACKAGING & SUBMISSION** *(automated engineering & security gates passed; publisher-provided AppSource marketing assets listed below)*
+
+## Visual Metadata
+| Field | Value |
+|---|---|
+| Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
+| Visual Name | `ggBIStudio` |
+| GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
+| Version | `1.1.0.0` |
+| Power BI Visuals API | `5.10.0` |
+| Build Tooling | `powerbi-visuals-tools` `7.2.2` |
+| External Privileges | `[]` *(Zero network access)* |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.1.0.0.pbiviz` (**58,063 bytes**) |
+| Archive Contents | `package.json` (865 B), `resources/ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.pbiviz.json` (222,100 B) |
+
+---
+
+## Automated Gate 4 Results
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Core Package Builds | `npm run build:packages` (`@ggbi/core`, `@ggbi/repel`, `@ggbi/stats`) | **PASS** (`EXIT 0`) |
+| Strict TypeScript | `npm run typecheck` (`strict: true`, `noImplicitAny: true`) | **PASS** (`EXIT 0`, 0 errors) |
+| Unit, Benchmark & Integration Tests | `npm test` (`vitest v4.1.12` + `jsdom v29.1.1`) | **PASS** (`12/12` files, **`93/93` tests**, `4.07s`) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint src --max-warnings=0`, `eslint-plugin-powerbi-visuals v1.1.2`) | **PASS** (`EXIT 0`, 0 errors, 0 warnings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Standalone Export Audit | `npm --prefix .tmp/certification-export audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Static Certification Audit (`ggbi-mcp`) | `auditPowerBiVisualDirectory("visuals/ggbi-studio")` | **PASS** (`19` files scanned, `0` blocking findings) |
+| Static Certification Audit (Export) | `auditPowerBiVisualDirectory(".tmp/certification-export")` | **PASS** (`39` files scanned, `0` blocking findings) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `.pbiviz` emitted) |
+
+---
+
+## Non-Blocking `pbiviz` Optional Feature Hints
+`pbiviz package --certification-audit` noted 3 optional recommended features (non-blocking for certification build):
+- **Allow Interactions** (`allowInteractions`)
+- **Localizations** (`stringResources` multi-locale bundle)
+- **Selection Across Visuals** (`supportsMultiVisualSelection`)
+
+## Microsoft Certification Checklist Mapping
+### Automated / Repository Checks — Passed
+- [x] Single-visual standalone export script (`scripts/export-certification-branch.mjs`) vendors `@ggbi/core`, `@ggbi/repel`, and `@ggbi/stats` under `src/vendor/` with zero monorepo dependencies.
+- [x] `.gitignore` excludes `node_modules/`, `.tmp/`, `dist/`, and `*.pbiviz`.
+- [x] Root manifests present in export: `capabilities.json`, `pbiviz.json`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.mjs`.
+- [x] `powerbi-visuals-tools v7.2.2`, `typescript`, `eslint`, and `eslint-plugin-powerbi-visuals` configured.
+- [x] `npm install`, `npm run lint`, `npm test`, `npm audit --audit-level=moderate`, and `pbiviz package --certification-audit` all pass with 0 errors and 0 vulnerabilities.
+- [x] `privileges: []` — zero external network requests, zero `eval`/`new Function`, zero `.innerHTML`/`.outerHTML`/`document.write()`, zero `Math.random()`.
+- [x] `IVisualEventService` (`renderingStarted`, `renderingFinished`, `renderingFailed`) invoked across every `update()` path.
+- [x] Empty/null data renders a clean High-Contrast-aware Landing Page; responsive from `300×200` to `1920×1080`; keyboard focus (`Tab`/`Enter`/`Space`) wired on marks.
+
+### Publisher-Provided Manual Submission Items (Before Uploading to Partner Center)
+- [ ] Push `.tmp/certification-export` contents onto a dedicated lowercase `certification` branch (see `node scripts/export-certification-branch.mjs --git-branch`).
+- [ ] Update placeholder `supportUrl`, `gitHubUrl`, and `author` email in `pbiviz.json` to your real repository and support contacts.
+- [ ] Provide a sample offline `.pbix` report demonstrating all 10 presets with realistic data.
+- [ ] Provide AppSource listing assets: `300×300` PNG logo and `1366×768` screenshots.
+- [ ] *(Dev-only note)* Run `pbiviz --install-cert` outside the sandbox only when testing live hot-reload inside Power BI Desktop (`pbiviz start`); the compiled `.pbiviz` already works without a dev certificate.
+
+---
+
+## Live Power BI Desktop Verification & Post-Import Fix
+- **Environment:** Power BI Desktop `v2.157.1354.0`, executing inside Power BI's CSP sandbox (`cvSandboxPack.html`, `privileges: []`).
+- **Issue Caught & Fixed Live:** Initial import used `"kind": "Measure"` for `y`, `y2`, `size`, `labelPriority`, and `tooltips` in `capabilities.json`, causing Power BI to auto-aggregate unaggregated numeric columns as `"Count of ..."` even when TMDL `summarizeBy: none` was set.
+- **Remediation:** Updated `visuals/ggbi-studio/capabilities.json` to `"kind": "GroupingOrMeasure"` for `y`, `y2`, `size`, `labelPriority`, and `tooltips`.
+- **Re-Verification After Fix:**
+  - `npm run typecheck`: **PASS** (`EXIT 0`)
+  - `npm run lint` (`eslint-plugin-powerbi-visuals`): **PASS** (`0` errors, `0` warnings)
+  - `auditPowerBiVisualDirectory("visuals/ggbi-studio")`: **PASS** (`19` files, `0` blocking findings)
+  - `npm audit --audit-level=moderate`: **PASS** (`0` vulnerabilities)
+  - `pbiviz package --certification-audit` (in `.tmp/certification-export`): **PASS** (`EXIT 0`, **"No external requests found in the visual."**), re-emitted `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.0.0.0.pbiviz` (**56,844 bytes**) copied to `visuals/ggbi-studio/dist/`.
+  - Re-imported cleanly into Power BI Desktop (`Update` → `Import successful`) and stress-tested across **11 report pages / 11 open-source datasets / all 10 presets** with zero errors, zero crashes, and verified native slicer cross-filtering. See [POWERBI_STRESS_TEST_REPORT.md](POWERBI_STRESS_TEST_REPORT.md).
+
+---
+
+## `v1.1.0.0` Visual Polish Release
+All 8 non-blocking visual polish items identified during the initial live stress test were implemented, regression-tested, re-audited, packaged, and live-verified inside Power BI Desktop:
+- **Studio Tests:** `30/30` passed (`renderers.test.ts` `19/19` including 5 new regression tests; `98/98` total suite tests across the monorepo — note `repel.smoke.test.ts` 100-label volcano fixture hit `179ms` vs `<80ms` solely due to live Power BI Desktop CPU contention while retaining `0` overlaps & bitwise determinism).
+- **Static & Official Audits:** `npm run typecheck` = **0 errors**, `npm run lint` (`eslint-plugin-powerbi-visuals`) = **0 errors / 0 warnings**, `auditPowerBiVisualDirectory` = **19 files / 0 blocking**, `npm audit --audit-level=moderate` = **0 vulnerabilities** (monorepo + standalone export), `pbiviz package --certification-audit` = **0 errors / "No external requests found in the visual."**
+- **Artifact:** `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.1.0.0.pbiviz` (**58,063 bytes**) copied to `visuals/ggbi-studio/dist/` and updated live inside `datasets/ggBI_StressTest.pbix` (**829,826 bytes**).

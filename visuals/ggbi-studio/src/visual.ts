@@ -1,0 +1,189 @@
+import type { GGSpec, GGViewport, HighContrastPalette } from "@ggbi/core";
+import powerbi from "powerbi-visuals-api";
+import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
+import {
+  createEmptyDataCache,
+  mapDataViewToRows,
+  type DataCache
+} from "./dataMapper";
+import { InteractivityController } from "./interactivity";
+import { renderChart } from "./renderers/index";
+import {
+  getDataReductionSettings,
+  toGGSpec,
+  VisualFormattingSettingsModel
+} from "./settings";
+import "../style/visual.less";
+
+import IVisual = powerbi.extensibility.visual.IVisual;
+import VisualConstructorOptions = powerbi.extensibility.visual.VisualConstructorOptions;
+import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
+import IVisualHost = powerbi.extensibility.visual.IVisualHost;
+import IVisualEventService = powerbi.extensibility.IVisualEventService;
+
+export class Visual implements IVisual {
+  private readonly target: HTMLElement;
+  private readonly host: IVisualHost;
+  private readonly events: IVisualEventService;
+  private readonly interactivity: InteractivityController;
+  private readonly formattingSettingsService: FormattingSettingsService;
+  private formattingSettings: VisualFormattingSettingsModel;
+  private readonly root: HTMLDivElement;
+
+  private dataCache: DataCache = createEmptyDataCache();
+  private lastViewport: GGViewport = { width: 0, height: 0 };
+  private lastSpec: GGSpec | null = null;
+  private lastCanvasThreshold = 2500;
+  private lastMaxRows = 10000;
+  private lastFetchRequestedAtRowCount = -1;
+  private fetchExhausted = false;
+  private isDestroyed = false;
+
+  constructor(options?: VisualConstructorOptions) {
+    if (!options) {
+      throw new Error("VisualConstructorOptions is required.");
+    }
+    this.target = options.element;
+    this.host = options.host;
+    this.events = options.host.eventService;
+    this.interactivity = new InteractivityController(
+      options.host.createSelectionManager(),
+      options.host.tooltipService
+    );
+    this.formattingSettingsService = new FormattingSettingsService();
+    this.formattingSettings = new VisualFormattingSettingsModel();
+
+    this.root = document.createElement("div");
+    this.root.className = "ggbi-root";
+    this.target.appendChild(this.root);
+  }
+
+  public update(options: VisualUpdateOptions): void {
+    this.events.renderingStarted(options);
+    try {
+      if (this.isDestroyed) {
+        this.events.renderingFinished(options);
+        return;
+      }
+
+      const dataView = options.dataViews?.[0];
+      const rawRows = dataView?.table?.rows;
+      if (!dataView || !rawRows || (rawRows.length === 0 && !dataView.metadata?.segment)) {
+        this.dataCache = createEmptyDataCache();
+        this.lastFetchRequestedAtRowCount = -1;
+        this.fetchExhausted = false;
+        this.interactivity.renderLandingPage(this.root, this.getHighContrastPalette());
+        this.events.renderingFinished(options);
+        return;
+      }
+
+      this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(
+        VisualFormattingSettingsModel,
+        dataView
+      );
+      const spec = toGGSpec(this.formattingSettings);
+      const { maxRows, canvasThreshold } = getDataReductionSettings(this.formattingSettings);
+
+      const prevSignature = this.dataCache.columnSignature;
+      const mapped = mapDataViewToRows(dataView, this.host, this.dataCache);
+      if (!mapped.isSegmented || mapped.cache.columnSignature !== prevSignature) {
+        this.lastFetchRequestedAtRowCount = -1;
+        this.fetchExhausted = false;
+      }
+      this.dataCache = mapped.cache;
+
+      if (this.dataCache.rows.length === 0) {
+        this.interactivity.renderLandingPage(this.root, this.getHighContrastPalette());
+        this.events.renderingFinished(options);
+        return;
+      }
+
+      // Request additional segments from Power BI until budget is filled or exhausted.
+      if (
+        mapped.isSegmented &&
+        !this.fetchExhausted &&
+        this.dataCache.rows.length < maxRows &&
+        this.lastFetchRequestedAtRowCount !== this.dataCache.rows.length &&
+        typeof this.host.fetchMoreData === "function"
+      ) {
+        this.lastFetchRequestedAtRowCount = this.dataCache.rows.length;
+        const requested = this.host.fetchMoreData(true);
+        if (!requested) {
+          this.fetchExhausted = true;
+        }
+      }
+
+      this.lastViewport = {
+        width: Math.max(1, Math.floor(options.viewport?.width ?? 0)),
+        height: Math.max(1, Math.floor(options.viewport?.height ?? 0))
+      };
+      this.lastSpec = spec;
+      this.lastCanvasThreshold = canvasThreshold;
+      this.lastMaxRows = maxRows;
+
+      this.renderCurrentState();
+      this.events.renderingFinished(options);
+    } catch (err) {
+      this.events.renderingFailed(options, err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  public getFormattingModel(): powerbi.visuals.FormattingModel {
+    return this.formattingSettingsService.buildFormattingModel(this.formattingSettings);
+  }
+
+  public destroy(): void {
+    this.isDestroyed = true;
+    this.interactivity.hideTooltip();
+    while (this.root.firstChild) {
+      this.root.removeChild(this.root.firstChild);
+    }
+    if (this.root.parentElement === this.target) {
+      this.target.removeChild(this.root);
+    }
+    this.dataCache = createEmptyDataCache();
+    this.lastSpec = null;
+  }
+
+  private renderCurrentState(): void {
+    if (this.isDestroyed || !this.lastSpec || this.dataCache.rows.length === 0) {
+      return;
+    }
+
+    const rowsToRender =
+      this.dataCache.rows.length > this.lastMaxRows
+        ? this.dataCache.rows.slice(0, this.lastMaxRows)
+        : this.dataCache.rows;
+
+    const callbacks = this.interactivity.createRenderCallbacks(() => {
+      this.renderCurrentState();
+    });
+
+    renderChart({
+      container: this.root,
+      viewport: this.lastViewport,
+      rows: rowsToRender,
+      spec: this.lastSpec,
+      columnLabels: this.dataCache.columnLabels,
+      highContrast: this.getHighContrastPalette(),
+      canvasThreshold: this.lastCanvasThreshold,
+      callbacks
+    });
+  }
+
+  private getHighContrastPalette(): HighContrastPalette {
+    const p = this.host.colorPalette;
+    return {
+      isHighContrast: Boolean(p?.isHighContrast),
+      background: p?.background?.value ?? "#000000",
+      foreground: p?.foreground?.value ?? "#ffffff",
+      foregroundNeutralSecondary: p?.foregroundNeutralSecondary?.value,
+      foregroundNeutralLight: p?.foregroundNeutralLight?.value,
+      hyperlink: p?.hyperlink?.value,
+      selection: p?.foregroundSelected?.value ?? p?.selection?.value,
+      axis: p?.foreground?.value,
+      grid: p?.foregroundNeutralLight?.value ?? p?.foreground?.value,
+      muted: p?.foregroundNeutralSecondary?.value ?? p?.foreground?.value
+    };
+  }
+}

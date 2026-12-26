@@ -1,0 +1,43 @@
+{
+  "name": "ggbi-studio-visual",
+  "version": "1.0.0",
+  "description": "ggBI Studio \u2014 Native TypeScript Grammar-of-Graphics & ggrepel-ts Power BI Custom Visual",
+  "scripts": {
+    "pbiviz": "pbiviz",
+    "start": "pbiviz start",
+    "package": "pbiviz package",
+    "package:audit": "pbiviz package --certification-audit",
+    "lint": "npx eslint . --ext .js,.jsx,.ts,.tsx",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "d3-array": "^3.2.4",
+    "d3-axis": "^3.0.0",
+    "d3-format": "^3.1.0",
+    "d3-scale": "^4.0.2",
+    "d3-scale-chromatic": "^3.1.0",
+    "d3-selection": "^3.0.0",
+    "d3-shape": "^3.2.0",
+    "ml-hclust": "^4.0.0",
+    "powerbi-visuals-api": "~5.10.0",
+    "powerbi-visuals-utils-dataviewutils": "^6.1.0",
+    "powerbi-visuals-utils-formattingmodel": "^6.0.0",
+    "powerbi-visuals-utils-formattingutils": "^6.1.0",
+    "powerbi-visuals-utils-tooltiputils": "^6.1.0",
+    "simple-statistics": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/d3-array": "^3.2.1",
+    "@types/d3-axis": "^3.0.6",
+    "@types/d3-format": "^3.0.4",
+    "@types/d3-scale": "^4.0.8",
+    "@types/d3-scale-chromatic": "^3.0.3",
+    "@types/d3-selection": "^3.0.10",
+    "@types/d3-shape": "^3.1.6",
+    "eslint": "^9.17.0",
+    "eslint-plugin-powerbi-visuals": "^1.1.2",
+    "powerbi-visuals-tools": "^7.2.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
