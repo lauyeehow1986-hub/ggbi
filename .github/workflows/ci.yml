@@ -38,9 +38,10 @@ jobs:
       - name: Run Vitest suite
         run: npm test
 
-      - name: Verify mcp-server (install, build)
+      - name: Verify mcp-server (install, audit, build)
         run: |
           npm --prefix mcp-server ci
+          npm --prefix mcp-server audit --audit-level=moderate
           npm --prefix mcp-server run build
 
       - name: Export standalone certification snapshot & audit pbiviz
