@@ -16,7 +16,8 @@ const FORBIDDEN_PATTERNS: Array<{ rule: string; regex: RegExp; severity: "CRITIC
   { rule: "NO_INNER_HTML", regex: /\.innerHTML\s*=/, severity: "HIGH" },
   { rule: "NO_OUTER_HTML", regex: /\.outerHTML\s*=/, severity: "HIGH" },
   { rule: "NO_DOCUMENT_WRITE", regex: /document\.write\s*\(/, severity: "HIGH" },
-  { rule: "NO_MATH_RANDOM", regex: /Math\.random\s*\(/, severity: "HIGH" }
+  { rule: "NO_MATH_RANDOM", regex: /Math\.random\s*\(/, severity: "HIGH" },
+  { rule: "NO_WASM", regex: /\bWebAssembly\b/, severity: "CRITICAL" }
 ];
 
 function stripComments(source: string): string {

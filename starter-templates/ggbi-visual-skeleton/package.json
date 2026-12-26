@@ -1,7 +1,7 @@
 {
   "name": "ggbi-studio-visual",
-  "version": "1.0.0",
-  "description": "ggBI Studio \u2014 Native TypeScript Grammar-of-Graphics & ggrepel-ts Power BI Custom Visual",
+  "version": "2.0.0",
+  "description": "ggBI Studio v3 — Native TypeScript Grammar-of-Graphics, ggrepel-ts, Clinical/Biostats, SPC & Analytics Power BI Custom Visual",
   "scripts": {
     "pbiviz": "pbiviz",
     "start": "pbiviz start",
@@ -13,31 +13,41 @@
   "dependencies": {
     "d3-array": "^3.2.4",
     "d3-axis": "^3.0.0",
+    "d3-brush": "^3.0.1",
+    "d3-contour": "^4.0.2",
+    "d3-delaunay": "^6.0.6",
     "d3-format": "^3.1.0",
+    "d3-hexbin": "^0.2.2",
     "d3-scale": "^4.0.2",
     "d3-scale-chromatic": "^3.1.0",
     "d3-selection": "^3.0.0",
     "d3-shape": "^3.2.0",
     "ml-hclust": "^4.0.0",
+    "ml-pca": "^4.1.1",
     "powerbi-visuals-api": "~5.10.0",
     "powerbi-visuals-utils-dataviewutils": "^6.1.0",
-    "powerbi-visuals-utils-formattingmodel": "^6.0.0",
+    "powerbi-visuals-utils-formattingmodel": "^6.2.1",
     "powerbi-visuals-utils-formattingutils": "^6.1.0",
     "powerbi-visuals-utils-tooltiputils": "^6.1.0",
-    "simple-statistics": "^8.0.0"
+    "simple-statistics": "^8.0.0",
+    "umap-js": "^1.4.0"
   },
   "devDependencies": {
     "@types/d3-array": "^3.2.1",
     "@types/d3-axis": "^3.0.6",
+    "@types/d3-brush": "^3.0.6",
+    "@types/d3-contour": "^4.0.3",
+    "@types/d3-delaunay": "^6.0.4",
     "@types/d3-format": "^3.0.4",
+    "@types/d3-hexbin": "^0.2.6",
     "@types/d3-scale": "^4.0.8",
     "@types/d3-scale-chromatic": "^3.0.3",
     "@types/d3-selection": "^3.0.10",
     "@types/d3-shape": "^3.1.6",
-    "eslint": "^9.17.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-powerbi-visuals": "^1.1.2",
-    "powerbi-visuals-tools": "^7.2.1",
+    "powerbi-visuals-tools": "^7.2.2",
     "typescript": "^5.7.2",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

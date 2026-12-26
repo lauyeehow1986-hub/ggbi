@@ -117,6 +117,18 @@ npx pbiviz package --certification-audit
 
 ---
 
+## Roadmap v3 (20 Presets, Clinical/Biostats, SPC & PBIP R-Migration)
+
+`ggBI Studio` v1.1.0 ships the certified **Core 10** presets. The v3 kit (`ggbi-mcp` v2.0 with 10 tools + 6 workspace skills) is installed and staged to build Tracks 1–3:
+
+- **Track 1 — Clinical & Biostatistics Pack (Presets 11–14):** Significance brackets (`ggsignif`/`rstatix`), combined Oncology Waterfall + Swimmer (RECIST `-30%`/`+20%`), Multi-Model ROC/PR (**Sun & Xu 2014 Fast DeLong**), interactive UpSet plot, and `ggsci` journal palettes (NPG, Lancet, NEJM, JAMA, JCO).
+- **Track 2 — SPC & Quality Improvement Engine (Preset 15):** XmR, $\bar{X}$-R, $\bar{X}$-S, p/np/c/u, **Laney p'/u'**, EWMA, Tabular CUSUM, **8 Nelson Rules**, Western Electric 4 Rules, **Anhøj Run-Chart Rules**, phase re-basing, and **NHS Making Data Count** icons.
+- **Track 3 — General Analytics, Interactivity & PBIP/PBIR R-Migration (Presets 16–20):** Clustered Correlation Matrix, PCA/UMAP Biplot + 95% ellipses, SHAP Beeswarm/Waterfall, Alluvial & Mosaic, Hexbin/2D Contour, `d3-brush` lasso, Grammar JSON dual-mode, `IVisualLicenseManager` freemium stub, and `.pbip`/`PBIR` scanner + migration patcher.
+
+See [ROADMAP_NEXT_PHASE_V3.md](ROADMAP_NEXT_PHASE_V3.md) and [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md) for the full 8-phase build plan and certification gates.
+
+---
+
 ## Reports & Documentation
 
 - [POWERBI_STRESS_TEST_REPORT.md](POWERBI_STRESS_TEST_REPORT.md) — 11-page live Power BI Desktop stress test + `v1.1.0.0` visual polish verification

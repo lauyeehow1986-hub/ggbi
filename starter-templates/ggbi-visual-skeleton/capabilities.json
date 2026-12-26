@@ -2,32 +2,32 @@
   "privileges": [],
   "dataRoles": [
     {
-      "displayName": "X / Category / Time",
+      "displayName": "X / Category / Time / Study",
       "name": "x",
       "kind": "GroupingOrMeasure"
     },
     {
-      "displayName": "Y / Value / Numerator",
+      "displayName": "Y / Value / Numerator / Score",
       "name": "y",
       "kind": "Measure"
     },
     {
-      "displayName": "Y2 / Denominator / Event",
+      "displayName": "Y2 / Denominator / Event / Duration",
       "name": "y2",
       "kind": "Measure"
     },
     {
-      "displayName": "Color / Group / Strata",
+      "displayName": "Color / Group / Strata / Model",
       "name": "color",
       "kind": "GroupingOrMeasure"
     },
     {
-      "displayName": "Size / Weight",
+      "displayName": "Size / Weight / Feature Value",
       "name": "size",
       "kind": "Measure"
     },
     {
-      "displayName": "Repel Label",
+      "displayName": "Repel Label / Subject ID",
       "name": "label",
       "kind": "Grouping"
     },
@@ -37,7 +37,7 @@
       "kind": "Measure"
     },
     {
-      "displayName": "Facet Row",
+      "displayName": "Facet Row / Phase Split",
       "name": "facetRow",
       "kind": "Grouping"
     },
@@ -125,43 +125,83 @@
             "enumeration": [
               {
                 "value": "scatter_repel",
-                "displayName": "Scatter / Volcano (ggrepel)"
+                "displayName": "1. Scatter / Volcano (ggrepel)"
               },
               {
                 "value": "funnel_spiegelhalter",
-                "displayName": "Statistical Funnel (Spiegelhalter)"
+                "displayName": "2. Statistical Funnel (Spiegelhalter)"
               },
               {
                 "value": "funnel_conversion",
-                "displayName": "Conversion Funnel (ggplot)"
+                "displayName": "3. Conversion Funnel (ggplot)"
               },
               {
                 "value": "heatmap_clustered",
-                "displayName": "Clustered Heatmap"
+                "displayName": "4. Clustered Heatmap"
               },
               {
                 "value": "raincloud",
-                "displayName": "Raincloud Plot"
+                "displayName": "5. Raincloud Plot"
               },
               {
                 "value": "ridgeline",
-                "displayName": "Ridgeline Plot (ggridges)"
+                "displayName": "6. Ridgeline Plot (ggridges)"
               },
               {
                 "value": "violin_beeswarm",
-                "displayName": "Violin + Beeswarm"
+                "displayName": "7. Violin + Beeswarm"
               },
               {
                 "value": "kaplan_meier",
-                "displayName": "Kaplan-Meier Survival"
+                "displayName": "8. Kaplan-Meier Survival"
               },
               {
                 "value": "forest_plot",
-                "displayName": "Forest Plot"
+                "displayName": "9. Forest Plot (Meta-Analysis)"
               },
               {
                 "value": "bland_altman",
-                "displayName": "Bland-Altman / Slopegraph"
+                "displayName": "10. Bland-Altman / Slopegraph"
+              },
+              {
+                "value": "significance_brackets",
+                "displayName": "11. [Clinical] Significance Brackets (ggsignif)"
+              },
+              {
+                "value": "oncology_waterfall_swimmer",
+                "displayName": "12. [Clinical] Oncology Waterfall + Swimmer"
+              },
+              {
+                "value": "roc_delong",
+                "displayName": "13. [Clinical] ROC / PR (Fast DeLong)"
+              },
+              {
+                "value": "upset_plot",
+                "displayName": "14. [Clinical] UpSet Intersection Plot"
+              },
+              {
+                "value": "spc_control_suite",
+                "displayName": "15. [SPC] Control Chart Suite"
+              },
+              {
+                "value": "corrplot_clustered",
+                "displayName": "16. [Analytics] Clustered Correlation Matrix"
+              },
+              {
+                "value": "pca_umap_biplot",
+                "displayName": "17. [Analytics] PCA / UMAP Biplot"
+              },
+              {
+                "value": "shap_beeswarm",
+                "displayName": "18. [Analytics] SHAP Beeswarm / Waterfall"
+              },
+              {
+                "value": "alluvial_mosaic",
+                "displayName": "19. [Analytics] Alluvial & Mosaic Plot"
+              },
+              {
+                "value": "hexbin_contour",
+                "displayName": "20. [Analytics] Hexbin & 2D Contour"
               }
             ]
           }
@@ -182,16 +222,16 @@
                 "displayName": "theme_classic()"
               },
               {
-                "value": "light",
-                "displayName": "theme_light()"
+                "value": "pubr",
+                "displayName": "theme_pubr()"
+              },
+              {
+                "value": "tufte",
+                "displayName": "theme_tufte()"
               },
               {
                 "value": "dark",
                 "displayName": "theme_dark()"
-              },
-              {
-                "value": "pubr",
-                "displayName": "theme_pubr()"
               }
             ]
           }
@@ -200,20 +240,12 @@
           "type": {
             "enumeration": [
               {
-                "value": "viridis",
-                "displayName": "Viridis"
-              },
-              {
                 "value": "cividis",
                 "displayName": "Cividis"
               },
               {
-                "value": "inferno",
-                "displayName": "Inferno"
-              },
-              {
-                "value": "plasma",
-                "displayName": "Plasma"
+                "value": "viridis",
+                "displayName": "Viridis"
               },
               {
                 "value": "okabe_ito",
@@ -222,6 +254,26 @@
               {
                 "value": "rdbu",
                 "displayName": "RdBu Diverging"
+              },
+              {
+                "value": "npg",
+                "displayName": "ggsci: Nature (NPG)"
+              },
+              {
+                "value": "lancet",
+                "displayName": "ggsci: Lancet"
+              },
+              {
+                "value": "nejm",
+                "displayName": "ggsci: NEJM"
+              },
+              {
+                "value": "jama",
+                "displayName": "ggsci: JAMA"
+              },
+              {
+                "value": "jco",
+                "displayName": "ggsci: JCO"
               }
             ]
           }
@@ -229,6 +281,11 @@
         "coordFlip": {
           "type": {
             "bool": true
+          }
+        },
+        "grammarSpecJson": {
+          "type": {
+            "text": true
           }
         }
       }
@@ -290,45 +347,40 @@
         }
       }
     },
-    "statsConfig": {
+    "clinicalConfig": {
       "properties": {
-        "smoothMethod": {
+        "comparisonTest": {
           "type": {
             "enumeration": [
               {
-                "value": "none",
-                "displayName": "None"
+                "value": "wilcoxon",
+                "displayName": "Mann-Whitney / Wilcoxon"
               },
               {
-                "value": "ols",
-                "displayName": "OLS + 95% CI"
+                "value": "welch_t",
+                "displayName": "Welch's t-test"
               },
               {
-                "value": "loess",
-                "displayName": "LOESS"
+                "value": "kruskal",
+                "displayName": "Kruskal-Wallis"
               }
             ]
           }
         },
-        "overdispersion": {
-          "type": {
-            "bool": true
-          }
-        },
-        "clusterMethod": {
+        "pAdjustMethod": {
           "type": {
             "enumeration": [
               {
-                "value": "ward",
-                "displayName": "Ward.D2"
+                "value": "BH",
+                "displayName": "Benjamini-Hochberg (FDR)"
               },
               {
-                "value": "complete",
-                "displayName": "Complete"
+                "value": "holm",
+                "displayName": "Holm-Bonferroni"
               },
               {
-                "value": "average",
-                "displayName": "Average"
+                "value": "bonferroni",
+                "displayName": "Bonferroni"
               },
               {
                 "value": "none",
@@ -337,9 +389,128 @@
             ]
           }
         },
-        "showRiskTable": {
+        "showRecistLines": {
           "type": {
             "bool": true
+          }
+        },
+        "showYoudenLabel": {
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    },
+    "spcConfig": {
+      "properties": {
+        "spcChartType": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "xmr",
+                "displayName": "XmR (I-MR)"
+              },
+              {
+                "value": "xbar_r",
+                "displayName": "Xbar-R"
+              },
+              {
+                "value": "xbar_s",
+                "displayName": "Xbar-S"
+              },
+              {
+                "value": "p",
+                "displayName": "p Chart"
+              },
+              {
+                "value": "u",
+                "displayName": "u Chart"
+              },
+              {
+                "value": "laney_p",
+                "displayName": "Laney p'"
+              },
+              {
+                "value": "laney_u",
+                "displayName": "Laney u'"
+              },
+              {
+                "value": "ewma",
+                "displayName": "EWMA"
+              },
+              {
+                "value": "cusum",
+                "displayName": "Tabular CUSUM"
+              }
+            ]
+          }
+        },
+        "ruleSet": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "nelson_8",
+                "displayName": "8 Nelson Rules"
+              },
+              {
+                "value": "western_electric",
+                "displayName": "Western Electric (4)"
+              },
+              {
+                "value": "anhoj",
+                "displayName": "Anh\u00f8j Rules (qicharts2)"
+              },
+              {
+                "value": "nhs_mdc",
+                "displayName": "NHS Making Data Count"
+              }
+            ]
+          }
+        },
+        "improvementDirection": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "neutral",
+                "displayName": "Neutral"
+              },
+              {
+                "value": "increase",
+                "displayName": "Higher is Better"
+              },
+              {
+                "value": "decrease",
+                "displayName": "Lower is Better"
+              }
+            ]
+          }
+        },
+        "targetValue": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "showMdcIcons": {
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    },
+    "general": {
+      "properties": {
+        "filter": {
+          "type": {
+            "filter": {}
+          }
+        }
+      }
+    },
+    "dataReductionCustomization": {
+      "properties": {
+        "rowCount": {
+          "type": {
+            "numeric": true
           }
         }
       }
@@ -348,6 +519,7 @@
   "supportsHighlight": true,
   "supportsKeyboardFocus": true,
   "supportsLandingPage": true,
+  "supportsEmptyDataView": true,
   "tooltips": {
     "supportedTypes": {
       "default": true,

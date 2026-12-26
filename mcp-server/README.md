@@ -1,6 +1,6 @@
-# `ggbi-mcp-server` (TypeScript Stdio MCP Server)
+# `ggbi-mcp-server` v2.0 (10-Tool TypeScript Stdio MCP Server)
 
-Provides deterministic engineering tools, statistical oracles, `ggrepel-ts` physics benchmarks, Power BI `capabilities.json` generators, R-to-ggBI migration analyzers, and Microsoft Certification static auditors directly to **Antigravity IDE (Neon Orchestrator High)**.
+Provides deterministic mathematical oracles, `ggrepel-ts` layout benchmarks, PBIP/PBIR R-visual migration scanners, Power BI `capabilities.json` generators, and Microsoft PBI Certification static auditors to **Antigravity IDE (Orchestrator Neon High)**.
 
 ## Setup
 ```bash
@@ -8,15 +8,14 @@ npm install
 npm run build
 ```
 
-## Tools Exposed
-1. `simulate_ggrepel_layout` — Runs the real CSP-safe TypeScript `ggrepel-ts` solver on custom or synthetic datasets and returns final coordinates, clipped leader lines, elapsed ms, and remaining overlaps.
-2. `validate_statistical_oracle` — Computes reference numerical outputs for Spiegelhalter Funnel limits, Gaussian KDE (`nrd0`), Kaplan-Meier survival + Greenwood CI, Bland-Altman LoA, or OLS regression.
-3. `generate_powerbi_capabilities` — Generates validated Power BI `capabilities.json` (API v5.10+) for any `ggBI` chart preset or unified studio.
-4. `audit_powerbi_certification` — Scans a local TypeScript Power BI visual directory for Microsoft AppSource certification blockers (`eval`, `new Function`, `fetch`, `XHR`, `innerHTML`, missing `renderingStarted`/`renderingFinished`, `privileges`, `eslint-plugin-powerbi-visuals`).
-5. `analyze_r_ggplot_migration` — Parses an R/`ggplot2` script and produces a structured 1:1 migration map to `ggBI` presets, Power BI field wells, and Format Pane settings.
-6. `list_ggbi_presets` — Returns the full catalog of all 10 supported `ggplot2`-equivalent TypeScript chart presets and their required Power BI data roles.
-
-## Test Locally with MCP Inspector
-```bash
-npm run inspect
-```
+## 10 Tools Exposed
+1. `simulate_ggrepel_layout` — Runs CSP-safe TypeScript `ggrepel-ts` solver (overlaps, clipped leader lines, ms latency).
+2. `validate_statistical_oracle` — Core oracle: Spiegelhalter Funnel, Kaplan-Meier + Greenwood CI, Bland-Altman LoA, Gaussian KDE `nrd0`.
+3. `validate_clinical_biostats_oracle` — **NEW (Track 1)**: Sun & Xu (2014) Fast $O(N \log N)$ DeLong ROC AUC + 95% CI + correlated two-model p-value + Youden $J$; Welch $t$-test; tie-corrected Mann-Whitney/Wilcoxon; Kruskal-Wallis $H$ + $\varepsilon^2$; Benjamini-Hochberg FDR & Holm `p.adjust`.
+4. `validate_spc_engine_oracle` — **NEW (Track 2)**: XmR (I-MR), Laney $p'$, Laney $u'$, EWMA (time-varying limits), Tabular CUSUM (strict `> h`), 8 Nelson Rules, Anhøj Run-Chart Rules (`qicharts2`), and NHS Making Data Count variation/assurance icons.
+5. `generate_powerbi_capabilities` — Generates certification-ready 20-preset API v5.10+ `capabilities.json` (`privileges: []`, `filterState`, `dataReductionCustomization`, modern tooltips).
+6. `audit_powerbi_certification` — Statically scans TypeScript visual folders for Microsoft certification blockers.
+7. `analyze_r_ggplot_migration` — Maps R scripts (`ggplot2`, `ggrepel`, `qicharts2`, `NHSRplotthedots`, `pROC`, `ggpubr`, `survminer`, `ComplexHeatmap`, `ComplexUpset`, `ggcorrplot`, `shapviz`) to exact `ggBI` v3 presets.
+8. `scan_pbip_r_visuals` — **NEW (Track 3)**: Recursively scans a Power BI Project (`.pbip`/PBIR or legacy `report.json`) directory for retiring `scriptVisual` (R) and `pythonVisual` definitions and extracts their scripts & bound fields.
+9. `generate_pbir_ggbi_migration_patch` — **NEW (Track 3)**: Emits a schema-compliant PBIR `visual.json` patch replacing a retiring R visual with `ggBI Studio`.
+10. `list_ggbi_presets` — Lists all 20 `ggBI` presets across Core, Clinical/Biostats, SPC, and General Analytics tracks.
