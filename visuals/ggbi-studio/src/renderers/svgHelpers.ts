@@ -22,7 +22,7 @@ export function elSvg<K extends keyof SVGElementTagNameMap>(
   attrs?: Record<string, AttrValue>,
   text?: string
 ): SVGElementTagNameMap[K] {
-  let node = document.createElementNS(SVG_NS, tag);
+  const node = document.createElementNS(SVG_NS, tag);
   if (attrs) {
     for (const key of Object.keys(attrs)) {
       const value = attrs[key];
