@@ -12,6 +12,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "lint": "npm run lint --workspace=ggbi-studio-visual",
+    "lint:fix": "npm run lint:fix --workspace=ggbi-studio-visual",
     "audit:check": "npm audit --audit-level=moderate"
   },
   "devDependencies": {

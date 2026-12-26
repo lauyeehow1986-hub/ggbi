@@ -6,19 +6,25 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install monorepo dependencies
         run: npm ci
+
+      - name: Security audit (monorepo)
+        run: npm run audit:check
 
       - name: Build core packages
         run: npm run build:packages
@@ -36,5 +42,6 @@ jobs:
         run: |
           node scripts/export-certification-branch.mjs --out .tmp/certification-export
           cd .tmp/certification-export
-          npm ci
+          npm install --no-fund
+          npm audit --audit-level=moderate
           npx pbiviz package --certification-audit

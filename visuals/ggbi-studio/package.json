@@ -8,6 +8,7 @@
     "package": "pbiviz package",
     "package:audit": "pbiviz package --certification-audit",
     "lint": "eslint src --max-warnings=0",
+    "lint:fix": "eslint src --fix",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

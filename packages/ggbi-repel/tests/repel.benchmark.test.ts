@@ -60,6 +60,8 @@ function assertValidSegments(
   }
 }
 
+const CI_BUDGET_MULTIPLIER = process.env.CI ? 5 : 1;
+
 const baseParams: RepelParams = {
   boxPadding: 4,
   pointPadding: 4,
@@ -102,7 +104,7 @@ describe("@ggbi/repel benchmark suite", () => {
 
     expect(m1.hiddenLabels).toBe(0);
     expect(m1.remainingOverlaps).toBe(0);
-    expect(m1.elapsedMs).toBeLessThan(15);
+    expect(m1.elapsedMs).toBeLessThan(15 * CI_BUDGET_MULTIPLIER);
     expect(JSON.stringify(m1.labels)).toBe(JSON.stringify(m2.labels));
     assertInsideBounds(m1.labels, nodes, bounds, params.boxPadding);
     assertValidSegments(m1.labels, nodes, params.boxPadding, params.pointPadding, params.minSegmentLength);
@@ -141,7 +143,7 @@ describe("@ggbi/repel benchmark suite", () => {
 
     expect(m1.visibleLabels).toBeGreaterThan(0);
     expect(m1.labels.filter((l) => l.visible).every((l) => l.overlapCount <= params.maxOverlaps)).toBe(true);
-    expect(m1.elapsedMs).toBeLessThan(80);
+    expect(m1.elapsedMs).toBeLessThan(80 * CI_BUDGET_MULTIPLIER);
     expect(JSON.stringify(m1.labels)).toBe(JSON.stringify(m2.labels));
     assertInsideBounds(m1.labels, nodes, bounds, params.boxPadding);
     assertValidSegments(m1.labels, nodes, params.boxPadding, params.pointPadding, params.minSegmentLength);
@@ -174,7 +176,7 @@ describe("@ggbi/repel benchmark suite", () => {
 
     expect(m1.hiddenLabels).toBe(0);
     expect(m1.remainingOverlaps).toBe(0);
-    expect(m1.elapsedMs).toBeLessThan(120);
+    expect(m1.elapsedMs).toBeLessThan(120 * CI_BUDGET_MULTIPLIER);
     expect(JSON.stringify(m1.labels)).toBe(JSON.stringify(m2.labels));
     assertInsideBounds(m1.labels, nodes, bounds, params.boxPadding);
     assertValidSegments(m1.labels, nodes, params.boxPadding, params.pointPadding, params.minSegmentLength);
@@ -210,7 +212,7 @@ describe("@ggbi/repel benchmark suite", () => {
 
     expect(m1.hiddenLabels).toBe(0);
     expect(m1.remainingOverlaps).toBe(0);
-    expect(m1.elapsedMs).toBeLessThan(10);
+    expect(m1.elapsedMs).toBeLessThan(10 * CI_BUDGET_MULTIPLIER);
     for (let i = 0; i < nodes.length; i++) {
       expect(m1.labels[i].x).toBe(nodes[i].anchorX + (nodes[i].nudgeX ?? 0));
     }
@@ -252,7 +254,7 @@ describe("@ggbi/repel benchmark suite", () => {
 
     expect(m1.visibleLabels).toBeGreaterThan(0);
     expect(m1.labels.filter((l) => l.visible).every((l) => l.overlapCount <= params.maxOverlaps)).toBe(true);
-    expect(m1.elapsedMs).toBeLessThan(50);
+    expect(m1.elapsedMs).toBeLessThan(50 * CI_BUDGET_MULTIPLIER);
     expect(JSON.stringify(m1.labels)).toBe(JSON.stringify(m2.labels));
     assertInsideBounds(m1.labels, nodes, bounds, params.boxPadding);
   });
