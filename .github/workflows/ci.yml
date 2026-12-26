@@ -40,8 +40,8 @@ jobs:
 
       - name: Export standalone certification snapshot & audit pbiviz
         run: |
-          node scripts/export-certification-branch.mjs --out .tmp/certification-export
-          cd .tmp/certification-export
+          node scripts/export-certification-branch.mjs --out "$RUNNER_TEMP/certification-export"
+          cd "$RUNNER_TEMP/certification-export"
           npm install --no-fund
           npm audit --audit-level=moderate
           npx pbiviz package --certification-audit
