@@ -9,7 +9,8 @@ export default defineConfig({
       "@ggbi/stats": path.resolve(__dirname, "packages/ggbi-stats/src/index.ts"),
       "@ggbi/clinical": path.resolve(__dirname, "packages/ggbi-clinical/src/index.ts"),
       "@ggbi/spc": path.resolve(__dirname, "packages/ggbi-spc/src/index.ts"),
-      "@ggbi/analytics": path.resolve(__dirname, "packages/ggbi-analytics/src/index.ts")
+      "@ggbi/analytics": path.resolve(__dirname, "packages/ggbi-analytics/src/index.ts"),
+      "@ggbi/migrator": path.resolve(__dirname, "packages/ggbi-migrator/src/index.ts")
     }
   },
   test: {

@@ -3,7 +3,7 @@
 **Pure TypeScript Grammar-of-Graphics & `ggrepel-ts` Power BI Custom Visual Suite**  
 Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — zero R, zero Python, zero network calls (`privileges: []`).
 
-[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0)
+[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009E73.svg)](LICENSE)
 [![Power BI API](https://img.shields.io/badge/Power%20BI%20API-v5.10-F2C811?logo=powerbi&logoColor=000)](visuals/ggbi-studio/pbiviz.json)
 [![Privileges](https://img.shields.io/badge/privileges-%5B%5D%20Zero%20Network-10b981)](CERTIFICATION_REPORT.md)
@@ -12,11 +12,11 @@ Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — 
 
 ---
 
-## Downloads (Release `v1.1.0`)
+## Downloads (Release `v2.0.0` — Full 20-Preset Suite)
 
 - **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/)
-- **Power BI Custom Visual (`.pbiviz`):** [Download `ggBIStudio...1.1.0.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0) *(audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
-- **11-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0) *(all 10 presets + 11 open-source datasets preloaded)*
+- **Power BI Custom Visual (`.pbiviz` v2.0.0.0):** [Download `ggBIStudio...2.0.0.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.0) *(139,289 B — all **20 presets**: Core 10 + Clinical/Biostats + SPC/QI + General Analytics; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
+- **11-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0) *(Core 10 presets + 11 open-source datasets preloaded)*
 
 ---
 
@@ -91,7 +91,11 @@ Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_T
 | `packages/ggbi-core/` | Layered Grammar IR (`GGSpec`), scales (`linear`, `log10`, `sqrt`, `band`, `time`), perceptual palettes, `facet_wrap`/`facet_grid`, and themes + High Contrast override |
 | `packages/ggbi-repel/` | CSP-safe `ggrepel-ts` physics engine: Mulberry32 PRNG, 2D spatial hash grid, box–box/box–point repulsion, Hookean spring, `maxOverlaps`, ray-AABB leader lines |
 | `packages/ggbi-stats/` | Pure TypeScript stats: Spiegelhalter (2005) funnel + overdispersion, Gaussian/Epanechnikov KDE (`nrd0`), OLS & LOESS, `ml-hclust` Ward/complete/average dendrograms, Kaplan-Meier (Greenwood CI + log-rank + At-Risk table), Fixed/DerSimonian-Laird Forest meta-analysis, Bland-Altman (`t`-based 95% CIs) |
-| `visuals/ggbi-studio/` | Power BI `IVisual` (API `v5.10`), 10 geom renderers, Hybrid SVG+Canvas2D, `FormattingSettingsModel`, `ISelectionManager`, tooltips, context menu, Landing Page, keyboard navigation |
+| `packages/ggbi-clinical/` | Track 1 Clinical & Biostatistics: Sun & Xu (2014) Fast DeLong ROC/PR, Welch `t`, tie-corrected Mann-Whitney, Kruskal-Wallis, BH/Holm, RECIST Oncology Waterfall+Swimmer, UpSet |
+| `packages/ggbi-spc/` | Track 2 SPC & Quality Improvement: XmR, Xbar-R/S, `p`/`np`/`c`/`u`, Laney `p'`/`u'`, EWMA, Tabular CUSUM, 8 Nelson/WE/Anhøj/NHS MDC rules, phase re-basing |
+| `packages/ggbi-analytics/` | Track 3 General Analytics: Clustered Correlation, Jacobi PCA, seeded UMAP, SHAP beeswarm/waterfall, Alluvial & Mosaic residuals, 2D KDE grid, safe Grammar JSON overlay |
+| `packages/ggbi-migrator/` | Enterprise Node CLI scanning `.pbip`/`PBIR` for retiring `scriptVisual`/`pythonVisual` and emitting schema-valid `visualContainer/2.0.0` `ggBI` migration patches |
+| `visuals/ggbi-studio/` | Power BI `IVisual` (API `v5.10`), all **20 preset renderers**, `d3-brush` lasso, Hybrid SVG+Canvas2D, Bookmarks, Visual Calculations, `IVisualLicenseManager` |
 | `scripts/export-certification-branch.mjs` | Exports a standalone single-visual `certification` snapshot (vendoring `@ggbi/*` under `src/vendor/`) ready for Microsoft Partner Center submission |
 | `mcp-server/` | Companion TypeScript MCP server (`ggbi-mcp`) with tools for `ggrepel-ts` benchmarking, statistical oracle validation, capabilities scaffolding, certification auditing, and R script migration analysis |
 | `docs/` | Self-contained GitHub Pages showcase site + curated live Power BI screenshots |
@@ -117,15 +121,16 @@ npx pbiviz package --certification-audit
 
 ---
 
-## Roadmap v3 (20 Presets, Clinical/Biostats, SPC & PBIP R-Migration)
+## Roadmap v3 — Implemented (`v2.0.0`)
 
-`ggBI Studio` v1.1.0 ships the certified **Core 10** presets. The v3 kit (`ggbi-mcp` v2.0 with 10 tools + 6 workspace skills) is installed and staged to build Tracks 1–3:
+All 3 expansion tracks and the enterprise PBIP/PBIR migrator CLI are now shipped on `main` and certified-ready in `v2.0.0`:
 
-- **Track 1 — Clinical & Biostatistics Pack (Presets 11–14):** Significance brackets (`ggsignif`/`rstatix`), combined Oncology Waterfall + Swimmer (RECIST `-30%`/`+20%`), Multi-Model ROC/PR (**Sun & Xu 2014 Fast DeLong**), interactive UpSet plot, and `ggsci` journal palettes (NPG, Lancet, NEJM, JAMA, JCO).
-- **Track 2 — SPC & Quality Improvement Engine (Preset 15):** XmR, $\bar{X}$-R, $\bar{X}$-S, p/np/c/u, **Laney p'/u'**, EWMA, Tabular CUSUM, **8 Nelson Rules**, Western Electric 4 Rules, **Anhøj Run-Chart Rules**, phase re-basing, and **NHS Making Data Count** icons.
-- **Track 3 — General Analytics, Interactivity & PBIP/PBIR R-Migration (Presets 16–20):** Clustered Correlation Matrix, PCA/UMAP Biplot + 95% ellipses, SHAP Beeswarm/Waterfall, Alluvial & Mosaic, Hexbin/2D Contour, `d3-brush` lasso, Grammar JSON dual-mode, `IVisualLicenseManager` freemium stub, and `.pbip`/`PBIR` scanner + migration patcher.
+- **Track 1 — Clinical & Biostatistics Pack (Presets 11–14):** Significance brackets (`ggsignif`/`rstatix`), combined Oncology Waterfall + Swimmer (RECIST `-30%`/`+20%`), Multi-Model ROC/PR (**Sun & Xu 2014 Fast DeLong**, max delta `1.000e-8`), interactive UpSet plot, and 5 `ggsci` palettes (NPG, Lancet, NEJM, JAMA, JCO).
+- **Track 2 — SPC & Quality Improvement Engine (Preset 15):** XmR, $\bar{X}$-R, $\bar{X}$-S, p/np/c/u, **Laney p'/u'**, EWMA, Tabular CUSUM, **8 Nelson Rules**, Western Electric 4 Rules, **Anhøj Run-Chart Rules**, phase re-basing, and **NHS Making Data Count** icons (max delta `0` vs oracle).
+- **Track 3 — General Analytics, Interactivity & Licensing (Presets 16–20):** Clustered Correlation Matrix, PCA/seeded UMAP Biplot + 95% ellipses, SHAP Beeswarm/Waterfall, Alluvial & Mosaic, Hexbin/2D Contour, `d3-brush` lasso, Bookmark `registerOnSelectCallback`, Dual-Mode Grammar JSON, and `IVisualLicenseManager` freemium stub.
+- **Enterprise Migrator CLI (`packages/ggbi-migrator`):** Verified 6/6 detection & schema-valid PBIR patching across R & Python fixtures.
 
-See [ROADMAP_NEXT_PHASE_V3.md](ROADMAP_NEXT_PHASE_V3.md) and [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md) for the full 8-phase build plan and certification gates.
+See [MIGRATION_AND_BENCHMARK_REPORT.md](MIGRATION_AND_BENCHMARK_REPORT.md), [ROADMAP_NEXT_PHASE_V3.md](ROADMAP_NEXT_PHASE_V3.md), and [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md) for full results and CLI usage.
 
 ---
 

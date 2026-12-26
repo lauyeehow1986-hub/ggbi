@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "roc_r_03",
+  "visual": {
+    "visualType": "scriptVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            { "queryRef": "Model.Score" },
+            { "queryRef": "Model.Outcome" },
+            { "queryRef": "Model.Name" }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "provider": { "expr": { "Literal": { "Value": "'R'" } } },
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'library(pROC)\\nlibrary(ggsci)\\nr1 <- roc(dataset$Outcome, dataset$Score)\\nroc.test(r1, r2, method=\"delong\") + scale_color_nejm()'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

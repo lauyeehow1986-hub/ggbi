@@ -8,16 +8,34 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `1.1.0.0` |
-| Power BI Visuals API | `5.10.0` |
+| Version | `2.0.0.0` |
+| Power BI Visuals API | `5.10.0` *(dev dependency `5.11.2`)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.1.0.0.pbiviz` (**58,063 bytes**) |
-| Archive Contents | `package.json` (865 B), `resources/ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.pbiviz.json` (222,100 B) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.0.0.pbiviz` (**139,289 bytes**) |
+| SHA-256 | `84fbf1ec9a11a5e7866ea6ea09eddc30a540fbab0b033720d89194a7ef4ed7fe` |
+| Scope | Full **20-Preset Suite** (Core 10 + Clinical/Biostats 11–14 + SPC/QI 15 + General Analytics 16–20) |
 
 ---
 
-## Automated Gate 4 Results
+## `v2.0.0.0` Full 20-Preset Certification Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Core & Track Package Builds | `npm run build:packages` (`@ggbi/core`, `repel`, `stats`, `clinical`, `spc`, `analytics`, `migrator`) | **PASS** (`EXIT 0`) |
+| Strict TypeScript | `npm run typecheck` (all 8 workspaces, `strict: true`, `noImplicitAny: true`) | **PASS** (`EXIT 0`, 0 errors) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint@10.17.0`, `eslint-plugin-powerbi-visuals`, `prefer-const`, `--max-warnings=0`) | **PASS** (`EXIT 0`, 0 errors, 0 warnings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` (`628` packages) | **PASS** (`found 0 vulnerabilities`) |
+| MCP Server Security Audit | `npm --prefix mcp-server audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Standalone Export Security Audit | `npm --prefix .tmp/certification-export audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`31` files scanned, `0` blocking findings) |
+| Static Certification Audit (Export) | `audit_powerbi_certification(".tmp/certification-export")` | **PASS** (`71` files scanned, `0` blocking findings) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `.pbiviz` emitted) |
+
+See [MIGRATION_AND_BENCHMARK_REPORT.md](MIGRATION_AND_BENCHMARK_REPORT.md) for oracle parity tables, live `ggrepel-ts` benchmarks, and 6-visual PBIP/PBIR fixture migration verification.
+
+---
+
+## Automated Gate 4 Results (`v1.1.0.0` Baseline)
 | Gate | Command / Tool | Result |
 |---|---|---|
 | Core Package Builds | `npm run build:packages` (`@ggbi/core`, `@ggbi/repel`, `@ggbi/stats`) | **PASS** (`EXIT 0`) |

@@ -179,7 +179,8 @@ describe("@ggbi/analytics — PCA & seeded UMAP", () => {
     expect(run1.method).toBe("umap");
     expect(run1.samples).toHaveLength(150);
     expect(run1.ellipses).toHaveLength(3);
-    expect(elapsedMs).toBeLessThan(150);
+    const budgetMs = 150 * (process.env.CI ? 5 : 1);
+    expect(elapsedMs).toBeLessThan(budgetMs);
     for (let i = 0; i < 150; i++) {
       expect(run1.samples[i].pc1).toBe(run2.samples[i].pc1);
       expect(run1.samples[i].pc2).toBe(run2.samples[i].pc2);

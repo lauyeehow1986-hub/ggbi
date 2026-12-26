@@ -1,0 +1,22 @@
+{
+  "name": "@ggbi/migrator",
+  "version": "0.1.0",
+  "description": "Enterprise PBIP/PBIR R & Python visual scanner and ggBI Studio migration patch generator",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ggbi-migrator": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {},
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

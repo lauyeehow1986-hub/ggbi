@@ -1,0 +1,171 @@
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  GGBI_VISUAL_TYPE,
+  PBIR_VISUAL_CONTAINER_SCHEMA,
+  generatePbirMigrationPatch,
+  scanPbipProject,
+  validatePbirPatch
+} from "@ggbi/migrator";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "../../..");
+const FIXTURE_DIR = path.resolve(__dirname, "fixtures/sample-pbip");
+const CLI_PATH = path.resolve(__dirname, "../dist/cli.js");
+const MCP_PATH = path.resolve(REPO_ROOT, "mcp-server/dist/index.js");
+
+function callMcpTool(toolName: string, args: Record<string, unknown>): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const proc = spawn(process.execPath, [MCP_PATH], { stdio: ["pipe", "pipe", "pipe"] });
+    let buf = "";
+    let stderr = "";
+    let done = false;
+    const timer = setTimeout(() => {
+      if (!done) {
+        done = true;
+        proc.kill();
+        reject(new Error(`MCP timeout calling ${toolName}`));
+      }
+    }, 8000);
+
+    proc.stdout.on("data", (d) => {
+      buf += d.toString("utf8");
+      const lines = buf.split("\n");
+      buf = lines.pop() ?? "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const msg = JSON.parse(trimmed) as { id?: number; result?: { content?: Array<{ text?: string }>; isError?: boolean } };
+          if (msg.id === 2) {
+            done = true;
+            clearTimeout(timer);
+            proc.kill();
+            if (msg.result?.isError) {
+              reject(new Error(msg.result.content?.[0]?.text ?? "MCP error"));
+            } else {
+              resolve(msg.result?.content?.[0]?.text ?? "{}");
+            }
+          }
+        } catch {
+          // ignore partial lines
+        }
+      }
+    });
+    proc.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
+    proc.on("error", reject);
+    proc.on("close", () => {
+      clearTimeout(timer);
+      if (!done) reject(new Error(`MCP closed early: ${stderr}`));
+    });
+
+    const send = (obj: unknown) => proc.stdin.write(JSON.stringify(obj) + "\n");
+    send({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "migrator-test", version: "1.0" } }
+    });
+    send({ jsonrpc: "2.0", method: "notifications/initialized" });
+    send({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: toolName, arguments: args } });
+  });
+}
+
+describe("@ggbi/migrator PBIP/PBIR scanner & patcher", () => {
+  it("detects all 6 retiring R/Python visuals with exact target presets", () => {
+    const report = scanPbipProject(FIXTURE_DIR);
+    expect(report.ok).toBe(true);
+    expect(report.detectedCount).toBe(6);
+
+    const byName = new Map(report.detected.map((d) => [d.visualName, d]));
+
+    const volcano = byName.get("volcano_r_01")!;
+    expect(volcano.pageName).toBe("Volcano Overview");
+    expect(volcano.analysis.targetPreset).toBe("scatter_repel");
+    expect(volcano.analysis.hasRepel).toBe(true);
+    expect(volcano.analysis.smoothMethod).toBe("loess");
+
+    const spc = byName.get("spc_r_02")!;
+    expect(spc.analysis.targetPreset).toBe("spc_control_suite");
+    expect(spc.analysis.spcChartType).toBe("laney_p");
+
+    const roc = byName.get("roc_r_03")!;
+    expect(roc.analysis.targetPreset).toBe("roc_delong");
+    expect(roc.analysis.palette).toBe("nejm");
+
+    const heatmap = byName.get("heatmap_r_04")!;
+    expect(heatmap.analysis.targetPreset).toBe("heatmap_clustered");
+
+    const km = byName.get("km_r_05")!;
+    expect(km.analysis.targetPreset).toBe("kaplan_meier");
+    expect(km.analysis.showRiskTable).toBe(true);
+
+    const shap = byName.get("shap_py_06")!;
+    expect(shap.visualType).toBe("pythonVisual");
+    expect(shap.analysis.targetPreset).toBe("shap_beeswarm");
+  });
+
+  it("emits schema-valid PBIR visualContainer/2.0.0 patches for all 6 visuals", () => {
+    const report = scanPbipProject(FIXTURE_DIR);
+    for (const item of report.detected) {
+      const patch = generatePbirMigrationPatch(item);
+      const val = validatePbirPatch(patch);
+      expect(val.valid).toBe(true);
+      expect(val.errors).toEqual([]);
+      expect(patch.$schema).toBe(PBIR_VISUAL_CONTAINER_SCHEMA);
+      expect(patch.visual.visualType).toBe(GGBI_VISUAL_TYPE);
+    }
+
+    const rocPatch = generatePbirMigrationPatch(report.detected.find((d) => d.visualName === "roc_r_03")!);
+    expect(rocPatch.visual.objects.chartConfig[0].properties.preset.expr.Literal.Value).toBe("'roc_delong'");
+    expect(rocPatch.visual.objects.chartConfig[0].properties.palette.expr.Literal.Value).toBe("'nejm'");
+    expect(rocPatch.visual.query.queryState.y.projections[0].queryRef).toBe("Model.Score");
+    expect(rocPatch.visual.query.queryState.y2.projections[0].queryRef).toBe("Model.Outcome");
+  });
+
+  it("runs CLI scan --json and migrate --out end-to-end without mutating fixtures", () => {
+    const scanOut = execFileSync(process.execPath, [CLI_PATH, "scan", FIXTURE_DIR, "--json"], { encoding: "utf8" });
+    const parsed = JSON.parse(scanOut) as { detectedCount: number };
+    expect(parsed.detectedCount).toBe(6);
+
+    const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), "ggbi-migrator-out-"));
+    try {
+      execFileSync(process.execPath, [CLI_PATH, "migrate", FIXTURE_DIR, "--out", tmpOut], { encoding: "utf8" });
+      const manifestPath = path.join(tmpOut, "migration-manifest.json");
+      expect(fs.existsSync(manifestPath)).toBe(true);
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+        migratedCount: number;
+        patches: Array<{ patchFile: string; valid: boolean }>;
+      };
+      expect(manifest.migratedCount).toBe(6);
+      for (const entry of manifest.patches) {
+        expect(entry.valid).toBe(true);
+        const patchJson = JSON.parse(fs.readFileSync(path.join(tmpOut, entry.patchFile), "utf8")) as unknown;
+        expect(validatePbirPatch(patchJson).valid).toBe(true);
+      }
+    } finally {
+      fs.rmSync(tmpOut, { recursive: true, force: true });
+    }
+  });
+
+  it("cross-checks the same fixture via ggbi-mcp scan_pbip_r_visuals & generate_pbir_ggbi_migration_patch", async () => {
+    const scanText = await callMcpTool("scan_pbip_r_visuals", { pbipDir: FIXTURE_DIR });
+    const scanRes = JSON.parse(scanText) as { ok: boolean; detectedCount: number };
+    expect(scanRes.ok).toBe(true);
+    expect(scanRes.detectedCount).toBe(6);
+
+    const patchText = await callMcpTool("generate_pbir_ggbi_migration_patch", {
+      visualName: "roc_r_03",
+      targetPreset: "roc_delong",
+      roleBindingsJson: JSON.stringify({ y: "Model.Score", y2: "Model.Outcome", color: "Model.Name" }),
+      theme: "minimal",
+      palette: "nejm"
+    });
+    const mcpPatch = JSON.parse(patchText) as unknown;
+    expect(validatePbirPatch(mcpPatch).valid).toBe(true);
+  });
+});

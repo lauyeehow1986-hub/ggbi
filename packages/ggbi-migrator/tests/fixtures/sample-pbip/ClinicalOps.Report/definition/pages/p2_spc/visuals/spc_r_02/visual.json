@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "spc_r_02",
+  "visual": {
+    "visualType": "scriptVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            { "queryRef": "QI.Month" },
+            { "queryRef": "QI.Incidents" },
+            { "queryRef": "QI.PatientDays" },
+            { "queryRef": "QI.Phase" }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "provider": { "expr": { "Literal": { "Value": "'R'" } } },
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'library(qicharts2)\\nlibrary(NHSRplotthedots)\\nqic(Month, Incidents, n=PatientDays, data=dataset, chart=\"pp\")\\nptd_spc(dataset, value_field=Incidents, date_field=Month) # laney p'''"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

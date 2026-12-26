@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "km_r_05",
+  "visual": {
+    "visualType": "scriptVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            { "queryRef": "Survival.Time" },
+            { "queryRef": "Survival.Event" },
+            { "queryRef": "Survival.Arm" }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "provider": { "expr": { "Literal": { "Value": "'R'" } } },
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'library(survival)\\nlibrary(survminer)\\nfit <- survfit(Surv(Time, Event) ~ Arm, data=dataset)\\nggsurvplot(fit, risk.table=TRUE)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
