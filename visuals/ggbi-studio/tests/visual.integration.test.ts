@@ -282,9 +282,9 @@ describe("dataMapper", () => {
 });
 
 describe("settings", () => {
-  it("exposes all 6 formatting cards and clamps numeric/enum inputs safely", () => {
+  it("exposes all 7 formatting cards and clamps numeric/enum inputs safely", () => {
     const model = new VisualFormattingSettingsModel();
-    expect(model.cards).toHaveLength(6);
+    expect(model.cards).toHaveLength(7);
 
     model.repelConfigCard.force.value = -5;
     model.repelConfigCard.forcePull.value = Number.NaN;
@@ -507,7 +507,7 @@ describe("Visual integration", () => {
     visual.destroy();
   });
 
-  it("supports High Contrast mode and returns all 6 formatting cards", () => {
+  it("supports High Contrast mode and returns all 7 formatting cards", () => {
     const el = document.createElement("div");
     const { host, renderingFinished } = createMockHost({ isHighContrast: true });
     const visual = new Visual({ element: el, host: host as never });
@@ -526,6 +526,7 @@ describe("Visual integration", () => {
       "statsConfig-card",
       "facetConfig-card",
       "clinicalConfig-card",
+      "spcConfig-card",
       "dataReductionConfig-card"
     ]);
     expect(renderingFinished).toHaveBeenCalledTimes(1);

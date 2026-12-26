@@ -12,7 +12,8 @@ export type GGPreset =
   | "significance_brackets"
   | "oncology_waterfall_swimmer"
   | "roc_delong"
-  | "upset_plot";
+  | "upset_plot"
+  | "spc_control_suite";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -74,6 +75,48 @@ export interface GGRepelOptions {
   seed: number;
 }
 
+export type GGSpcChartType =
+  | "xmr"
+  | "xbar_r"
+  | "xbar_s"
+  | "p"
+  | "np"
+  | "c"
+  | "u"
+  | "laney_p"
+  | "laney_u"
+  | "ewma"
+  | "cusum";
+
+export type GGSpcRuleSet = "nelson_8" | "western_electric" | "anhoj" | "nhs_mdc";
+export type GGSpcImprovementDirection = "neutral" | "increase" | "decrease";
+
+export interface GGSpcConfig {
+  spcChartType: GGSpcChartType;
+  ruleSet: GGSpcRuleSet;
+  improvementDirection: GGSpcImprovementDirection;
+  targetValue: number | null;
+  showMdcIcons: boolean;
+  showSecondaryPanel: boolean;
+  ewmaLambda: number;
+  ewmaL: number;
+  cusumK: number;
+  cusumH: number;
+}
+
+export const DEFAULT_GG_SPC_CONFIG: GGSpcConfig = {
+  spcChartType: "xmr",
+  ruleSet: "nelson_8",
+  improvementDirection: "neutral",
+  targetValue: null,
+  showMdcIcons: true,
+  showSecondaryPanel: true,
+  ewmaLambda: 0.2,
+  ewmaL: 3.0,
+  cusumK: 0.5,
+  cusumH: 4.0
+};
+
 export interface GGSpec {
   preset: GGPreset;
   theme: GGThemeName;
@@ -86,6 +129,7 @@ export interface GGSpec {
   showRiskTable: boolean;
   facet?: GGFacetConfig;
   clinical?: GGClinicalConfig;
+  spc?: GGSpcConfig;
 }
 
 export const DEFAULT_GG_CLINICAL_CONFIG: GGClinicalConfig = {
@@ -124,7 +168,8 @@ export const DEFAULT_GG_SPEC: GGSpec = {
     mode: "none",
     scales: "fixed"
   },
-  clinical: DEFAULT_GG_CLINICAL_CONFIG
+  clinical: DEFAULT_GG_CLINICAL_CONFIG,
+  spc: DEFAULT_GG_SPC_CONFIG
 };
 
 export interface GGAesMapping {

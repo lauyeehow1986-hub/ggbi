@@ -178,6 +178,10 @@
               {
                 "value": "upset_plot",
                 "displayName": "UpSet Plot (Set Intersections)"
+              },
+              {
+                "value": "spc_control_suite",
+                "displayName": "15. [SPC] Control Chart Suite"
               }
             ]
           }
@@ -526,6 +530,135 @@
         "showBracketsOnDistributions": {
           "type": {
             "bool": true
+          }
+        }
+      }
+    },
+    "spcConfig": {
+      "properties": {
+        "spcChartType": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "xmr",
+                "displayName": "XmR (Individuals & Moving Range)"
+              },
+              {
+                "value": "xbar_r",
+                "displayName": "Xbar-R (Mean & Range)"
+              },
+              {
+                "value": "xbar_s",
+                "displayName": "Xbar-S (Mean & Std Dev)"
+              },
+              {
+                "value": "p",
+                "displayName": "p-Chart (Proportions)"
+              },
+              {
+                "value": "np",
+                "displayName": "np-Chart (Defective Counts)"
+              },
+              {
+                "value": "c",
+                "displayName": "c-Chart (Incident Counts)"
+              },
+              {
+                "value": "u",
+                "displayName": "u-Chart (Rates per Unit)"
+              },
+              {
+                "value": "laney_p",
+                "displayName": "Laney p'-Chart (Overdispersed)"
+              },
+              {
+                "value": "laney_u",
+                "displayName": "Laney u'-Chart (Overdispersed)"
+              },
+              {
+                "value": "ewma",
+                "displayName": "EWMA (Exponentially Weighted)"
+              },
+              {
+                "value": "cusum",
+                "displayName": "CUSUM (Tabular Cumulative Sum)"
+              }
+            ]
+          }
+        },
+        "ruleSet": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "nelson_8",
+                "displayName": "Nelson Rules (1-8)"
+              },
+              {
+                "value": "western_electric",
+                "displayName": "Western Electric Rules"
+              },
+              {
+                "value": "anhoj",
+                "displayName": "Anhøj Run Rules (qicharts2)"
+              },
+              {
+                "value": "nhs_mdc",
+                "displayName": "NHS Making Data Count"
+              }
+            ]
+          }
+        },
+        "improvementDirection": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "neutral",
+                "displayName": "Neutral (No Polarity)"
+              },
+              {
+                "value": "increase",
+                "displayName": "Higher Is Better"
+              },
+              {
+                "value": "decrease",
+                "displayName": "Lower Is Better"
+              }
+            ]
+          }
+        },
+        "targetValue": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "showMdcIcons": {
+          "type": {
+            "bool": true
+          }
+        },
+        "showSecondaryPanel": {
+          "type": {
+            "bool": true
+          }
+        },
+        "ewmaLambda": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "ewmaL": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "cusumK": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "cusumH": {
+          "type": {
+            "numeric": true
           }
         }
       }

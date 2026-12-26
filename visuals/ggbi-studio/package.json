@@ -15,6 +15,7 @@
     "@ggbi/clinical": "*",
     "@ggbi/core": "*",
     "@ggbi/repel": "*",
+    "@ggbi/spc": "*",
     "@ggbi/stats": "*",
     "d3-array": "^3.2.4",
     "d3-axis": "^3.0.0",

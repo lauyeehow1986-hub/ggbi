@@ -16,6 +16,7 @@ import {
   buildGroupSummaryFromRows,
   renderSignificanceBrackets
 } from "./significanceBrackets";
+import { renderSpcControlSuite } from "./spcControlSuite";
 import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
 import type {
   GGColumnLabels,
@@ -76,6 +77,8 @@ function dispatchPreset<TSelectionId>(
       return renderRocDelong(ctx);
     case "upset_plot":
       return renderUpSetPlot(ctx);
+    case "spc_control_suite":
+      return renderSpcControlSuite(ctx);
   }
 }
 
@@ -111,11 +114,13 @@ export function renderChart<TSelectionId = unknown>(
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode
-      : hasFacetRow && hasFacetCol
-        ? "grid"
-        : hasFacetRow || hasFacetCol
-          ? "wrap"
-          : "none";
+      : spec.preset === "spc_control_suite"
+        ? "none"
+        : hasFacetRow && hasFacetCol
+          ? "grid"
+          : hasFacetRow || hasFacetCol
+            ? "wrap"
+            : "none";
 
   const isCompact = viewport.width < 360 || viewport.height < 240;
   const hasCategoricalYLabels =
@@ -151,12 +156,19 @@ export function renderChart<TSelectionId = unknown>(
           ? { top: isCompact ? 10 : 16, right: isCompact ? 10 : 18, bottom: isCompact ? 14 : 24, left: isCompact ? 10 : 16 }
           : spec.preset === "heatmap_clustered"
             ? { top: 16, right: 14, bottom: isCompact ? 28 : 44, left: isCompact ? 28 : 54 }
-            : {
-                top: isCompact ? 14 : 20,
-                right: isCompact ? 12 : 20,
-                bottom: isCompact ? 30 : 44,
-                left: dynamicLeftMargin
-              };
+            : spec.preset === "spc_control_suite"
+              ? {
+                  top: isCompact ? 14 : 20,
+                  right: isCompact ? 54 : 76,
+                  bottom: isCompact ? 30 : 44,
+                  left: isCompact ? 40 : 56
+                }
+              : {
+                  top: isCompact ? 14 : 20,
+                  right: isCompact ? 12 : 20,
+                  bottom: isCompact ? 30 : 44,
+                  left: dynamicLeftMargin
+                };
 
   const facetLayout = computeFacetLayout(rows, viewport, {
     mode: facetMode,

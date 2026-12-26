@@ -1,10 +1,14 @@
 import {
   DEFAULT_GG_CLINICAL_CONFIG,
+  DEFAULT_GG_SPC_CONFIG,
   DEFAULT_GG_SPEC,
   type GGClinicalConfig,
   type GGFacetConfig,
   type GGPaletteName,
   type GGPreset,
+  type GGSpcChartType,
+  type GGSpcImprovementDirection,
+  type GGSpcRuleSet,
   type GGSpec,
   type GGThemeName
 } from "@ggbi/core";
@@ -28,7 +32,8 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "significance_brackets",
   "oncology_waterfall_swimmer",
   "roc_delong",
-  "upset_plot"
+  "upset_plot",
+  "spc_control_suite"
 ]);
 
 const VALID_THEMES: ReadonlySet<GGThemeName> = new Set<GGThemeName>([
@@ -73,6 +78,27 @@ const VALID_ROC_MODES: ReadonlySet<GGClinicalConfig["rocCurveMode"]> = new Set([
   "roc",
   "pr"
 ]);
+const VALID_SPC_CHART_TYPES: ReadonlySet<GGSpcChartType> = new Set<GGSpcChartType>([
+  "xmr",
+  "xbar_r",
+  "xbar_s",
+  "p",
+  "np",
+  "c",
+  "u",
+  "laney_p",
+  "laney_u",
+  "ewma",
+  "cusum"
+]);
+const VALID_SPC_RULE_SETS: ReadonlySet<GGSpcRuleSet> = new Set<GGSpcRuleSet>([
+  "nelson_8",
+  "western_electric",
+  "anhoj",
+  "nhs_mdc"
+]);
+const VALID_SPC_DIRECTIONS: ReadonlySet<GGSpcImprovementDirection> =
+  new Set<GGSpcImprovementDirection>(["neutral", "increase", "decrease"]);
 
 const VALID_DIRECTIONS: ReadonlySet<"both" | "x" | "y"> = new Set(["both", "x", "y"]);
 const VALID_SMOOTH: ReadonlySet<"none" | "ols" | "loess"> = new Set(["none", "ols", "loess"]);
@@ -141,7 +167,8 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "significance_brackets", displayName: "Significance Brackets (ggsignif)" },
       { value: "oncology_waterfall_swimmer", displayName: "Oncology Waterfall + Swimmer" },
       { value: "roc_delong", displayName: "ROC / PR Curve (DeLong)" },
-      { value: "upset_plot", displayName: "UpSet Plot (Set Intersections)" }
+      { value: "upset_plot", displayName: "UpSet Plot (Set Intersections)" },
+      { value: "spc_control_suite", displayName: "15. [SPC] Control Chart Suite" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -419,12 +446,114 @@ export class ClinicalConfigCard extends FormattingSettingsCard {
   ];
 }
 
+export class SpcConfigCard extends FormattingSettingsCard {
+  spcChartType = new formattingSettings.ItemDropdown({
+    name: "spcChartType",
+    displayName: "SPC Chart Type",
+    items: [
+      { value: "xmr", displayName: "XmR (Individuals & Moving Range)" },
+      { value: "xbar_r", displayName: "Xbar-R (Mean & Range)" },
+      { value: "xbar_s", displayName: "Xbar-S (Mean & Std Dev)" },
+      { value: "p", displayName: "p-Chart (Proportions)" },
+      { value: "np", displayName: "np-Chart (Defective Counts)" },
+      { value: "c", displayName: "c-Chart (Incident Counts)" },
+      { value: "u", displayName: "u-Chart (Rates per Unit)" },
+      { value: "laney_p", displayName: "Laney p'-Chart (Overdispersed)" },
+      { value: "laney_u", displayName: "Laney u'-Chart (Overdispersed)" },
+      { value: "ewma", displayName: "EWMA (Exponentially Weighted)" },
+      { value: "cusum", displayName: "CUSUM (Tabular Cumulative Sum)" }
+    ],
+    value: { value: "xmr", displayName: "XmR (Individuals & Moving Range)" }
+  });
+
+  ruleSet = new formattingSettings.ItemDropdown({
+    name: "ruleSet",
+    displayName: "Special-Cause Rule Set",
+    items: [
+      { value: "nelson_8", displayName: "Nelson Rules (1-8)" },
+      { value: "western_electric", displayName: "Western Electric Rules" },
+      { value: "anhoj", displayName: "Anhøj Run Rules (qicharts2)" },
+      { value: "nhs_mdc", displayName: "NHS Making Data Count" }
+    ],
+    value: { value: "nelson_8", displayName: "Nelson Rules (1-8)" }
+  });
+
+  improvementDirection = new formattingSettings.ItemDropdown({
+    name: "improvementDirection",
+    displayName: "Improvement Direction",
+    items: [
+      { value: "neutral", displayName: "Neutral (No Polarity)" },
+      { value: "increase", displayName: "Higher Is Better" },
+      { value: "decrease", displayName: "Lower Is Better" }
+    ],
+    value: { value: "neutral", displayName: "Neutral (No Polarity)" }
+  });
+
+  targetValue = new formattingSettings.NumUpDown({
+    name: "targetValue",
+    displayName: "Target Value (Optional)",
+    value: undefined as unknown as number
+  });
+
+  showMdcIcons = new formattingSettings.ToggleSwitch({
+    name: "showMdcIcons",
+    displayName: "Show NHS MDC Badges",
+    value: true
+  });
+
+  showSecondaryPanel = new formattingSettings.ToggleSwitch({
+    name: "showSecondaryPanel",
+    displayName: "Show Secondary Panel (MR/R/S/CUSUM)",
+    value: true
+  });
+
+  ewmaLambda = new formattingSettings.NumUpDown({
+    name: "ewmaLambda",
+    displayName: "EWMA Lambda (0.05-1.0)",
+    value: DEFAULT_GG_SPC_CONFIG.ewmaLambda
+  });
+
+  ewmaL = new formattingSettings.NumUpDown({
+    name: "ewmaL",
+    displayName: "EWMA Width L (1.0-5.0)",
+    value: DEFAULT_GG_SPC_CONFIG.ewmaL
+  });
+
+  cusumK = new formattingSettings.NumUpDown({
+    name: "cusumK",
+    displayName: "CUSUM Allowance k (0.1-3.0)",
+    value: DEFAULT_GG_SPC_CONFIG.cusumK
+  });
+
+  cusumH = new formattingSettings.NumUpDown({
+    name: "cusumH",
+    displayName: "CUSUM Decision h (1.0-15.0)",
+    value: DEFAULT_GG_SPC_CONFIG.cusumH
+  });
+
+  name = "spcConfig";
+  displayName = "SPC & Quality Control";
+  slices: Array<FormattingSettingsSlice> = [
+    this.spcChartType,
+    this.ruleSet,
+    this.improvementDirection,
+    this.targetValue,
+    this.showMdcIcons,
+    this.showSecondaryPanel,
+    this.ewmaLambda,
+    this.ewmaL,
+    this.cusumK,
+    this.cusumH
+  ];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   repelConfigCard = new RepelConfigCard();
   statsConfigCard = new StatsConfigCard();
   facetConfigCard = new FacetConfigCard();
   clinicalConfigCard = new ClinicalConfigCard();
+  spcConfigCard = new SpcConfigCard();
   dataReductionCard = new DataReductionCard();
 
   cards = [
@@ -433,6 +562,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.statsConfigCard,
     this.facetConfigCard,
     this.clinicalConfigCard,
+    this.spcConfigCard,
     this.dataReductionCard
   ];
 }
@@ -443,6 +573,10 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const stats = model.statsConfigCard;
   const facet = model.facetConfigCard;
   const clinical = model.clinicalConfigCard;
+  const spc = model.spcConfigCard;
+  const rawTarget = spc.targetValue.value;
+  const targetValue =
+    typeof rawTarget === "number" && Number.isFinite(rawTarget) ? rawTarget : null;
 
   return {
     preset: asEnum(chart.preset.value?.value, VALID_PRESETS, DEFAULT_GG_SPEC.preset),
@@ -508,6 +642,35 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         DEFAULT_GG_CLINICAL_CONFIG.rocCurveMode
       ),
       showBracketsOnDistributions: Boolean(clinical.showBracketsOnDistributions.value)
+    },
+    spc: {
+      spcChartType: asEnum(
+        spc.spcChartType.value?.value,
+        VALID_SPC_CHART_TYPES,
+        DEFAULT_GG_SPC_CONFIG.spcChartType
+      ),
+      ruleSet: asEnum(
+        spc.ruleSet.value?.value,
+        VALID_SPC_RULE_SETS,
+        DEFAULT_GG_SPC_CONFIG.ruleSet
+      ),
+      improvementDirection: asEnum(
+        spc.improvementDirection.value?.value,
+        VALID_SPC_DIRECTIONS,
+        DEFAULT_GG_SPC_CONFIG.improvementDirection
+      ),
+      targetValue,
+      showMdcIcons: Boolean(spc.showMdcIcons.value),
+      showSecondaryPanel: Boolean(spc.showSecondaryPanel.value),
+      ewmaLambda: clampNumber(
+        spc.ewmaLambda.value,
+        DEFAULT_GG_SPC_CONFIG.ewmaLambda,
+        0.05,
+        1.0
+      ),
+      ewmaL: clampNumber(spc.ewmaL.value, DEFAULT_GG_SPC_CONFIG.ewmaL, 1.0, 5.0),
+      cusumK: clampNumber(spc.cusumK.value, DEFAULT_GG_SPC_CONFIG.cusumK, 0.1, 3.0),
+      cusumH: clampNumber(spc.cusumH.value, DEFAULT_GG_SPC_CONFIG.cusumH, 1.0, 15.0)
     }
   };
 }
