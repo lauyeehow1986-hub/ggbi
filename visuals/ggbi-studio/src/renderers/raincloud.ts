@@ -1,6 +1,11 @@
+import { computePairwiseSignificance } from "@ggbi/clinical";
 import { createBandScale, createLinearScale, getDiscreteColor, type GGDataRow } from "@ggbi/core";
 import { mulberry32 } from "@ggbi/repel";
 import { computeBoxplotStats, computeKde } from "@ggbi/stats";
+import {
+  drawSignificanceBrackets,
+  estimateBracketTopMarginPx
+} from "./significanceBrackets";
 import {
   attachMarkInteractivity,
   buildNumericTicks,
@@ -47,20 +52,43 @@ export function renderRaincloud<TSelectionId>(
     return { renderMode: "svg", markCount: 0, visibleLabelCount: 0 };
   }
 
+  const showBrackets =
+    !flip && Boolean(spec.clinical?.showBracketsOnDistributions) && groups.length >= 2;
+  const sigSummary = showBrackets
+    ? (ctx.precomputedSignificance ??
+      computePairwiseSignificance(
+        groups.map((name) => ({
+          name,
+          values: (grouped.get(name) ?? []).map((r) =>
+            typeof r.y === "number" && Number.isFinite(r.y) ? r.y : 0
+          )
+        })),
+        {
+          comparisonTest: spec.clinical?.comparisonTest ?? "wilcoxon",
+          pAdjustMethod: spec.clinical?.pAdjustMethod ?? "BH"
+        }
+      ))
+    : undefined;
+  const isCompact = panelRect.width < 260 || panelRect.height < 160;
+  const reservedTop = showBrackets
+    ? Math.min(panelRect.height * 0.45, estimateBracketTopMarginPx(sigSummary, groups.length, isCompact))
+    : 0;
+  const plotTopY = panelRect.y + reservedTop;
+
   const valExtent = extentOf(allVals, 0.1);
   const bandScale = flip
     ? createBandScale(groups, [panelRect.y, panelRect.y + panelRect.height], 0.18, 0.1)
     : createBandScale(groups, [panelRect.x, panelRect.x + panelRect.width], 0.18, 0.1);
   const valScale = flip
     ? createLinearScale(valExtent, [panelRect.x, panelRect.x + panelRect.width])
-    : createLinearScale(valExtent, [panelRect.y + panelRect.height, panelRect.y]);
+    : createLinearScale(valExtent, [panelRect.y + panelRect.height, plotTopY]);
 
   const xTicks = flip
     ? buildNumericTicks(valScale, panelRect.width)
     : groups.map((g) => ({ pos: bandScale.center(g), label: g }));
   const yTicks = flip
     ? groups.map((g) => ({ pos: bandScale.center(g), label: g }))
-    : buildNumericTicks(valScale, panelRect.height);
+    : buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop));
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks,
@@ -226,5 +254,18 @@ export function renderRaincloud<TSelectionId>(
   });
 
   panelGroup.appendChild(clipped);
-  return { renderMode: "svg", markCount, visibleLabelCount: 0 };
+  let visibleLabelCount = 0;
+  if (showBrackets && sigSummary && reservedTop > 0) {
+    visibleLabelCount = drawSignificanceBrackets(panelGroup, sigSummary, {
+      groups,
+      bandCenter: (g) => bandScale.center(g),
+      baseY: plotTopY - (isCompact ? 6 : 8),
+      tierStepPx: isCompact ? 16 : 22,
+      panelRect,
+      theme,
+      highContrast,
+      showGlobalKw: true
+    });
+  }
+  return { renderMode: "svg", markCount, visibleLabelCount };
 }

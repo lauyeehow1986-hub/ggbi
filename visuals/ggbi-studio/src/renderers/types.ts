@@ -1,3 +1,4 @@
+import type { GroupSignificanceSummary } from "@ggbi/clinical";
 import type {
   GGDataRow,
   GGPanelRect,
@@ -30,6 +31,7 @@ export interface TooltipPayload<TSelectionId = unknown> {
 
 export interface RenderChartCallbacks<TSelectionId = unknown> {
   onSelect: (selectionId: TSelectionId, multiSelect: boolean) => void;
+  onSelectMany?: (selectionIds: TSelectionId[], multiSelect: boolean) => void;
   onClearSelection: () => void;
   onContextMenu: (selectionId: TSelectionId | null, point: { x: number; y: number }) => void;
   onTooltipShow: (payload: TooltipPayload<TSelectionId>, point: { x: number; y: number }) => void;
@@ -86,4 +88,5 @@ export interface PanelRenderContext<TSelectionId = unknown> {
   yDomain: readonly [number, number];
   callbacks: RenderChartCallbacks<TSelectionId>;
   clipId: string;
+  precomputedSignificance?: GroupSignificanceSummary;
 }

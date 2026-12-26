@@ -1,3 +1,4 @@
+import { reAdjustFacetBrackets, type GroupSignificanceSummary } from "@ggbi/clinical";
 import { computeFacetLayout, resolveTheme, type GGSpec } from "@ggbi/core";
 import { renderBlandAltman } from "./blandAltman";
 import { mountCanvasLayer } from "./canvasLayer";
@@ -6,9 +7,15 @@ import { renderFunnelConversion } from "./funnelConversion";
 import { renderFunnelSpiegelhalter } from "./funnelSpiegelhalter";
 import { renderHeatmapClustered } from "./heatmapClustered";
 import { renderKaplanMeier } from "./kaplanMeier";
+import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
 import { renderRaincloud } from "./raincloud";
 import { renderRidgeline } from "./ridgeline";
+import { renderRocDelong } from "./rocDelong";
 import { renderScatterRepel } from "./scatterRepel";
+import {
+  buildGroupSummaryFromRows,
+  renderSignificanceBrackets
+} from "./significanceBrackets";
 import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
 import type {
   GGColumnLabels,
@@ -20,6 +27,7 @@ import type {
   TooltipItem,
   TooltipPayload
 } from "./types";
+import { renderUpSetPlot } from "./upsetPlot";
 import { renderViolinBeeswarm } from "./violinBeeswarm";
 
 export type {
@@ -60,6 +68,14 @@ function dispatchPreset<TSelectionId>(
       return renderForestPlot(ctx);
     case "bland_altman":
       return renderBlandAltman(ctx);
+    case "significance_brackets":
+      return renderSignificanceBrackets(ctx);
+    case "oncology_waterfall_swimmer":
+      return renderOncologyWaterfallSwimmer(ctx);
+    case "roc_delong":
+      return renderRocDelong(ctx);
+    case "upset_plot":
+      return renderUpSetPlot(ctx);
   }
 }
 
@@ -131,14 +147,16 @@ export function renderChart<TSelectionId = unknown>(
       ? { top: 14, right: 14, bottom: 44, left: 16 }
       : spec.preset === "funnel_conversion"
         ? { top: 12, right: 12, bottom: 12, left: 12 }
-        : spec.preset === "heatmap_clustered"
-          ? { top: 16, right: 14, bottom: isCompact ? 28 : 44, left: isCompact ? 28 : 54 }
-          : {
-              top: isCompact ? 14 : 20,
-              right: isCompact ? 12 : 20,
-              bottom: isCompact ? 30 : 44,
-              left: dynamicLeftMargin
-            };
+        : spec.preset === "upset_plot"
+          ? { top: isCompact ? 10 : 16, right: isCompact ? 10 : 18, bottom: isCompact ? 14 : 24, left: isCompact ? 10 : 16 }
+          : spec.preset === "heatmap_clustered"
+            ? { top: 16, right: 14, bottom: isCompact ? 28 : 44, left: isCompact ? 28 : 54 }
+            : {
+                top: isCompact ? 14 : 20,
+                right: isCompact ? 12 : 20,
+                bottom: isCompact ? 30 : 44,
+                left: dynamicLeftMargin
+              };
 
   const facetLayout = computeFacetLayout(rows, viewport, {
     mode: facetMode,
@@ -200,6 +218,40 @@ export function renderChart<TSelectionId = unknown>(
     }
     return sharedCanvasCtx;
   };
+
+  // Facet-wide p-value re-adjustment when pAdjustScope === "facet"
+  const needsFacetSignificance =
+    (spec.preset === "significance_brackets" ||
+      ((spec.preset === "violin_beeswarm" || spec.preset === "raincloud") &&
+        Boolean(spec.clinical?.showBracketsOnDistributions) &&
+        !spec.coordFlip)) &&
+    spec.clinical?.pAdjustScope === "facet" &&
+    facetLayout.panels.length > 1;
+
+  const adjustedFacetSummaries = new Map<number, GroupSignificanceSummary>();
+  if (needsFacetSignificance) {
+    const rawEntries: Array<{ panelIndex: number; summary: GroupSignificanceSummary }> = [];
+    const comparisonTest = spec.clinical?.comparisonTest ?? "wilcoxon";
+    const pAdjustMethod = spec.clinical?.pAdjustMethod ?? "BH";
+    facetLayout.panels.forEach((panel, panelIndex) => {
+      const summary = buildGroupSummaryFromRows(panel.rows, comparisonTest, pAdjustMethod);
+      if (summary) {
+        rawEntries.push({ panelIndex, summary });
+      }
+    });
+    if (rawEntries.length > 0) {
+      const adjusted = reAdjustFacetBrackets(
+        rawEntries.map((e) => e.summary),
+        pAdjustMethod
+      );
+      rawEntries.forEach((entry, idx) => {
+        const res = adjusted[idx];
+        if (res) {
+          adjustedFacetSummaries.set(entry.panelIndex, res);
+        }
+      });
+    }
+  }
 
   let hasHybridCanvas = false;
   let totalMarks = 0;
@@ -278,7 +330,8 @@ export function renderChart<TSelectionId = unknown>(
       xDomain: panel.xDomain,
       yDomain: panel.yDomain,
       callbacks,
-      clipId
+      clipId,
+      precomputedSignificance: adjustedFacetSummaries.get(panelIndex)
     };
 
     const res = dispatchPreset(spec.preset, ctx);

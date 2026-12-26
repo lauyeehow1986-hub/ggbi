@@ -8,11 +8,36 @@ export type GGPreset =
   | "violin_beeswarm"
   | "kaplan_meier"
   | "forest_plot"
-  | "bland_altman";
+  | "bland_altman"
+  | "significance_brackets"
+  | "oncology_waterfall_swimmer"
+  | "roc_delong"
+  | "upset_plot";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
-export type GGPaletteName = "viridis" | "cividis" | "inferno" | "plasma" | "okabe_ito" | "rdbu";
+export type GGPaletteName =
+  | "viridis"
+  | "cividis"
+  | "inferno"
+  | "plasma"
+  | "okabe_ito"
+  | "rdbu"
+  | "npg"
+  | "lancet"
+  | "nejm"
+  | "jama"
+  | "jco";
 export type GGScaleType = "linear" | "log10" | "sqrt" | "band" | "time";
+
+export interface GGClinicalConfig {
+  comparisonTest: "wilcoxon" | "welch_t" | "kruskal";
+  pAdjustMethod: "BH" | "holm" | "bonferroni" | "none";
+  pAdjustScope: "panel" | "facet";
+  showRecistLines: boolean;
+  showYoudenLabel: boolean;
+  rocCurveMode: "roc" | "pr";
+  showBracketsOnDistributions: boolean;
+}
 
 export interface GGFacetConfig {
   mode: "none" | "wrap" | "grid";
@@ -60,7 +85,18 @@ export interface GGSpec {
   clusterMethod: "ward" | "complete" | "average" | "none";
   showRiskTable: boolean;
   facet?: GGFacetConfig;
+  clinical?: GGClinicalConfig;
 }
+
+export const DEFAULT_GG_CLINICAL_CONFIG: GGClinicalConfig = {
+  comparisonTest: "wilcoxon",
+  pAdjustMethod: "BH",
+  pAdjustScope: "panel",
+  showRecistLines: true,
+  showYoudenLabel: true,
+  rocCurveMode: "roc",
+  showBracketsOnDistributions: false
+};
 
 export const DEFAULT_GG_SPEC: GGSpec = {
   preset: "scatter_repel",
@@ -87,7 +123,8 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   facet: {
     mode: "none",
     scales: "fixed"
-  }
+  },
+  clinical: DEFAULT_GG_CLINICAL_CONFIG
 };
 
 export interface GGAesMapping {

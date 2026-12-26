@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ggbi/clinical": "*",
     "@ggbi/core": "*",
     "@ggbi/repel": "*",
     "@ggbi/stats": "*",

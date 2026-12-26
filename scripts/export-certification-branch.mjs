@@ -28,7 +28,8 @@ const visualSrc = path.join(REPO_ROOT, "visuals", "ggbi-studio");
 const vendorMap = [
   { pkg: "@ggbi/core", srcDir: path.join(REPO_ROOT, "packages", "ggbi-core", "src"), targetRel: "src/vendor/ggbi-core" },
   { pkg: "@ggbi/repel", srcDir: path.join(REPO_ROOT, "packages", "ggbi-repel", "src"), targetRel: "src/vendor/ggbi-repel" },
-  { pkg: "@ggbi/stats", srcDir: path.join(REPO_ROOT, "packages", "ggbi-stats", "src"), targetRel: "src/vendor/ggbi-stats" }
+  { pkg: "@ggbi/stats", srcDir: path.join(REPO_ROOT, "packages", "ggbi-stats", "src"), targetRel: "src/vendor/ggbi-stats" },
+  { pkg: "@ggbi/clinical", srcDir: path.join(REPO_ROOT, "packages", "ggbi-clinical", "src"), targetRel: "src/vendor/ggbi-clinical" }
 ];
 
 const EXCLUDED_DIRS = new Set(["node_modules", ".tmp", "dist", ".git", ".vscode"]);

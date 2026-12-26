@@ -17,6 +17,7 @@ export interface TooltipPayload<TSelectionId = unknown> {
 
 export interface RenderChartCallbacks<TSelectionId = unknown> {
   onSelect: (selectionId: TSelectionId, multiSelect: boolean) => void;
+  onSelectMany?: (selectionIds: TSelectionId[], multiSelect: boolean) => void;
   onClearSelection: () => void;
   onContextMenu: (selectionId: TSelectionId | null, point: { x: number; y: number }) => void;
   onTooltipShow: (payload: TooltipPayload<TSelectionId>, point: { x: number; y: number }) => void;
@@ -112,6 +113,61 @@ export class InteractivityController {
     this.rebuildKeyIndex();
 
     const promise = this.selectionManager.select(selectionId, multiSelect);
+    if (promise && typeof promise.then === "function") {
+      promise.then(
+        (ids) => {
+          if (version !== this.selectionVersion) {
+            return;
+          }
+          if (Array.isArray(ids)) {
+            this.selectedIds = ids.slice();
+            this.rebuildKeyIndex();
+          }
+          onSelectionChanged();
+        },
+        () => {
+          if (version !== this.selectionVersion) {
+            return;
+          }
+          onSelectionChanged();
+        }
+      );
+    } else {
+      onSelectionChanged();
+    }
+  }
+
+  public selectMany(
+    selectionIds: ISelectionId[],
+    multiSelect: boolean,
+    onSelectionChanged: () => void
+  ): void {
+    const version = ++this.selectionVersion;
+    if (selectionIds.length === 0) {
+      this.clear(onSelectionChanged);
+      return;
+    }
+
+    if (multiSelect) {
+      const next = this.selectedIds.slice();
+      for (const candidate of selectionIds) {
+        const existsIdx = next.findIndex((existing) => selectionIdsEqual(existing, candidate));
+        if (existsIdx >= 0) {
+          next.splice(existsIdx, 1);
+        } else {
+          next.push(candidate);
+        }
+      }
+      this.selectedIds = next;
+    } else {
+      const allAlreadySelected =
+        this.selectedIds.length === selectionIds.length &&
+        selectionIds.every((id) => this.isSelected(id));
+      this.selectedIds = allAlreadySelected ? [] : selectionIds.slice();
+    }
+    this.rebuildKeyIndex();
+
+    const promise = this.selectionManager.select(selectionIds, multiSelect);
     if (promise && typeof promise.then === "function") {
       promise.then(
         (ids) => {
@@ -237,6 +293,9 @@ export class InteractivityController {
     return {
       onSelect: (selectionId: ISelectionId, multiSelect: boolean) => {
         this.select(selectionId, multiSelect, onSelectionChanged);
+      },
+      onSelectMany: (selectionIds: ISelectionId[], multiSelect: boolean) => {
+        this.selectMany(selectionIds, multiSelect, onSelectionChanged);
       },
       onClearSelection: () => {
         this.clear(onSelectionChanged);

@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
+  JAMA_COLORS,
+  JCO_COLORS,
+  LANCET_COLORS,
+  NEJM_COLORS,
+  NPG_COLORS,
   OKABE_ITO_COLORS,
   PALETTE_NAMES,
   getContinuousColor,
@@ -97,5 +102,31 @@ describe("@ggbi/core palettes", () => {
     expect(Object.prototype.hasOwnProperty.call(protoTest, "__proto__")).toBe(true);
     expect(protoTest.safe).toBe(OKABE_ITO_COLORS[1]);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it("exports exact offline ggsci scientific journal palettes", () => {
+    expect(PALETTE_NAMES).toContain("npg");
+    expect(PALETTE_NAMES).toContain("lancet");
+    expect(PALETTE_NAMES).toContain("nejm");
+    expect(PALETTE_NAMES).toContain("jama");
+    expect(PALETTE_NAMES).toContain("jco");
+
+    expect(NPG_COLORS[0]).toBe("#E64B35");
+    expect(NPG_COLORS).toHaveLength(10);
+    expect(LANCET_COLORS[0]).toBe("#00468B");
+    expect(LANCET_COLORS).toHaveLength(9);
+    expect(NEJM_COLORS[0]).toBe("#BC3C29");
+    expect(NEJM_COLORS).toHaveLength(8);
+    expect(JAMA_COLORS[0]).toBe("#374E55");
+    expect(JAMA_COLORS).toHaveLength(7);
+    expect(JCO_COLORS[0]).toBe("#0073C2");
+    expect(JCO_COLORS).toHaveLength(10);
+
+    expect(getDiscreteColor("npg", 0)).toBe("#E64B35");
+    expect(getDiscreteColor("npg", 10)).toBe("#E64B35");
+    expect(getDiscreteColor("lancet", 1)).toBe("#ED0000");
+    expect(getDiscreteColor("nejm", 2)).toBe("#E18727");
+    expect(getDiscreteColor("jama", 3)).toBe("#B24745");
+    expect(getDiscreteColor("jco", 4)).toBe("#7AA6DC");
   });
 });

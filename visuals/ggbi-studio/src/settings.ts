@@ -1,5 +1,7 @@
 import {
+  DEFAULT_GG_CLINICAL_CONFIG,
   DEFAULT_GG_SPEC,
+  type GGClinicalConfig,
   type GGFacetConfig,
   type GGPaletteName,
   type GGPreset,
@@ -22,7 +24,11 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "violin_beeswarm",
   "kaplan_meier",
   "forest_plot",
-  "bland_altman"
+  "bland_altman",
+  "significance_brackets",
+  "oncology_waterfall_swimmer",
+  "roc_delong",
+  "upset_plot"
 ]);
 
 const VALID_THEMES: ReadonlySet<GGThemeName> = new Set<GGThemeName>([
@@ -40,7 +46,32 @@ const VALID_PALETTES: ReadonlySet<GGPaletteName> = new Set<GGPaletteName>([
   "inferno",
   "plasma",
   "okabe_ito",
-  "rdbu"
+  "rdbu",
+  "npg",
+  "lancet",
+  "nejm",
+  "jama",
+  "jco"
+]);
+
+const VALID_COMPARISON_TESTS: ReadonlySet<GGClinicalConfig["comparisonTest"]> = new Set([
+  "wilcoxon",
+  "welch_t",
+  "kruskal"
+]);
+const VALID_P_ADJUST_METHODS: ReadonlySet<GGClinicalConfig["pAdjustMethod"]> = new Set([
+  "BH",
+  "holm",
+  "bonferroni",
+  "none"
+]);
+const VALID_P_ADJUST_SCOPES: ReadonlySet<GGClinicalConfig["pAdjustScope"]> = new Set([
+  "panel",
+  "facet"
+]);
+const VALID_ROC_MODES: ReadonlySet<GGClinicalConfig["rocCurveMode"]> = new Set([
+  "roc",
+  "pr"
 ]);
 
 const VALID_DIRECTIONS: ReadonlySet<"both" | "x" | "y"> = new Set(["both", "x", "y"]);
@@ -106,7 +137,11 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "violin_beeswarm", displayName: "Violin + Beeswarm" },
       { value: "kaplan_meier", displayName: "Kaplan-Meier Survival" },
       { value: "forest_plot", displayName: "Forest Plot" },
-      { value: "bland_altman", displayName: "Bland-Altman / Slopegraph" }
+      { value: "bland_altman", displayName: "Bland-Altman / Slopegraph" },
+      { value: "significance_brackets", displayName: "Significance Brackets (ggsignif)" },
+      { value: "oncology_waterfall_swimmer", displayName: "Oncology Waterfall + Swimmer" },
+      { value: "roc_delong", displayName: "ROC / PR Curve (DeLong)" },
+      { value: "upset_plot", displayName: "UpSet Plot (Set Intersections)" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -134,7 +169,12 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "inferno", displayName: "Inferno" },
       { value: "plasma", displayName: "Plasma" },
       { value: "okabe_ito", displayName: "Okabe-Ito Discrete" },
-      { value: "rdbu", displayName: "ColorBrewer RdBu Diverging" }
+      { value: "rdbu", displayName: "ColorBrewer RdBu Diverging" },
+      { value: "npg", displayName: "Nature (NPG)" },
+      { value: "lancet", displayName: "Lancet" },
+      { value: "nejm", displayName: "NEJM" },
+      { value: "jama", displayName: "JAMA" },
+      { value: "jco", displayName: "JCO" }
     ],
     value: { value: "viridis", displayName: "Viridis (Colorblind Safe)" }
   });
@@ -304,11 +344,87 @@ export class DataReductionCard extends FormattingSettingsCard {
   slices: Array<FormattingSettingsSlice> = [this.maxRows, this.canvasThreshold];
 }
 
+export class ClinicalConfigCard extends FormattingSettingsCard {
+  comparisonTest = new formattingSettings.ItemDropdown({
+    name: "comparisonTest",
+    displayName: "Comparison Test",
+    items: [
+      { value: "wilcoxon", displayName: "Wilcoxon Rank-Sum" },
+      { value: "welch_t", displayName: "Welch's t-test" },
+      { value: "kruskal", displayName: "Kruskal-Wallis" }
+    ],
+    value: { value: "wilcoxon", displayName: "Wilcoxon Rank-Sum" }
+  });
+
+  pAdjustMethod = new formattingSettings.ItemDropdown({
+    name: "pAdjustMethod",
+    displayName: "P-Value Adjustment",
+    items: [
+      { value: "BH", displayName: "Benjamini-Hochberg (FDR)" },
+      { value: "holm", displayName: "Holm-Bonferroni" },
+      { value: "bonferroni", displayName: "Bonferroni" },
+      { value: "none", displayName: "None (Unadjusted)" }
+    ],
+    value: { value: "BH", displayName: "Benjamini-Hochberg (FDR)" }
+  });
+
+  pAdjustScope = new formattingSettings.ItemDropdown({
+    name: "pAdjustScope",
+    displayName: "Adjustment Scope",
+    items: [
+      { value: "panel", displayName: "Per Panel" },
+      { value: "facet", displayName: "Across All Facets" }
+    ],
+    value: { value: "panel", displayName: "Per Panel" }
+  });
+
+  showRecistLines = new formattingSettings.ToggleSwitch({
+    name: "showRecistLines",
+    displayName: "Show RECIST Lines (-30%/+20%)",
+    value: true
+  });
+
+  showYoudenLabel = new formattingSettings.ToggleSwitch({
+    name: "showYoudenLabel",
+    displayName: "Show Youden Optimal Label",
+    value: true
+  });
+
+  rocCurveMode = new formattingSettings.ItemDropdown({
+    name: "rocCurveMode",
+    displayName: "ROC / PR Mode",
+    items: [
+      { value: "roc", displayName: "ROC Curve" },
+      { value: "pr", displayName: "Precision-Recall Curve" }
+    ],
+    value: { value: "roc", displayName: "ROC Curve" }
+  });
+
+  showBracketsOnDistributions = new formattingSettings.ToggleSwitch({
+    name: "showBracketsOnDistributions",
+    displayName: "Brackets on Violin / Raincloud",
+    value: false
+  });
+
+  name = "clinicalConfig";
+  displayName = "Clinical & Biostats";
+  slices: Array<FormattingSettingsSlice> = [
+    this.comparisonTest,
+    this.pAdjustMethod,
+    this.pAdjustScope,
+    this.showRecistLines,
+    this.showYoudenLabel,
+    this.rocCurveMode,
+    this.showBracketsOnDistributions
+  ];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   repelConfigCard = new RepelConfigCard();
   statsConfigCard = new StatsConfigCard();
   facetConfigCard = new FacetConfigCard();
+  clinicalConfigCard = new ClinicalConfigCard();
   dataReductionCard = new DataReductionCard();
 
   cards = [
@@ -316,6 +432,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.repelConfigCard,
     this.statsConfigCard,
     this.facetConfigCard,
+    this.clinicalConfigCard,
     this.dataReductionCard
   ];
 }
@@ -325,6 +442,7 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const repel = model.repelConfigCard;
   const stats = model.statsConfigCard;
   const facet = model.facetConfigCard;
+  const clinical = model.clinicalConfigCard;
 
   return {
     preset: asEnum(chart.preset.value?.value, VALID_PRESETS, DEFAULT_GG_SPEC.preset),
@@ -365,6 +483,31 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
       mode: asEnum(facet.mode.value?.value, VALID_FACET_MODES, "none"),
       ncol: clampInt(facet.ncol.value, 2, 1, 12),
       scales: asEnum(facet.scales.value?.value, VALID_FACET_SCALES, "fixed")
+    },
+    clinical: {
+      comparisonTest: asEnum(
+        clinical.comparisonTest.value?.value,
+        VALID_COMPARISON_TESTS,
+        DEFAULT_GG_CLINICAL_CONFIG.comparisonTest
+      ),
+      pAdjustMethod: asEnum(
+        clinical.pAdjustMethod.value?.value,
+        VALID_P_ADJUST_METHODS,
+        DEFAULT_GG_CLINICAL_CONFIG.pAdjustMethod
+      ),
+      pAdjustScope: asEnum(
+        clinical.pAdjustScope.value?.value,
+        VALID_P_ADJUST_SCOPES,
+        DEFAULT_GG_CLINICAL_CONFIG.pAdjustScope
+      ),
+      showRecistLines: Boolean(clinical.showRecistLines.value),
+      showYoudenLabel: Boolean(clinical.showYoudenLabel.value),
+      rocCurveMode: asEnum(
+        clinical.rocCurveMode.value?.value,
+        VALID_ROC_MODES,
+        DEFAULT_GG_CLINICAL_CONFIG.rocCurveMode
+      ),
+      showBracketsOnDistributions: Boolean(clinical.showBracketsOnDistributions.value)
     }
   };
 }

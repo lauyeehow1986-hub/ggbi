@@ -162,6 +162,22 @@
               {
                 "value": "bland_altman",
                 "displayName": "Bland-Altman / Slopegraph"
+              },
+              {
+                "value": "significance_brackets",
+                "displayName": "Significance Brackets (ggsignif)"
+              },
+              {
+                "value": "oncology_waterfall_swimmer",
+                "displayName": "Oncology Waterfall + Swimmer"
+              },
+              {
+                "value": "roc_delong",
+                "displayName": "ROC / PR Curve (DeLong)"
+              },
+              {
+                "value": "upset_plot",
+                "displayName": "UpSet Plot (Set Intersections)"
               }
             ]
           }
@@ -222,6 +238,26 @@
               {
                 "value": "rdbu",
                 "displayName": "ColorBrewer RdBu Diverging"
+              },
+              {
+                "value": "npg",
+                "displayName": "Nature (NPG)"
+              },
+              {
+                "value": "lancet",
+                "displayName": "Lancet"
+              },
+              {
+                "value": "nejm",
+                "displayName": "NEJM"
+              },
+              {
+                "value": "jama",
+                "displayName": "JAMA"
+              },
+              {
+                "value": "jco",
+                "displayName": "JCO"
               }
             ]
           }
@@ -403,6 +439,93 @@
         "canvasThreshold": {
           "type": {
             "numeric": true
+          }
+        }
+      }
+    },
+    "clinicalConfig": {
+      "properties": {
+        "comparisonTest": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "wilcoxon",
+                "displayName": "Wilcoxon Rank-Sum"
+              },
+              {
+                "value": "welch_t",
+                "displayName": "Welch's t-test"
+              },
+              {
+                "value": "kruskal",
+                "displayName": "Kruskal-Wallis"
+              }
+            ]
+          }
+        },
+        "pAdjustMethod": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "BH",
+                "displayName": "Benjamini-Hochberg (FDR)"
+              },
+              {
+                "value": "holm",
+                "displayName": "Holm-Bonferroni"
+              },
+              {
+                "value": "bonferroni",
+                "displayName": "Bonferroni"
+              },
+              {
+                "value": "none",
+                "displayName": "None (Unadjusted)"
+              }
+            ]
+          }
+        },
+        "pAdjustScope": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "panel",
+                "displayName": "Per Panel"
+              },
+              {
+                "value": "facet",
+                "displayName": "Across All Facets"
+              }
+            ]
+          }
+        },
+        "showRecistLines": {
+          "type": {
+            "bool": true
+          }
+        },
+        "showYoudenLabel": {
+          "type": {
+            "bool": true
+          }
+        },
+        "rocCurveMode": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "roc",
+                "displayName": "ROC Curve"
+              },
+              {
+                "value": "pr",
+                "displayName": "Precision-Recall Curve"
+              }
+            ]
+          }
+        },
+        "showBracketsOnDistributions": {
+          "type": {
+            "bool": true
           }
         }
       }

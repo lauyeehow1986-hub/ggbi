@@ -8,7 +8,12 @@ export const PALETTE_NAMES: readonly GGPaletteName[] = [
   "inferno",
   "plasma",
   "okabe_ito",
-  "rdbu"
+  "rdbu",
+  "npg",
+  "lancet",
+  "nejm",
+  "jama",
+  "jco"
 ];
 
 /**
@@ -24,6 +29,52 @@ export const OKABE_ITO_COLORS: readonly string[] = [
   "#cc79a7",
   "#000000"
 ];
+
+/**
+ * Offline ggsci scientific journal palettes (exact hex tables).
+ */
+export const NPG_COLORS: readonly string[] = [
+  "#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F",
+  "#8491B4", "#91D1C2", "#DC0000", "#7E6148", "#B09C85"
+];
+
+export const LANCET_COLORS: readonly string[] = [
+  "#00468B", "#ED0000", "#42B540", "#0099B4", "#925E9F",
+  "#FDAF91", "#AD002A", "#ADB6B6", "#1B1919"
+];
+
+export const NEJM_COLORS: readonly string[] = [
+  "#BC3C29", "#0072B5", "#E18727", "#20854E", "#7876B1",
+  "#6F99AD", "#FFDC91", "#EE4C97"
+];
+
+export const JAMA_COLORS: readonly string[] = [
+  "#374E55", "#DF8F44", "#00A1D5", "#B24745", "#79AF97",
+  "#6A6599", "#80796B"
+];
+
+export const JCO_COLORS: readonly string[] = [
+  "#0073C2", "#EFC000", "#868686", "#CD534C", "#7AA6DC",
+  "#003C67", "#8F7700", "#3B3B3B", "#A73030", "#4A6990"
+];
+
+function hexToRgb(hex: string): RGB {
+  const clean = hex.startsWith("#") ? hex.slice(1) : hex;
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16)
+  ];
+}
+
+const DISCRETE_SWATCHES: Readonly<Partial<Record<GGPaletteName, readonly string[]>>> = {
+  okabe_ito: OKABE_ITO_COLORS,
+  npg: NPG_COLORS,
+  lancet: LANCET_COLORS,
+  nejm: NEJM_COLORS,
+  jama: JAMA_COLORS,
+  jco: JCO_COLORS
+};
 
 const VIRIDIS_STOPS: readonly RGB[] = [
   [68, 1, 84],
@@ -113,7 +164,12 @@ const PALETTE_LUTS: Readonly<Record<GGPaletteName, readonly RGB[]>> = {
   inferno: INFERNO_STOPS,
   plasma: PLASMA_STOPS,
   rdbu: RDBU_STOPS,
-  okabe_ito: OKABE_ITO_STOPS
+  okabe_ito: OKABE_ITO_STOPS,
+  npg: NPG_COLORS.map(hexToRgb),
+  lancet: LANCET_COLORS.map(hexToRgb),
+  nejm: NEJM_COLORS.map(hexToRgb),
+  jama: JAMA_COLORS.map(hexToRgb),
+  jco: JCO_COLORS.map(hexToRgb)
 };
 
 const DEFAULT_DISCRETE_SAMPLES = 8;
@@ -199,8 +255,9 @@ export function getDiscreteColor(
   index: number,
   total?: number
 ): string {
-  if (palette === "okabe_ito") {
-    return OKABE_ITO_COLORS[wrapIndex(index, OKABE_ITO_COLORS.length)];
+  const swatches = DISCRETE_SWATCHES[palette];
+  if (swatches && swatches.length > 0) {
+    return swatches[wrapIndex(index, swatches.length)];
   }
   const safeTotal =
     total !== undefined && Number.isFinite(total) && Math.trunc(total) >= 1
