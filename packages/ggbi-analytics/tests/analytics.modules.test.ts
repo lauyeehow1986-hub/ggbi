@@ -228,6 +228,55 @@ describe("@ggbi/analytics — SHAP", () => {
     expect(res.points.map((p) => p.featureValue)).toEqual([1.5, 8.5, 5.0]);
     expect(res.points.map((p) => p.normalizedValue)).toEqual([0, 1, 0.5]);
   });
+
+  it("produces smooth, deterministic KDE-envelope beeswarm spread without chevron banding", () => {
+    const rows: ShapInputRow<string>[] = [];
+    // Deterministic Box-Muller style spread of 399 continuous points + 1 isolated tail outlier
+    for (let i = 0; i < 399; i++) {
+      const u1 = ((i * 7919 + 17) % 1000 + 1) / 1002;
+      const u2 = ((i * 104729 + 31) % 1000 + 1) / 1002;
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      rows.push({
+        rowIndex: i,
+        x: "MedInc",
+        y: z * 0.25,
+        color: u1 * 10,
+        label: `H_${i}`,
+        selectionId: `s-${i}`
+      });
+    }
+    rows.push({
+      rowIndex: 399,
+      x: "MedInc",
+      y: 2.5,
+      color: 10,
+      label: "H_OUTLIER",
+      selectionId: "s-out"
+    });
+
+    const r1 = prepareShapData(rows);
+    const r2 = prepareShapData(rows);
+    expect(r1.points.map((p) => p.jitterY)).toEqual(r2.points.map((p) => p.jitterY));
+
+    for (const pt of r1.points) {
+      expect(Math.abs(pt.jitterY)).toBeLessThanOrEqual(0.42);
+    }
+    const outlier = r1.points.find((p) => p.sampleLabel === "H_OUTLIER");
+    expect(outlier?.jitterY).toBe(0);
+
+    // Dense center slice should show quasi-random sign mixing (no monotonic chevron |y| ramp)
+    const center = r1.points
+      .filter((p) => Math.abs(p.shapValue) < 0.08)
+      .sort((a, b) => a.shapValue - b.shapValue);
+    expect(center.length).toBeGreaterThan(20);
+    let signChanges = 0;
+    for (let i = 1; i < center.length; i++) {
+      if (Math.sign(center[i].jitterY) !== Math.sign(center[i - 1].jitterY)) {
+        signChanges++;
+      }
+    }
+    expect(signChanges).toBeGreaterThan(center.length * 0.3);
+  });
 });
 
 describe("@ggbi/analytics — Alluvial & Mosaic", () => {

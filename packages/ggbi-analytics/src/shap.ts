@@ -148,7 +148,13 @@ export function prepareShapData<TSelectionId>(
     maxShap += 0.5;
   }
   const span = maxShap - minShap;
-  const numBins = 28;
+  const numBins = 120;
+  const sigmaBins = 2.2;
+  const kernelRadius = 7;
+  const kernel: number[] = [];
+  for (let k = -kernelRadius; k <= kernelRadius; k++) {
+    kernel.push(Math.exp(-(k * k) / (2 * sigmaBins * sigmaBins)));
+  }
 
   const points: ShapPoint<TSelectionId>[] = [];
   for (const f of rankedFeatures) {
@@ -165,48 +171,85 @@ export function prepareShapData<TSelectionId>(
     }
     const fSpan = Number.isFinite(fMin) && Number.isFinite(fMax) && fMax > fMin ? fMax - fMin : 0;
 
-    // Bin points horizontally for deterministic symmetric beeswarm jitter
-    const bins = new Map<number, ParsedRow[]>();
+    // Fine 120-bin histogram + Gaussian smoothing for smooth KDE beeswarm envelope
+    const rawCounts = new Float64Array(numBins);
     for (const item of list) {
-      const b = Math.min(numBins - 1, Math.max(0, Math.floor(((item.shapValue - minShap) / span) * numBins)));
-      let bucket = bins.get(b);
-      if (!bucket) {
-        bucket = [];
-        bins.set(b, bucket);
-      }
-      bucket.push(item);
+      const b = Math.min(
+        numBins - 1,
+        Math.max(0, Math.floor(((item.shapValue - minShap) / span) * (numBins - 1)))
+      );
+      rawCounts[b] += 1;
     }
 
-    for (const bucket of bins.values()) {
-      bucket.sort(
-        (a, b) =>
-          a.shapValue - b.shapValue ||
-          a.sampleLabel.localeCompare(b.sampleLabel) ||
-          a.rowIndex - b.rowIndex
-      );
-      const count = bucket.length;
-      const step = count <= 1 ? 0 : Math.min(0.11, 0.4 / Math.ceil((count - 1) / 2));
-      for (let i = 0; i < count; i++) {
-        const item = bucket[i];
-        const ring = Math.ceil(i / 2);
-        const sign = i === 0 ? 0 : i % 2 === 1 ? 1 : -1;
-        const jitterY = Math.max(-0.42, Math.min(0.42, sign * ring * step));
-        const normalizedValue =
-          item.featureValue === null || fSpan === 0
-            ? 0.5
-            : Math.max(0, Math.min(1, (item.featureValue - fMin) / fSpan));
-
-        points.push({
-          feature: f.name,
-          featureIndex: fIdx,
-          shapValue: item.shapValue,
-          featureValue: item.featureValue,
-          normalizedValue,
-          jitterY,
-          sampleLabel: item.sampleLabel,
-          selectionId: item.selectionId
-        });
+    const smoothDensity = new Float64Array(numBins);
+    let maxD = 0;
+    for (let i = 0; i < numBins; i++) {
+      let acc = 0;
+      for (let k = -kernelRadius; k <= kernelRadius; k++) {
+        const j = i + k;
+        if (j >= 0 && j < numBins) {
+          acc += rawCounts[j] * kernel[k + kernelRadius];
+        }
       }
+      smoothDensity[i] = acc;
+      if (acc > maxD) maxD = acc;
+    }
+
+    // Rank items by SHAP value without reordering emitted list
+    const sortedForRank = list.slice().sort(
+      (a, b) =>
+        a.shapValue - b.shapValue ||
+        a.sampleLabel.localeCompare(b.sampleLabel) ||
+        a.rowIndex - b.rowIndex
+    );
+    const rankMap = new Map<ParsedRow, number>();
+    for (let r = 0; r < sortedForRank.length; r++) {
+      rankMap.set(sortedForRank[r], r);
+    }
+
+    const densityScale = Math.min(1, Math.sqrt(list.length / 36));
+    const golden = 0.6180339887498949;
+    const phase = fIdx * 0.3141592653589793;
+
+    for (const item of list) {
+      const pos = Math.min(
+        numBins - 1,
+        Math.max(0, ((item.shapValue - minShap) / span) * (numBins - 1))
+      );
+      const lo = Math.floor(pos);
+      const hi = Math.min(numBins - 1, lo + 1);
+      const frac = pos - lo;
+      const localD = smoothDensity[lo] * (1 - frac) + smoothDensity[hi] * frac;
+
+      const bin = Math.round(pos);
+      let rawNearby = 0;
+      for (let j = Math.max(0, bin - 1); j <= Math.min(numBins - 1, bin + 1); j++) {
+        rawNearby += rawCounts[j];
+      }
+
+      let jitterY = 0;
+      if (rawNearby > 1 && maxD > 0) {
+        const env = Math.min(0.41, 0.41 * Math.pow(localD / maxD, 0.8) * densityScale);
+        const rank = rankMap.get(item) ?? 0;
+        const u = (rank * golden + phase) % 1;
+        jitterY = Math.max(-0.41, Math.min(0.41, (2 * u - 1) * env));
+      }
+
+      const normalizedValue =
+        item.featureValue === null || fSpan === 0
+          ? 0.5
+          : Math.max(0, Math.min(1, (item.featureValue - fMin) / fSpan));
+
+      points.push({
+        feature: f.name,
+        featureIndex: fIdx,
+        shapValue: item.shapValue,
+        featureValue: item.featureValue,
+        normalizedValue,
+        jitterY,
+        sampleLabel: item.sampleLabel,
+        selectionId: item.selectionId
+      });
     }
   }
 

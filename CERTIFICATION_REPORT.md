@@ -8,13 +8,26 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `2.0.1.0` |
+| Version | `2.0.2.0` |
 | Power BI Visuals API | `5.10.0` *(dev dependency `5.11.2`)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.1.0.pbiviz` (**140,578 bytes**) |
-| SHA-256 | `95EE3EBE93D89CF29E92E3F3FDB419590032A9D1BD06F17C779D47F1873F35C4` |
-| Scope | Full **20-Preset Suite** (Core 10 + Clinical/Biostats 11–14 + SPC/QI 15 + General Analytics 16–20) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.2.0.pbiviz` (**141,118 bytes**) |
+| SHA-256 | `DC4A196E88311B3E7DD879DF3EAAEEC99B7447AE98E51DCA397EAF0EB4A15A6F` |
+| Scope | Full **20-Preset Suite** (Core 10 + Clinical/Biostats 11–14 + SPC/QI 15 + General Analytics 16–20; Hybrid Canvas2D on Scatter, Heatmap, SHAP Beeswarm, and Violin + Beeswarm) |
+
+---
+
+## `v2.0.2.0` Smooth KDE SHAP Beeswarm & Large-N Hybrid Canvas2D Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Regression & Analytics Tests | `vitest run packages/ggbi-analytics/tests/analytics.modules.test.ts visuals/ggbi-studio/tests/v201.regressions.test.ts` | **PASS** (`22/22` tests) |
+| Core & Track Package Builds | `npm run build:packages` (7 packages) | **PASS** (`EXIT 0`) |
+| Strict TypeScript | `npm run typecheck` (all 8 workspaces, `strict: true`, `noImplicitAny: true`) | **PASS** (`EXIT 0`, 0 errors) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint src --max-warnings=0`, `eslint-plugin-powerbi-visuals`) | **PASS** (`EXIT 0`, 0 errors, 0 warnings) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`31` files scanned, `0` blocking findings, `0` findings) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `141,118` bytes) |
+| Live Power BI Desktop Verification | `2.0.1.0 → 2.0.2.0` across 23 pages (`housing_shap` 4,800 pts + `diamonds` 53,940-row Violin + full-size `penguins` Violin) | **PASS** (`Import successful`, `23/23` pages verified) |
 
 ---
 

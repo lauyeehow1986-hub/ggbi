@@ -1,7 +1,7 @@
 # `ggBI Studio` — Live Power BI Desktop Stress-Test Report
 
 **Date:** 2026-12-27  
-**Overall Result:** **PASS (22/22 pages, 21/21 open-source datasets, 20/20 presets, 0 crashes, 0 visual error icons, 8/8 live defects fixed & re-verified on `v2.0.1.0`)**
+**Overall Result:** **PASS (23/23 pages, 21/21 open-source datasets, 20/20 presets, 0 crashes, 0 visual error icons, smooth KDE SHAP + Hybrid Canvas2D Violin verified live on `v2.0.2.0`)**
 
 ---
 
@@ -11,13 +11,13 @@
 |---|---|
 | Host Application | Microsoft Power BI Desktop `v2.157.1354.0` (`cvSandboxPack.html` CSP sandbox, `privileges: []`) |
 | Automation Driver | `cua-driver` Computer Use MCP (live UIA + foreground pixel verification) |
-| Custom Visual Binary | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.1.0.pbiviz` (**140,578 bytes**, SHA-256 `95EE3EBE93D89CF29E92E3F3FDB419590032A9D1BD06F17C779D47F1873F35C4`, **Release `v2.0.1`** — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1)) |
-| Saved Stress-Test Workbook | `ggBI_StressTest.pbix` (`v2.0.1.0`, **1,001,793 bytes**, 22 report pages, 21 tables loaded via TMDL — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1)) |
+| Custom Visual Binary | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.2.0.pbiviz` (**141,118 bytes**, SHA-256 `DC4A196E88311B3E7DD879DF3EAAEEC99B7447AE98E51DCA397EAF0EB4A15A6F`, **Release `v2.0.2`** — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.2)) |
+| Saved Stress-Test Workbook | `ggBI_StressTest.pbix` (`v2.0.2.0`, 23 report pages, 21 tables loaded via TMDL — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.2)) |
 | Certification & Audit Status | `pbiviz package --certification-audit` = **0 errors** (*"No external requests found in the visual."*), `eslint` = **0 errors / 0 warnings**, `tsc` = **0 errors** (8 workspaces), `npm audit --audit-level=moderate` = **0 vulnerabilities**, `ggbi-mcp` static audit = **0 findings** (see [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md)) |
 
 ---
 
-## 2. Full 22-Page / 21-Dataset / 20-Preset Verification Matrix
+## 2. Full 23-Page / 21-Dataset / 20-Preset Verification Matrix
 
 | Page | Dataset (Source Rows) | `ggBI Studio` Preset & Settings | Field Wells Bound | Engine / Mode | Status | Evidence Screenshot |
 |---|---|---|---|---|---|---|
@@ -40,9 +40,10 @@
 | **Page 17** | `spc_subgroups_xbar` | `spc_control_suite` (`Xbar-R`, `Xbar-S`, Phase 1 → Phase 2 re-basing, `S10` out-of-control diamond) | `X=subgroup`, `Y=measurement`, `Facet Column=phase` | SVG | **PASS** | [spc_xbar_r.png](docs/assets/screenshots/spc_xbar_r.png) |
 | **Page 18** | `mtcars_corr_tidy` (`32×11`) | `corrplot_clustered` (`Pearson`/`Spearman`, `Full`/`Upper Triangle`, Ward clustering, `hc.rect`, stars, tooltip) | `X=variable`, `Y=value`, `Color=car` | SVG | **PASS** | [corrplot_clustered.png](docs/assets/screenshots/corrplot_clustered.png) |
 | **Page 19** | `iris_pca_tidy` (`150` flowers + companion native Table) | `pca_umap_biplot` (`PCA` & seeded `UMAP`, legend pill above `setosa`, `d3-brush` lasso cross-filter + click-canvas clear) | `X=feature`, `Y=value`, `Color=species`, `Repel Label=flower_id` | SVG + `d3-brush` + `IBasicFilter` | **PASS (`v2.0.1.0`)** | [umap_biplot_lasso.png](docs/assets/screenshots/umap_biplot_lasso.png) |
-| **Page 20** | `housing_shap` (`8` features) | `shap_beeswarm` (`Waterfall` & `Beeswarm` continuous plasma gradient across all 8 features with `feature_value` in `Color`) | `X=feature`, `Y=shap_value`, `Color=feature_value`, `Repel Label=sample_id` | SVG | **PASS (`v2.0.1.0`)** | [shap_beeswarm.png](docs/assets/screenshots/shap_beeswarm.png) |
+| **Page 20** | `housing_shap` (`4,800` pts; 600×8) | `shap_beeswarm` (`Waterfall` & `Beeswarm`, smooth Gaussian-KDE + Golden-Ratio quasi-random spread, zero chevron banding, plasma colorbar) | `X=feature`, `Y=shap_value`, `Color=feature_value`, `Repel Label=sample_id` | Hybrid **Canvas2D** (`>2,500` pts) | **PASS (`v2.0.2.0`)** | [shap_beeswarm.png](docs/assets/screenshots/shap_beeswarm.png) |
 | **Page 21** | `titanic_alluvial` (`2,207` passengers) | `alluvial_mosaic` (`Mosaic Plot` faceted by sex w/ Pearson residuals + unified 3-stage `Alluvial / Sankey` `class → survived → sex`) | `X=class`, `Y=passengers`, `Color=survived`, `Facet Column=sex` | SVG | **PASS (`v2.0.1.0`)** | [alluvial_titanic.png](docs/assets/screenshots/alluvial_titanic.png) |
 | **Page 22** | `diamonds` (`53,940` rows) | `hexbin_contour` (`Hexbin`, `Hexbin + Contour`, tooltips, Grammar JSON valid & malformed graceful handling, compact resize, native right-click context menu) | `X=carat`, `Y=price`, `Y2=cut` | SVG + `d3-hexbin` + `d3-contour` | **PASS (`v2.0.1.0`)** | [hexbin_contour.png](docs/assets/screenshots/hexbin_contour.png) |
+| **Page 23** | `diamonds` (`53,940` rows) | `violin_beeswarm` (full-canvas `1840×1000`, `Okabe-Ito`, `Max Rows = 40,000`, all 5 cuts `Fair → Very Good`, `$326–$18,823`) | `X=cut`, `Y=price` | Hybrid **Canvas2D** points + **SVG** violins / IQR / medians | **PASS (`v2.0.2.0`)** | [violin_diamonds.png](docs/assets/screenshots/violin_diamonds.png) |
 
 ---
 
@@ -104,3 +105,9 @@ Every defect caught during autonomous live testing of Presets 11–20 on `v2.0.0
 | 8 | Page 21 (`alluvial_mosaic`) & Page 22 (`hexbin_contour`) | Alluvial split into `Female`/`Male` panels when `Facet Column=sex`; right-click context menu blocked on hexbin cells & brush overlay | Suppressed auto-facet for non-mosaic `alluvial_mosaic` in `renderers/index.ts`; added `contextmenu` handlers on `.ggbi-hexbin-cell` (`hexbinContour.ts`) and `.overlay` (`brushLasso.ts`) | **PASS** (`v201_p21_alluvial_3stage.png`, `v201_p22_context_menu.png`) |
 
 *(Note: `capabilities.json` and `settings.ts` also normalized Presets 11–14 display names to `"11. [Clinical] ..."`–`"14. [Clinical] ..."`, and `forestPlot.ts` truncates heterogeneity footers cleanly at compact widths.)*
+
+---
+
+## 6. `v2.0.2.0` Smooth KDE SHAP Beeswarm & Large-N Violin Canvas2D Upgrades
+- **SHAP Beeswarm (`packages/ggbi-analytics/src/shap.ts` & `visuals/ggbi-studio/src/renderers/shapBeeswarm.ts`):** Replaced the 28-bin sorted-by-X chevron jitter with a 120-bin Gaussian-smoothed KDE envelope + Golden-Ratio quasi-random spread (isolated tail outliers stay centered at `jitterY = 0`) and added Hybrid Canvas2D acceleration above `canvasThreshold`. Live-verified on **4,800 continuous California Housing points (600×8)** with zero chevron banding.
+- **Violin + Beeswarm (`visuals/ggbi-studio/src/renderers/violinBeeswarm.ts`):** Added Hybrid Canvas2D acceleration above `canvasThreshold` while keeping crisp vector SVG violin paths, IQR bars, median rings, and significance brackets. Resized **Page 1 (`penguins`)** from a `280×280` corner tile to `1460×950` beside the native `species` slicer, and added **Page 23 (`diamonds`, 53,940 source rows, `Max Rows = 40,000`)** showing all 5 diamond cuts (`Fair`, `Good`, `Ideal`, `Premium`, `Very Good`) across `$326`–`$18,823`.

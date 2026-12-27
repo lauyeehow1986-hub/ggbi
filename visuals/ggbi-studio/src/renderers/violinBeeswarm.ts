@@ -3,6 +3,11 @@ import { createBandScale, createLinearScale, getDiscreteColor, type GGDataRow } 
 import { mulberry32 } from "@ggbi/repel";
 import { computeBoxplotStats, computeKde } from "@ggbi/stats";
 import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
+import {
   drawSignificanceBrackets,
   estimateBracketTopMarginPx
 } from "./significanceBrackets";
@@ -99,6 +104,9 @@ export function renderViolinBeeswarm<TSelectionId>(
   const clipped = elSvg("g", { class: "ggbi-marks", "clip-path": `url(#${clipId})` });
   const rng = mulberry32(spec.repel.seed + 13);
   const halfWidth = Math.max(8, bandScale.bandwidth() * 0.44);
+  const useCanvas = allVals.length > ctx.canvasThreshold;
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
+  const canvasR = allVals.length > 5000 ? 1.7 : 2.0;
   let markCount = 0;
 
   groups.forEach((groupName, gIdx) => {
@@ -143,7 +151,7 @@ export function renderViolinBeeswarm<TSelectionId>(
             fill,
             stroke: fill,
             "stroke-width": 1.15,
-            opacity: highContrast?.isHighContrast ? 0.25 : 0.34
+            opacity: highContrast?.isHighContrast ? 0.25 : useCanvas ? 0.28 : 0.34
           })
         );
         markCount++;
@@ -175,26 +183,39 @@ export function renderViolinBeeswarm<TSelectionId>(
       const px = flip ? valScale.scale(val) : center + offset;
       const py = flip ? center + offset : valScale.scale(val);
 
-      const dot = elSvg("circle", {
-        class: "ggbi-beeswarm-point",
-        cx: safeNum(px),
-        cy: safeNum(py),
-        r: 2.6,
-        fill,
-        stroke: theme.panelBackground,
-        "stroke-width": 0.4
-      });
-      attachMarkInteractivity(dot, {
-        rowIndex: r.rowIndex,
-        ariaLabel: `${groupName}: ${formatNum(val, 2)}`,
-        selectionId: r.selectionId,
-        tooltip: buildRowTooltip(r, columnLabels),
-        callbacks,
-        theme,
-        highContrast,
-        baseOpacity: 0.78
-      });
-      clipped.appendChild(dot);
+      if (useCanvas) {
+        canvasItems.push({
+          x: safeNum(px),
+          y: safeNum(py),
+          r: canvasR,
+          fill,
+          opacity: 0.45,
+          rowIndex: r.rowIndex,
+          selectionId: r.selectionId,
+          tooltip: buildRowTooltip(r, columnLabels)
+        });
+      } else {
+        const dot = elSvg("circle", {
+          class: "ggbi-beeswarm-point",
+          cx: safeNum(px),
+          cy: safeNum(py),
+          r: 2.6,
+          fill,
+          stroke: theme.panelBackground,
+          "stroke-width": 0.4
+        });
+        attachMarkInteractivity(dot, {
+          rowIndex: r.rowIndex,
+          ariaLabel: `${groupName}: ${formatNum(val, 2)}`,
+          selectionId: r.selectionId,
+          tooltip: buildRowTooltip(r, columnLabels),
+          callbacks,
+          theme,
+          highContrast,
+          baseOpacity: 0.78
+        });
+        clipped.appendChild(dot);
+      }
       markCount++;
     }
 
@@ -220,6 +241,11 @@ export function renderViolinBeeswarm<TSelectionId>(
     }
   });
 
+  if (useCanvas && canvasItems.length > 0) {
+    const c2d = ctx.ensureCanvas(canvasItems.length);
+    drawCanvasPoints(c2d, canvasItems);
+    attachCanvasPointHitOverlay(panelGroup, panelRect, canvasItems, callbacks);
+  }
   panelGroup.appendChild(clipped);
   let visibleLabelCount = 0;
   if (showBrackets && sigSummary && reservedTop > 0) {
@@ -234,5 +260,5 @@ export function renderViolinBeeswarm<TSelectionId>(
       showGlobalKw: true
     });
   }
-  return { renderMode: "svg", markCount, visibleLabelCount };
+  return { renderMode: useCanvas ? "hybrid_canvas" : "svg", markCount, visibleLabelCount };
 }

@@ -1,6 +1,11 @@
 import { prepareShapData } from "@ggbi/analytics";
 import { createLinearScale, getContinuousColor } from "@ggbi/core";
 import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
+import {
   attachMarkInteractivity,
   buildNumericTicks,
   drawAxesAndGrid,
@@ -251,51 +256,89 @@ export function renderShapBeeswarm<TSelectionId>(
   }
 
   const gradPalette = spec.palette === "rdbu" ? "rdbu" : "plasma";
-  const dotR = isCompact ? 2.6 : Math.max(2.6, Math.min(4.2, rowH * 0.14));
-  const dotsG = elSvg("g", { class: "ggbi-shap-dots" });
+  const useCanvas = shap.points.length > ctx.canvasThreshold;
+  const dotR = isCompact ? 2.4 : Math.max(2.1, Math.min(3.8, rowH * 0.12));
 
-  shap.points.forEach((pt, idx) => {
-    const px = xScale.scale(pt.shapValue);
-    const py = chartRect.y + (pt.featureIndex + 0.5 + pt.jitterY) * rowH;
-    const fill = isHC
-      ? pt.normalizedValue >= 0.5
-        ? (highContrast?.foreground ?? "#ffffff")
-        : (highContrast?.background ?? "#000000")
-      : getContinuousColor(gradPalette, pt.normalizedValue);
-
-    const circle = elSvg("circle", {
-      class: "ggbi-shap-dot",
-      cx: safeNum(px),
-      cy: safeNum(py),
-      r: safeNum(dotR),
-      fill,
-      stroke: isHC ? (highContrast?.foreground ?? "#ffffff") : theme.panelBackground,
-      "stroke-width": isHC ? 1 : 0.4
-    });
-    attachMarkInteractivity(circle, {
-      rowIndex: idx,
-      ariaLabel: `${pt.feature} (${pt.sampleLabel}): SHAP ${formatNum(pt.shapValue, 3)}`,
-      selectionId: pt.selectionId,
-      tooltip: {
+  if (useCanvas) {
+    const c2d = ctx.ensureCanvas(shap.points.length);
+    const canvasR = shap.points.length > 2500 ? 2.1 : 2.5;
+    const canvasItems: CanvasPointItem<TSelectionId>[] = shap.points.map((pt, idx) => {
+      const fill = isHC
+        ? pt.normalizedValue >= 0.5
+          ? (highContrast?.foreground ?? "#ffffff")
+          : (highContrast?.background ?? "#000000")
+        : getContinuousColor(gradPalette, pt.normalizedValue);
+      return {
+        x: safeNum(xScale.scale(pt.shapValue)),
+        y: safeNum(chartRect.y + (pt.featureIndex + 0.5 + pt.jitterY) * rowH),
+        r: canvasR,
+        fill,
+        stroke: isHC ? (highContrast?.foreground ?? "#ffffff") : undefined,
+        opacity: isHC ? 0.9 : 0.78,
+        rowIndex: idx,
         selectionId: pt.selectionId,
-        items: [
-          { displayName: "Feature", value: pt.feature },
-          { displayName: "Sample", value: pt.sampleLabel },
-          { displayName: "SHAP Value", value: formatNum(pt.shapValue, 3) },
-          {
-            displayName: "Feature Value",
-            value: pt.featureValue !== null ? formatNum(pt.featureValue, 3) : "—"
-          }
-        ]
-      },
-      callbacks,
-      theme,
-      highContrast,
-      baseOpacity: 0.86
+        tooltip: {
+          selectionId: pt.selectionId,
+          items: [
+            { displayName: "Feature", value: pt.feature },
+            { displayName: "Sample", value: pt.sampleLabel },
+            { displayName: "SHAP Value", value: formatNum(pt.shapValue, 3) },
+            {
+              displayName: "Feature Value",
+              value: pt.featureValue !== null ? formatNum(pt.featureValue, 3) : "—"
+            }
+          ]
+        }
+      };
     });
-    dotsG.appendChild(circle);
-  });
-  panelGroup.appendChild(dotsG);
+    drawCanvasPoints(c2d, canvasItems);
+    attachCanvasPointHitOverlay(panelGroup, chartRect, canvasItems, callbacks);
+  } else {
+    const dotsG = elSvg("g", { class: "ggbi-shap-dots" });
+
+    shap.points.forEach((pt, idx) => {
+      const px = xScale.scale(pt.shapValue);
+      const py = chartRect.y + (pt.featureIndex + 0.5 + pt.jitterY) * rowH;
+      const fill = isHC
+        ? pt.normalizedValue >= 0.5
+          ? (highContrast?.foreground ?? "#ffffff")
+          : (highContrast?.background ?? "#000000")
+        : getContinuousColor(gradPalette, pt.normalizedValue);
+
+      const circle = elSvg("circle", {
+        class: "ggbi-shap-dot",
+        cx: safeNum(px),
+        cy: safeNum(py),
+        r: safeNum(dotR),
+        fill,
+        stroke: isHC ? (highContrast?.foreground ?? "#ffffff") : theme.panelBackground,
+        "stroke-width": isHC ? 1 : 0.4
+      });
+      attachMarkInteractivity(circle, {
+        rowIndex: idx,
+        ariaLabel: `${pt.feature} (${pt.sampleLabel}): SHAP ${formatNum(pt.shapValue, 3)}`,
+        selectionId: pt.selectionId,
+        tooltip: {
+          selectionId: pt.selectionId,
+          items: [
+            { displayName: "Feature", value: pt.feature },
+            { displayName: "Sample", value: pt.sampleLabel },
+            { displayName: "SHAP Value", value: formatNum(pt.shapValue, 3) },
+            {
+              displayName: "Feature Value",
+              value: pt.featureValue !== null ? formatNum(pt.featureValue, 3) : "—"
+            }
+          ]
+        },
+        callbacks,
+        theme,
+        highContrast,
+        baseOpacity: 0.86
+      });
+      dotsG.appendChild(circle);
+    });
+    panelGroup.appendChild(dotsG);
+  }
 
   // Continuous feature-value colorbar on right
   if (!isCompact && !isHC) {
@@ -364,7 +407,7 @@ export function renderShapBeeswarm<TSelectionId>(
   }
 
   return {
-    renderMode: "svg",
+    renderMode: useCanvas ? "hybrid_canvas" : "svg",
     markCount: shap.points.length,
     visibleLabelCount: yTicks.length
   };

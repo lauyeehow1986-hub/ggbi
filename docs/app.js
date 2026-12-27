@@ -136,14 +136,25 @@
     },
     {
       id: "violin_crossfilter",
-      title: "Violin + Native Slicer Cross-Filter",
-      dataset: "penguins · compact tile",
+      title: "Violin + Native Slicer (Full Size)",
+      dataset: "penguins · 344 rows",
       img: "assets/screenshots/violin_crossfilter.png",
       categories: ["distributions"],
-      tags: ["Cross-Filter", "Compact Tile", "Okabe-Ito"],
-      desc: "Native Power BI Slicer (species = Adelie) cross-filtering a compact ~210×200 Violin + Beeswarm tile with live axis rescaling.",
+      tags: ["Cross-Filter", "Okabe-Ito", "SVG"],
+      desc: "Full-size 3-species Penguins Violin + Sina/Beeswarm plot (Adelie, Chinstrap, Gentoo) beside a native Power BI Slicer with crisp IQR bars and median markers.",
       wells: "X=species · Y=bill_length_mm · Color=species",
       rcode: "ggplot(penguins, aes(species, bill_length_mm, fill = species)) +\n  geom_violin() + ggbeeswarm::geom_sina()"
+    },
+    {
+      id: "violin_diamonds",
+      title: "Violin + Beeswarm (54k Diamonds)",
+      dataset: "diamonds · 53,940 CSV rows",
+      img: "assets/screenshots/violin_diamonds.png",
+      categories: ["distributions", "canvas2d"],
+      tags: ["Canvas2D", "fetchMoreData", "Okabe-Ito"],
+      desc: "High-density Violin + Sina/Beeswarm across all 5 diamond cuts (Fair → Very Good, $326–$18,823) powered by segmented fetchMoreData loading (Max Rows 40,000) and Hybrid Canvas2D.",
+      wells: "X=cut · Y=price (Data & Rendering → Max Rows = 40000)",
+      rcode: "ggplot(diamonds, aes(cut, price, fill = cut)) +\n  geom_violin() + geom_jitter(alpha = 0.25, size = 0.6)"
     },
     {
       id: "significance_brackets",
@@ -235,12 +246,12 @@
     },
     {
       id: "shap_beeswarm",
-      title: "SHAP Beeswarm & Waterfall",
-      dataset: "housing_shap · 8 features",
+      title: "SHAP Beeswarm (4,800 Points) & Waterfall",
+      dataset: "housing_shap · 4,800 points (600×8)",
       img: "assets/screenshots/shap_beeswarm.png",
-      categories: ["analytics", "distributions"],
-      tags: ["shapviz", "Plasma Scale", "Waterfall"],
-      desc: "Continuous plasma feature-value gradient across all 8 California Housing features (auto-detecting numeric Color or Size bindings) with Low→High colorbar and Waterfall toggle.",
+      categories: ["analytics", "distributions", "canvas2d"],
+      tags: ["shapviz", "Canvas2D", "KDE Envelope"],
+      desc: "Smooth Gaussian-KDE envelope + Golden-Ratio quasi-random beeswarm rendered via Hybrid Canvas2D across 4,800 California Housing points (zero chevron banding) with continuous plasma colorbar.",
       wells: "X=feature · Y=shap_value · Color/Size=feature_value · Repel Label=sample_id",
       rcode: "shapviz::sv_importance(shp, kind = 'beeswarm')"
     },

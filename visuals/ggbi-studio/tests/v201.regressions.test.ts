@@ -295,4 +295,55 @@ describe("v2.0.1 live stress-test regressions", () => {
     overlay!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     expect(onClearBrush).toHaveBeenCalledTimes(0);
   });
+
+  it("switches shap_beeswarm and violin_beeswarm to hybrid_canvas above canvasThreshold", () => {
+    const shapRows: GGDataRow<string>[] = Array.from({ length: 60 }, (_, i) => ({
+      rowIndex: i,
+      x: i % 2 === 0 ? "MedInc" : "Latitude",
+      y: Math.sin(i * 0.43) * 0.5,
+      color: (i % 10) * 1.1,
+      label: `H${i}`,
+      selectionId: `sh-${i}`
+    }));
+    const shapContainer = document.createElement("div");
+    const shapRes = renderChart({
+      container: shapContainer,
+      viewport: { width: 640, height: 420 },
+      rows: shapRows,
+      spec: {
+        ...DEFAULT_GG_SPEC,
+        preset: "shap_beeswarm",
+        analytics: { ...DEFAULT_GG_SPEC.analytics, shapMode: "beeswarm" }
+      },
+      columnLabels: {},
+      canvasThreshold: 25,
+      callbacks: makeCallbacks()
+    });
+    expect(shapRes.renderMode).toBe("hybrid_canvas");
+    expect(shapContainer.querySelector("canvas.ggbi-canvas")).not.toBeNull();
+    expect(shapContainer.querySelectorAll(".ggbi-shap-dot").length).toBe(0);
+
+    const violinRows: GGDataRow<string>[] = Array.from({ length: 60 }, (_, i) => ({
+      rowIndex: i,
+      x: i % 3 === 0 ? "Ideal" : i % 3 === 1 ? "Premium" : "Good",
+      y: 500 + ((i * 733) % 4500),
+      color: i % 3 === 0 ? "Ideal" : i % 3 === 1 ? "Premium" : "Good",
+      tooltipExtras: [],
+      selectionId: `v-${i}`
+    }));
+    const violinContainer = document.createElement("div");
+    const violinRes = renderChart({
+      container: violinContainer,
+      viewport: { width: 640, height: 420 },
+      rows: violinRows,
+      spec: { ...DEFAULT_GG_SPEC, preset: "violin_beeswarm" },
+      columnLabels: {},
+      canvasThreshold: 25,
+      callbacks: makeCallbacks()
+    });
+    expect(violinRes.renderMode).toBe("hybrid_canvas");
+    expect(violinContainer.querySelector("canvas.ggbi-canvas")).not.toBeNull();
+    expect(violinContainer.querySelectorAll(".ggbi-violin-path").length).toBe(3);
+    expect(violinContainer.querySelectorAll(".ggbi-beeswarm-point").length).toBe(0);
+  });
 });
