@@ -37,10 +37,7 @@ function unescapePbiLiteral(raw: string): string {
 }
 
 export function scanPbipDirectory(pbipRoot: string) {
-  const baseDir = process.env.GGBI_WORKSPACE_ROOT || process.cwd();
-  const resolved = path.isAbsolute(pbipRoot)
-    ? path.resolve(pbipRoot)
-    : path.resolve(baseDir, pbipRoot);
+  const resolved = path.resolve(pbipRoot);
   if (!fs.existsSync(resolved)) {
     return { ok: false, error: `Directory not found: ${resolved}`, detected: [] };
   }

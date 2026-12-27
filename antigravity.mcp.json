@@ -8,7 +8,8 @@
       "env": {
         "GGBI_WORKSPACE_ROOT": ".",
         "NODE_ENV": "production"
-      }
+      },
+      "timeoutSeconds": 300
     }
   }
 }

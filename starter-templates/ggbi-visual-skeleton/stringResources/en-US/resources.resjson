@@ -1,0 +1,9 @@
+{
+  "Visual_Grammar_Theme": "Grammar & Theme",
+  "Visual_Preset_Label": "Chart Preset (26 ggplot/Clinical/SPC)",
+  "Visual_Repel_Engine": "ggrepel-ts Label Engine",
+  "Visual_Clinical_Brackets": "Clinical Statistical Brackets",
+  "Visual_SPC_Suite": "SPC & Quality Control Suite",
+  "Visual_Capability_Suite": "Process Capability (ISO 7870)",
+  "Visual_Accessible_Table_Toggle": "Show WCAG 2.2 Accessible Data Table"
+}

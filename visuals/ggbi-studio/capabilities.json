@@ -52,6 +52,11 @@
       "kind": "GroupingOrMeasure"
     }
   ],
+  "drilldown": {
+    "roles": [
+      "x"
+    ]
+  },
   "dataViewMappings": [
     {
       "table": {
@@ -202,6 +207,30 @@
               {
                 "value": "hexbin_contour",
                 "displayName": "20. [Analytics] Hexbin & 2D Contour"
+              },
+              {
+                "value": "competing_risks_rmst",
+                "displayName": "21. [Clinical v4] Competing Risks (CIF) & RMST"
+              },
+              {
+                "value": "calibration_dca",
+                "displayName": "22. [Clinical v4] Calibration & Decision Curve (DCA)"
+              },
+              {
+                "value": "dose_response_4pl",
+                "displayName": "23. [Clinical v4] 4PL / 5PL Dose-Response"
+              },
+              {
+                "value": "process_capability",
+                "displayName": "24. [Quality v4] Process Capability (ISO 7870)"
+              },
+              {
+                "value": "multivariate_spc",
+                "displayName": "25. [Quality v4] Multivariate SPC (Hotelling T2 / MEWMA)"
+              },
+              {
+                "value": "gage_rr_anova",
+                "displayName": "26. [Quality v4] Crossed Gage R&R (MSA 6-Pack)"
               }
             ]
           }
@@ -792,6 +821,72 @@
             "bool": true
           }
         }
+      }
+    },
+    "clinicalV4": {
+      "properties": {
+        "competingRiskMode": {
+          "type": {
+            "enumeration": [
+              { "value": "cif", "displayName": "Aalen-Johansen CIF" },
+              { "value": "rmst", "displayName": "RMST Comparison" }
+            ]
+          }
+        },
+        "causeOfInterest": { "type": { "numeric": true } },
+        "rmstTau": { "type": { "numeric": true } },
+        "calibrationDcaMode": {
+          "type": {
+            "enumeration": [
+              { "value": "both", "displayName": "Calibration + DCA" },
+              { "value": "calibration", "displayName": "Calibration Curve" },
+              { "value": "dca", "displayName": "Decision Curve (DCA)" }
+            ]
+          }
+        },
+        "calibrationBins": { "type": { "numeric": true } },
+        "doseResponseModel": {
+          "type": {
+            "enumeration": [
+              { "value": "4pl", "displayName": "4PL Hill" },
+              { "value": "5pl", "displayName": "5PL Asymmetric Hill" }
+            ]
+          }
+        },
+        "doseMolarScale": { "type": { "numeric": true } }
+      }
+    },
+    "qualityV4": {
+      "properties": {
+        "capabilityMode": {
+          "type": {
+            "enumeration": [
+              { "value": "normal", "displayName": "Normal (Cp/Cpk/Pp/Ppk)" },
+              { "value": "non_normal", "displayName": "Non-Normal (Box-Cox + Clements)" }
+            ]
+          }
+        },
+        "specLsl": { "type": { "numeric": true } },
+        "specUsl": { "type": { "numeric": true } },
+        "specTarget": { "type": { "numeric": true } },
+        "mspcMode": {
+          "type": {
+            "enumeration": [
+              { "value": "hotelling_t2", "displayName": "Hotelling T2 + MYT" },
+              { "value": "mewma", "displayName": "MEWMA (Lowry 1992)" }
+            ]
+          }
+        },
+        "mspcPhase1Count": { "type": { "numeric": true } },
+        "mspcAlpha": { "type": { "numeric": true } },
+        "mewmaR": { "type": { "numeric": true } },
+        "gageRrAlphaInt": { "type": { "numeric": true } },
+        "gageRrTolerance": { "type": { "numeric": true } }
+      }
+    },
+    "accessibility": {
+      "properties": {
+        "showAccessibleTableToggle": { "type": { "bool": true } }
       }
     },
     "general": {

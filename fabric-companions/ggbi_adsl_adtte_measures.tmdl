@@ -1,0 +1,22 @@
+// Workstream C — Starter TMDL Measure Pack for ggBI Studio (CDISC ADTTE / SPC)
+table _ggBI_Measures
+	lineageTag: 8a1b2c3d-4e5f-4789-abcd-1234567890ab
+
+	measure 'Event Indicator (1=Event)' =
+			// CDISC ADTTE convention: CNSR = 0 means Event occurred; CNSR = 1 means Censored
+			IF(SELECTEDVALUE('ADTTE'[CNSR]) = 0, 1, 0)
+		formatString: 0
+		displayFolder: Clinical\Survival
+		lineageTag: 8a1b2c3d-4e5f-4789-abcd-1234567890ac
+
+	measure 'Best Pct Tumor Change' =
+			MIN('ADTR'[PCHG])
+		formatString: 0.0"%";-0.0"%";0.0"%"
+		displayFolder: Clinical\Oncology
+		lineageTag: 8a1b2c3d-4e5f-4789-abcd-1234567890ad
+
+	measure 'SPC Defect Rate' =
+			DIVIDE(SUM('QualityEvents'[Defects]), SUM('QualityEvents'[InspectedN]))
+		formatString: 0.00%
+		displayFolder: Quality\SPC
+		lineageTag: 8a1b2c3d-4e5f-4789-abcd-1234567890ae

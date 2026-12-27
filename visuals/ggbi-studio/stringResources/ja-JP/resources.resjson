@@ -1,0 +1,10 @@
+{
+  "Visual_Grammar_Theme": "文法とテーマ",
+  "Visual_Preset_Label": "チャートプリセット (26 ggplot/臨床/SPC)",
+  "Visual_Repel_Engine": "ggrepel-ts ラベルエンジン",
+  "Visual_Clinical_Brackets": "臨床統計ブラケット",
+  "Visual_SPC_Suite": "SPC・品質管理スイート",
+  "Visual_Capability_Suite": "工程能力 (ISO 7870)",
+  "Visual_Accessible_Table_Toggle": "WCAG 2.2 アクセシブルデータテーブルを表示",
+  "Visual_Hide_Accessible_Table": "WCAG 2.2 アクセシブルデータテーブルを非表示"
+}

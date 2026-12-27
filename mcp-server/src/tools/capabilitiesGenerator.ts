@@ -1,18 +1,19 @@
-export function generateCapabilitiesJson(preset = "ggbi_studio_v3", windowCount = 10000) {
+export function generateCapabilitiesJson(preset = "ggbi_studio_v4", windowCount = 10000) {
   return {
     privileges: [],
     dataRoles: [
-      { displayName: "X / Category / Time / Study", name: "x", kind: "GroupingOrMeasure" },
+      { displayName: "X / Category / Time / Dose", name: "x", kind: "GroupingOrMeasure" },
       { displayName: "Y / Value / Numerator / Score", name: "y", kind: "Measure" },
       { displayName: "Y2 / Denominator / Event / Duration", name: "y2", kind: "Measure" },
-      { displayName: "Color / Group / Strata / Model", name: "color", kind: "GroupingOrMeasure" },
-      { displayName: "Size / Weight / Feature Value", name: "size", kind: "Measure" },
-      { displayName: "Repel Label / Subject ID", name: "label", kind: "Grouping" },
+      { displayName: "Color / Group / Operator / Model", name: "color", kind: "GroupingOrMeasure" },
+      { displayName: "Size / Weight / Replicate", name: "size", kind: "Measure" },
+      { displayName: "Repel Label / Subject / Part ID", name: "label", kind: "Grouping" },
       { displayName: "Label Priority", name: "labelPriority", kind: "Measure" },
       { displayName: "Facet Row / Phase Split", name: "facetRow", kind: "Grouping" },
       { displayName: "Facet Column", name: "facetCol", kind: "Grouping" },
-      { displayName: "Tooltips", name: "tooltips", kind: "Measure" }
+      { displayName: "Tooltips / Multivariate Extra Vars", name: "tooltips", kind: "Measure" }
     ],
+    drilldown: { roles: ["x"] },
     dataViewMappings: [
       {
         table: {
@@ -29,9 +30,7 @@ export function generateCapabilitiesJson(preset = "ggbi_studio_v3", windowCount 
               { for: { in: "facetCol" } },
               { for: { in: "tooltips" } }
             ],
-            dataReductionAlgorithm: {
-              window: { count: windowCount }
-            }
+            dataReductionAlgorithm: { window: { count: windowCount } }
           }
         }
       }
@@ -61,7 +60,13 @@ export function generateCapabilitiesJson(preset = "ggbi_studio_v3", windowCount 
                 { value: "pca_umap_biplot", displayName: "17. [Analytics] PCA / UMAP Biplot + Ellipses" },
                 { value: "shap_beeswarm", displayName: "18. [Analytics] SHAP Beeswarm / Waterfall" },
                 { value: "alluvial_mosaic", displayName: "19. [Analytics] Alluvial & Mosaic Plot" },
-                { value: "hexbin_contour", displayName: "20. [Analytics] High-Density Hexbin & 2D Contour" }
+                { value: "hexbin_contour", displayName: "20. [Analytics] Hexbin & 2D Contour" },
+                { value: "competing_risks_rmst", displayName: "21. [Clinical v4] Competing Risks (Aalen-Johansen) & RMST" },
+                { value: "calibration_dca", displayName: "22. [Clinical v4] Calibration Curve & Decision Curve (DCA)" },
+                { value: "dose_response_4pl", displayName: "23. [Clinical v4] 4PL / 5PL Dose-Response (EC50/IC50)" },
+                { value: "process_capability", displayName: "24. [Quality v4] Process Capability (Normal / Box-Cox / Clements)" },
+                { value: "multivariate_spc", displayName: "25. [Quality v4] Multivariate SPC (Hotelling T2 / MEWMA)" },
+                { value: "gage_rr_anova", displayName: "26. [Quality v4] Crossed Gage R&R (ANOVA MSA 6-Pack)" }
               ]
             }
           },
@@ -93,104 +98,28 @@ export function generateCapabilitiesJson(preset = "ggbi_studio_v3", windowCount 
             }
           },
           coordFlip: { type: { bool: true } },
+          showAccessibleTable: { type: { bool: true } },
           grammarSpecJson: { type: { text: true } }
         }
       },
-      repelConfig: {
+      capabilityConfig: {
         properties: {
-          enabled: { type: { bool: true } },
-          force: { type: { numeric: true } },
-          forcePull: { type: { numeric: true } },
-          boxPadding: { type: { numeric: true } },
-          pointPadding: { type: { numeric: true } },
-          maxOverlaps: { type: { numeric: true } },
-          minSegmentLength: { type: { numeric: true } },
-          direction: {
+          lsl: { type: { numeric: true } },
+          usl: { type: { numeric: true } },
+          target: { type: { numeric: true } },
+          nonNormalMode: {
             type: {
               enumeration: [
-                { value: "both", displayName: "Both Axes" },
-                { value: "y", displayName: "Vertical Only" },
-                { value: "x", displayName: "Horizontal Only" }
+                { value: "normal", displayName: "Normal (Cp/Cpk/Pp/Ppk)" },
+                { value: "box_cox", displayName: "Box-Cox Transformed" },
+                { value: "clements", displayName: "Clements Percentile (Non-Parametric)" }
               ]
             }
           }
         }
       },
-      clinicalConfig: {
-        properties: {
-          comparisonTest: {
-            type: {
-              enumeration: [
-                { value: "wilcoxon", displayName: "Mann-Whitney / Wilcoxon" },
-                { value: "welch_t", displayName: "Welch's t-test" },
-                { value: "kruskal", displayName: "Kruskal-Wallis (3+ groups)" }
-              ]
-            }
-          },
-          pAdjustMethod: {
-            type: {
-              enumeration: [
-                { value: "BH", displayName: "Benjamini-Hochberg (FDR)" },
-                { value: "holm", displayName: "Holm-Bonferroni" },
-                { value: "bonferroni", displayName: "Bonferroni" },
-                { value: "none", displayName: "None" }
-              ]
-            }
-          },
-          showRecistLines: { type: { bool: true } },
-          showYoudenLabel: { type: { bool: true } }
-        }
-      },
-      spcConfig: {
-        properties: {
-          spcChartType: {
-            type: {
-              enumeration: [
-                { value: "xmr", displayName: "XmR (Individuals & Moving Range)" },
-                { value: "xbar_r", displayName: "Xbar-R" },
-                { value: "xbar_s", displayName: "Xbar-S" },
-                { value: "p", displayName: "p Chart (Proportions)" },
-                { value: "u", displayName: "u Chart (Rates)" },
-                { value: "laney_p", displayName: "Laney p' (Overdispersion)" },
-                { value: "laney_u", displayName: "Laney u' (Overdispersion)" },
-                { value: "ewma", displayName: "EWMA (Small Shifts)" },
-                { value: "cusum", displayName: "Tabular CUSUM (Small Shifts)" }
-              ]
-            }
-          },
-          ruleSet: {
-            type: {
-              enumeration: [
-                { value: "nelson_8", displayName: "All 8 Nelson Rules" },
-                { value: "western_electric", displayName: "Western Electric (4 Rules)" },
-                { value: "anhoj", displayName: "Anhøj Run Rules (qicharts2)" },
-                { value: "nhs_mdc", displayName: "NHS Making Data Count" }
-              ]
-            }
-          },
-          improvementDirection: {
-            type: {
-              enumeration: [
-                { value: "neutral", displayName: "Neutral" },
-                { value: "increase", displayName: "Higher is Better" },
-                { value: "decrease", displayName: "Lower is Better" }
-              ]
-            }
-          },
-          targetValue: { type: { numeric: true } },
-          showMdcIcons: { type: { bool: true } }
-        }
-      },
-      general: {
-        properties: {
-          filter: { type: { filter: {} } }
-        }
-      },
-      dataReductionCustomization: {
-        properties: {
-          rowCount: { type: { numeric: true } }
-        }
-      }
+      general: { properties: { filter: { type: { filter: {} } } } },
+      dataReductionCustomization: { properties: { rowCount: { type: { numeric: true } } } }
     },
     supportsHighlight: true,
     supportsKeyboardFocus: true,

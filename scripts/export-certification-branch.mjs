@@ -108,7 +108,7 @@ for (const file of ["capabilities.json", "pbiviz.json", "tsconfig.json", "eslint
   const src = path.join(visualSrc, file);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(outDir, file));
 }
-for (const dir of ["assets", "style", "src", "tests"]) {
+for (const dir of ["assets", "style", "src", "tests", "stringResources"]) {
   copyRecursive(path.join(visualSrc, dir), path.join(outDir, dir));
 }
 
@@ -199,7 +199,7 @@ if (wantGitHelp) {
     "  npm run lint",
     "  npm audit --audit-level=moderate",
     "  npm run package:audit",
-    "  git add .gitignore package.json package-lock.json capabilities.json pbiviz.json tsconfig.json eslint.config.mjs vitest.config.mjs CERTIFICATION_REPORT.md assets style src tests",
+    "  git add .gitignore package.json package-lock.json capabilities.json pbiviz.json tsconfig.json eslint.config.mjs vitest.config.mjs CERTIFICATION_REPORT.md assets style src tests stringResources",
     '  git commit -m "chore: single-visual ggBI Studio certification snapshot"'
   ].join("\n"));
 }

@@ -1,14 +1,19 @@
 import { parseGrammarJsonOverlay } from "@ggbi/analytics";
 import {
+  DEFAULT_GG_ACCESSIBILITY_CONFIG,
   DEFAULT_GG_ANALYTICS_CONFIG,
   DEFAULT_GG_CLINICAL_CONFIG,
+  DEFAULT_GG_CLINICAL_V4_CONFIG,
+  DEFAULT_GG_QUALITY_V4_CONFIG,
   DEFAULT_GG_SPC_CONFIG,
   DEFAULT_GG_SPEC,
   type GGAnalyticsConfig,
   type GGClinicalConfig,
+  type GGClinicalV4Config,
   type GGFacetConfig,
   type GGPaletteName,
   type GGPreset,
+  type GGQualityV4Config,
   type GGSpcChartType,
   type GGSpcImprovementDirection,
   type GGSpcRuleSet,
@@ -41,7 +46,35 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "pca_umap_biplot",
   "shap_beeswarm",
   "alluvial_mosaic",
-  "hexbin_contour"
+  "hexbin_contour",
+  "competing_risks_rmst",
+  "calibration_dca",
+  "dose_response_4pl",
+  "process_capability",
+  "multivariate_spc",
+  "gage_rr_anova"
+]);
+
+const VALID_COMPETING_MODES: ReadonlySet<GGClinicalV4Config["competingRiskMode"]> = new Set([
+  "cif",
+  "rmst"
+]);
+const VALID_CAL_DCA_MODES: ReadonlySet<GGClinicalV4Config["calibrationDcaMode"]> = new Set([
+  "both",
+  "calibration",
+  "dca"
+]);
+const VALID_DOSE_MODELS: ReadonlySet<GGClinicalV4Config["doseResponseModel"]> = new Set([
+  "4pl",
+  "5pl"
+]);
+const VALID_CAP_MODES: ReadonlySet<GGQualityV4Config["capabilityMode"]> = new Set([
+  "normal",
+  "non_normal"
+]);
+const VALID_MSPC_MODES: ReadonlySet<GGQualityV4Config["mspcMode"]> = new Set([
+  "hotelling_t2",
+  "mewma"
 ]);
 
 const VALID_THEMES: ReadonlySet<GGThemeName> = new Set<GGThemeName>([
@@ -207,7 +240,13 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "pca_umap_biplot", displayName: "17. [Analytics] PCA / UMAP Biplot" },
       { value: "shap_beeswarm", displayName: "18. [Analytics] SHAP Beeswarm / Waterfall" },
       { value: "alluvial_mosaic", displayName: "19. [Analytics] Alluvial & Mosaic Plot" },
-      { value: "hexbin_contour", displayName: "20. [Analytics] Hexbin & 2D Contour" }
+      { value: "hexbin_contour", displayName: "20. [Analytics] Hexbin & 2D Contour" },
+      { value: "competing_risks_rmst", displayName: "21. [Clinical v4] Competing Risks (CIF) & RMST" },
+      { value: "calibration_dca", displayName: "22. [Clinical v4] Calibration & Decision Curve (DCA)" },
+      { value: "dose_response_4pl", displayName: "23. [Clinical v4] 4PL / 5PL Dose-Response" },
+      { value: "process_capability", displayName: "24. [Quality v4] Process Capability (ISO 7870)" },
+      { value: "multivariate_spc", displayName: "25. [Quality v4] Multivariate SPC (Hotelling T2 / MEWMA)" },
+      { value: "gage_rr_anova", displayName: "26. [Quality v4] Crossed Gage R&R (MSA 6-Pack)" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -688,14 +727,183 @@ export class AnalyticsConfigCard extends FormattingSettingsCard {
   ];
 }
 
+export class ClinicalV4ConfigCard extends FormattingSettingsCard {
+  competingRiskMode = new formattingSettings.ItemDropdown({
+    name: "competingRiskMode",
+    displayName: "Competing Risks Mode",
+    items: [
+      { value: "cif", displayName: "Aalen-Johansen CIF" },
+      { value: "rmst", displayName: "RMST Comparison" }
+    ],
+    value: { value: "cif", displayName: "Aalen-Johansen CIF" }
+  });
+
+  causeOfInterest = new formattingSettings.NumUpDown({
+    name: "causeOfInterest",
+    displayName: "Cause of Interest Code",
+    value: DEFAULT_GG_CLINICAL_V4_CONFIG.causeOfInterest
+  });
+
+  rmstTau = new formattingSettings.NumUpDown({
+    name: "rmstTau",
+    displayName: "RMST Horizon (τ, blank = auto)",
+    value: undefined as unknown as number
+  });
+
+  calibrationDcaMode = new formattingSettings.ItemDropdown({
+    name: "calibrationDcaMode",
+    displayName: "Calibration / DCA Mode",
+    items: [
+      { value: "both", displayName: "Calibration + DCA" },
+      { value: "calibration", displayName: "Calibration Curve" },
+      { value: "dca", displayName: "Decision Curve (DCA)" }
+    ],
+    value: { value: "both", displayName: "Calibration + DCA" }
+  });
+
+  calibrationBins = new formattingSettings.NumUpDown({
+    name: "calibrationBins",
+    displayName: "Calibration Bins",
+    value: DEFAULT_GG_CLINICAL_V4_CONFIG.calibrationBins
+  });
+
+  doseResponseModel = new formattingSettings.ItemDropdown({
+    name: "doseResponseModel",
+    displayName: "Dose-Response Model",
+    items: [
+      { value: "4pl", displayName: "4PL Hill" },
+      { value: "5pl", displayName: "5PL Asymmetric Hill" }
+    ],
+    value: { value: "4pl", displayName: "4PL Hill" }
+  });
+
+  doseMolarScale = new formattingSettings.NumUpDown({
+    name: "doseMolarScale",
+    displayName: "Dose Molar Scale (e.g. 1e-6 = µM)",
+    value: DEFAULT_GG_CLINICAL_V4_CONFIG.doseMolarScale
+  });
+
+  name = "clinicalV4";
+  displayName = "Clinical v4 & Regulated";
+  slices: Array<FormattingSettingsSlice> = [
+    this.competingRiskMode,
+    this.causeOfInterest,
+    this.rmstTau,
+    this.calibrationDcaMode,
+    this.calibrationBins,
+    this.doseResponseModel,
+    this.doseMolarScale
+  ];
+}
+
+export class QualityV4ConfigCard extends FormattingSettingsCard {
+  capabilityMode = new formattingSettings.ItemDropdown({
+    name: "capabilityMode",
+    displayName: "Capability Mode",
+    items: [
+      { value: "normal", displayName: "Normal (Cp/Cpk/Pp/Ppk)" },
+      { value: "non_normal", displayName: "Non-Normal (Box-Cox + Clements)" }
+    ],
+    value: { value: "normal", displayName: "Normal (Cp/Cpk/Pp/Ppk)" }
+  });
+
+  specLsl = new formattingSettings.NumUpDown({
+    name: "specLsl",
+    displayName: "Lower Spec Limit (LSL)",
+    value: undefined as unknown as number
+  });
+
+  specUsl = new formattingSettings.NumUpDown({
+    name: "specUsl",
+    displayName: "Upper Spec Limit (USL)",
+    value: undefined as unknown as number
+  });
+
+  specTarget = new formattingSettings.NumUpDown({
+    name: "specTarget",
+    displayName: "Spec Target (T)",
+    value: undefined as unknown as number
+  });
+
+  mspcMode = new formattingSettings.ItemDropdown({
+    name: "mspcMode",
+    displayName: "Multivariate SPC Mode",
+    items: [
+      { value: "hotelling_t2", displayName: "Hotelling T2 + MYT" },
+      { value: "mewma", displayName: "MEWMA (Lowry 1992)" }
+    ],
+    value: { value: "hotelling_t2", displayName: "Hotelling T2 + MYT" }
+  });
+
+  mspcPhase1Count = new formattingSettings.NumUpDown({
+    name: "mspcPhase1Count",
+    displayName: "MSPC Phase I Baseline Count",
+    value: undefined as unknown as number
+  });
+
+  mspcAlpha = new formattingSettings.NumUpDown({
+    name: "mspcAlpha",
+    displayName: "MSPC Alpha (False Alarm)",
+    value: DEFAULT_GG_QUALITY_V4_CONFIG.mspcAlpha
+  });
+
+  mewmaR = new formattingSettings.NumUpDown({
+    name: "mewmaR",
+    displayName: "MEWMA Smoothing (r)",
+    value: DEFAULT_GG_QUALITY_V4_CONFIG.mewmaR
+  });
+
+  gageRrAlphaInt = new formattingSettings.NumUpDown({
+    name: "gageRrAlphaInt",
+    displayName: "Gage R&R Pooling Alpha",
+    value: DEFAULT_GG_QUALITY_V4_CONFIG.gageRrAlphaInt
+  });
+
+  gageRrTolerance = new formattingSettings.NumUpDown({
+    name: "gageRrTolerance",
+    displayName: "Gage R&R Tolerance (USL-LSL)",
+    value: undefined as unknown as number
+  });
+
+  name = "qualityV4";
+  displayName = "Quality v4 (Capability/MSPC/MSA)";
+  slices: Array<FormattingSettingsSlice> = [
+    this.capabilityMode,
+    this.specLsl,
+    this.specUsl,
+    this.specTarget,
+    this.mspcMode,
+    this.mspcPhase1Count,
+    this.mspcAlpha,
+    this.mewmaR,
+    this.gageRrAlphaInt,
+    this.gageRrTolerance
+  ];
+}
+
+export class AccessibilityConfigCard extends FormattingSettingsCard {
+  showAccessibleTableToggle = new formattingSettings.ToggleSwitch({
+    name: "showAccessibleTableToggle",
+    displayName: "WCAG 2.2 Accessible Table Toggle",
+    value: DEFAULT_GG_ACCESSIBILITY_CONFIG.showAccessibleTableToggle
+  });
+
+  name = "accessibility";
+  displayName = "Accessibility (WCAG 2.2 AA)";
+  slices: Array<FormattingSettingsSlice> = [this.showAccessibleTableToggle];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   repelConfigCard = new RepelConfigCard();
   statsConfigCard = new StatsConfigCard();
   facetConfigCard = new FacetConfigCard();
   clinicalConfigCard = new ClinicalConfigCard();
+  clinicalV4ConfigCard = new ClinicalV4ConfigCard();
   spcConfigCard = new SpcConfigCard();
+  qualityV4ConfigCard = new QualityV4ConfigCard();
   analyticsConfigCard = new AnalyticsConfigCard();
+  accessibilityConfigCard = new AccessibilityConfigCard();
   dataReductionCard = new DataReductionCard();
 
   cards = [
@@ -704,8 +912,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.statsConfigCard,
     this.facetConfigCard,
     this.clinicalConfigCard,
+    this.clinicalV4ConfigCard,
     this.spcConfigCard,
+    this.qualityV4ConfigCard,
     this.analyticsConfigCard,
+    this.accessibilityConfigCard,
     this.dataReductionCard
   ];
 }
@@ -716,8 +927,13 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const stats = model.statsConfigCard;
   const facet = model.facetConfigCard;
   const clinical = model.clinicalConfigCard;
+  const clinicalV4 = model.clinicalV4ConfigCard;
   const spc = model.spcConfigCard;
+  const qualityV4 = model.qualityV4ConfigCard;
   const analytics = model.analyticsConfigCard;
+  const a11y = model.accessibilityConfigCard;
+  const optNum = (v: unknown): number | null =>
+    typeof v === "number" && Number.isFinite(v) ? v : null;
   const rawTarget = spc.targetValue.value;
   const targetValue =
     typeof rawTarget === "number" && Number.isFinite(rawTarget) ? rawTarget : null;
@@ -790,6 +1006,42 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
       ),
       showBracketsOnDistributions: Boolean(clinical.showBracketsOnDistributions.value)
     },
+    clinicalV4: {
+      competingRiskMode: asEnum(
+        clinicalV4.competingRiskMode.value?.value,
+        VALID_COMPETING_MODES,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.competingRiskMode
+      ),
+      causeOfInterest: clampInt(
+        clinicalV4.causeOfInterest.value,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.causeOfInterest,
+        1,
+        10
+      ),
+      rmstTau: optNum(clinicalV4.rmstTau.value),
+      calibrationDcaMode: asEnum(
+        clinicalV4.calibrationDcaMode.value?.value,
+        VALID_CAL_DCA_MODES,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.calibrationDcaMode
+      ),
+      calibrationBins: clampInt(
+        clinicalV4.calibrationBins.value,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.calibrationBins,
+        3,
+        30
+      ),
+      doseResponseModel: asEnum(
+        clinicalV4.doseResponseModel.value?.value,
+        VALID_DOSE_MODELS,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.doseResponseModel
+      ),
+      doseMolarScale: clampNumber(
+        clinicalV4.doseMolarScale.value,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.doseMolarScale,
+        1e-12,
+        1
+      )
+    },
     spc: {
       spcChartType: asEnum(
         spc.spcChartType.value?.value,
@@ -818,6 +1070,41 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
       ewmaL: clampNumber(spc.ewmaL.value, DEFAULT_GG_SPC_CONFIG.ewmaL, 1.0, 5.0),
       cusumK: clampNumber(spc.cusumK.value, DEFAULT_GG_SPC_CONFIG.cusumK, 0.1, 3.0),
       cusumH: clampNumber(spc.cusumH.value, DEFAULT_GG_SPC_CONFIG.cusumH, 1.0, 15.0)
+    },
+    qualityV4: {
+      capabilityMode: asEnum(
+        qualityV4.capabilityMode.value?.value,
+        VALID_CAP_MODES,
+        DEFAULT_GG_QUALITY_V4_CONFIG.capabilityMode
+      ),
+      specLsl: optNum(qualityV4.specLsl.value),
+      specUsl: optNum(qualityV4.specUsl.value),
+      specTarget: optNum(qualityV4.specTarget.value),
+      mspcMode: asEnum(
+        qualityV4.mspcMode.value?.value,
+        VALID_MSPC_MODES,
+        DEFAULT_GG_QUALITY_V4_CONFIG.mspcMode
+      ),
+      mspcPhase1Count: optNum(qualityV4.mspcPhase1Count.value),
+      mspcAlpha: clampNumber(
+        qualityV4.mspcAlpha.value,
+        DEFAULT_GG_QUALITY_V4_CONFIG.mspcAlpha,
+        0.001,
+        0.2
+      ),
+      mewmaR: clampNumber(
+        qualityV4.mewmaR.value,
+        DEFAULT_GG_QUALITY_V4_CONFIG.mewmaR,
+        0.05,
+        1.0
+      ),
+      gageRrAlphaInt: clampNumber(
+        qualityV4.gageRrAlphaInt.value,
+        DEFAULT_GG_QUALITY_V4_CONFIG.gageRrAlphaInt,
+        0.01,
+        0.5
+      ),
+      gageRrTolerance: optNum(qualityV4.gageRrTolerance.value)
     },
     analytics: {
       correlationMethod: asEnum(
@@ -852,6 +1139,10 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         DEFAULT_GG_ANALYTICS_CONFIG.densityMode
       ),
       enableBrushLasso: Boolean(analytics.enableBrushLasso.value)
+    },
+    accessibility: {
+      showAccessibleTableToggle: Boolean(a11y.showAccessibleTableToggle.value),
+      locale: DEFAULT_GG_ACCESSIBILITY_CONFIG.locale
     }
   };
 

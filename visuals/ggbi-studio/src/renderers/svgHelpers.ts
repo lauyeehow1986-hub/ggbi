@@ -739,3 +739,49 @@ export function getStatusPalette(
     secondary: theme.textSecondary
   };
 }
+
+const HIGH_CONTRAST_LIGHT_BG_SERIES = [
+  "#0072B2",
+  "#D55E00",
+  "#009E73",
+  "#CC79A7",
+  "#3B528B",
+  "#B45309"
+] as const;
+
+function hexRelativeLuminance(color: string): number | null {
+  const m = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(color.trim());
+  if (!m) {
+    return null;
+  }
+  const raw = m[1];
+  const full = raw.length === 3 ? raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2] : raw;
+  const toLinear = (ch: number): number => {
+    const s = ch / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const r = toLinear(parseInt(full.slice(0, 2), 16));
+  const g = toLinear(parseInt(full.slice(2, 4), 16));
+  const b = toLinear(parseInt(full.slice(4, 6), 16));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Returns a discrete series color that avoids washed-out high-luminance stops
+ * (such as viridis/plasma yellow #fde725) when rendered on light backgrounds.
+ */
+export function getHighContrastSeriesColor(
+  palette: GGPaletteName,
+  index: number,
+  total: number,
+  isDark: boolean
+): string {
+  const raw = getDiscreteColor(palette, index, total);
+  if (!isDark) {
+    const lum = hexRelativeLuminance(raw);
+    if (lum !== null && lum > 0.58) {
+      return HIGH_CONTRAST_LIGHT_BG_SERIES[Math.abs(index) % HIGH_CONTRAST_LIGHT_BG_SERIES.length];
+    }
+  }
+  return raw;
+}

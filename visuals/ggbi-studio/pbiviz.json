@@ -4,8 +4,8 @@
     "displayName": "ggBI Studio (Grammar of Graphics + ggrepel)",
     "guid": "ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF",
     "visualClassName": "Visual",
-    "version": "2.0.2.0",
-    "description": "Native TypeScript 20-preset ggplot2-grade Grammar of Graphics visual (Core 10, Clinical/Biostats Fast DeLong ROC/Recist/UpSet, SPC/QI Laney/EWMA/CUSUM/Nelson/NHS MDC, Analytics PCA/UMAP/SHAP/Corrplot/Alluvial/Hexbin) with CSP-safe ggrepel-ts and d3-brush lasso.",
+    "version": "4.0.0.0",
+    "description": "Native TypeScript 26-preset ggplot2-grade Grammar of Graphics visual (Core 10, Clinical v3/v4 CIF/RMST/DCA/4PL, SPC/QI/Capability/MSPC/Gage R&R, Analytics PCA/UMAP/SHAP/Corrplot/Alluvial/Hexbin) with WCAG 2.2 AA, 6 locales, CSP-safe ggrepel-ts and d3-brush lasso.",
     "supportUrl": "https://github.com/lauyeehow1986-hub/ggbi/issues",
     "gitHubUrl": "https://github.com/lauyeehow1986-hub/ggbi"
   },

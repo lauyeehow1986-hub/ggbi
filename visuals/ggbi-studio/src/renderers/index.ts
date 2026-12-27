@@ -2,16 +2,22 @@ import { reAdjustFacetBrackets, type GroupSignificanceSummary } from "@ggbi/clin
 import { computeFacetLayout, resolveTheme, type GGSpec } from "@ggbi/core";
 import { renderAlluvialMosaic } from "./alluvialMosaic";
 import { renderBlandAltman } from "./blandAltman";
+import { renderCalibrationDca } from "./calibrationDca";
 import { mountCanvasLayer } from "./canvasLayer";
+import { renderCompetingRisksRmst } from "./competingRisksRmst";
 import { renderCorrplotClustered } from "./corrplotClustered";
+import { renderDoseResponse4pl } from "./doseResponse4pl";
 import { renderForestPlot } from "./forestPlot";
 import { renderFunnelConversion } from "./funnelConversion";
 import { renderFunnelSpiegelhalter } from "./funnelSpiegelhalter";
+import { renderGageRrAnova } from "./gageRrAnova";
 import { renderHeatmapClustered } from "./heatmapClustered";
 import { renderHexbinContour } from "./hexbinContour";
 import { renderKaplanMeier } from "./kaplanMeier";
+import { renderMultivariateSpc } from "./multivariateSpc";
 import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
 import { renderPcaUmapBiplot } from "./pcaUmapBiplot";
+import { renderProcessCapability } from "./processCapability";
 import { renderRaincloud } from "./raincloud";
 import { renderRidgeline } from "./ridgeline";
 import { renderRocDelong } from "./rocDelong";
@@ -94,6 +100,18 @@ function dispatchPreset<TSelectionId>(
       return renderAlluvialMosaic(ctx);
     case "hexbin_contour":
       return renderHexbinContour(ctx);
+    case "competing_risks_rmst":
+      return renderCompetingRisksRmst(ctx);
+    case "calibration_dca":
+      return renderCalibrationDca(ctx);
+    case "dose_response_4pl":
+      return renderDoseResponse4pl(ctx);
+    case "process_capability":
+      return renderProcessCapability(ctx);
+    case "multivariate_spc":
+      return renderMultivariateSpc(ctx);
+    case "gage_rr_anova":
+      return renderGageRrAnova(ctx);
   }
 }
 
@@ -129,7 +147,13 @@ export function renderChart<TSelectionId = unknown>(
   const suppressAutoFacet =
     spec.preset === "spc_control_suite" ||
     spec.preset === "oncology_waterfall_swimmer" ||
-    (spec.preset === "alluvial_mosaic" && spec.analytics?.categoricalMode !== "mosaic");
+    (spec.preset === "alluvial_mosaic" && spec.analytics?.categoricalMode !== "mosaic") ||
+    spec.preset === "competing_risks_rmst" ||
+    spec.preset === "calibration_dca" ||
+    spec.preset === "dose_response_4pl" ||
+    spec.preset === "process_capability" ||
+    spec.preset === "multivariate_spc" ||
+    spec.preset === "gage_rr_anova";
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode
@@ -175,7 +199,9 @@ export function renderChart<TSelectionId = unknown>(
         ? { top: 12, right: 12, bottom: 12, left: 12 }
         : spec.preset === "upset_plot"
           ? { top: isCompact ? 10 : 16, right: isCompact ? 10 : 18, bottom: isCompact ? 14 : 24, left: isCompact ? 10 : 16 }
-          : spec.preset === "heatmap_clustered"
+          : spec.preset === "gage_rr_anova"
+            ? { top: isCompact ? 8 : 12, right: isCompact ? 10 : 16, bottom: isCompact ? 16 : 24, left: isCompact ? 28 : 40 }
+            : spec.preset === "heatmap_clustered"
             ? { top: 16, right: 14, bottom: isCompact ? 28 : 44, left: isCompact ? 28 : 54 }
             : spec.preset === "spc_control_suite"
               ? {

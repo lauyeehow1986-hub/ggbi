@@ -1,0 +1,10 @@
+{
+  "Visual_Grammar_Theme": "Grammaire et thème",
+  "Visual_Preset_Label": "Préréglage graphique (26 ggplot/Clinique/SPC)",
+  "Visual_Repel_Engine": "Moteur d'étiquettes ggrepel-ts",
+  "Visual_Clinical_Brackets": "Crochets statistiques cliniques",
+  "Visual_SPC_Suite": "Suite SPC et contrôle qualité",
+  "Visual_Capability_Suite": "Capabilité des procédés (ISO 7870)",
+  "Visual_Accessible_Table_Toggle": "Afficher le tableau de données accessible WCAG 2.2",
+  "Visual_Hide_Accessible_Table": "Masquer le tableau de données accessible WCAG 2.2"
+}

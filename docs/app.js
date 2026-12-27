@@ -276,6 +276,72 @@
       desc: "High-density hexagonal binning overlaid with 2D kernel density contours, viridis count ramp, interactive tooltips, and native Power BI right-click context menu support.",
       wells: "X=carat · Y=price · Y2=cut",
       rcode: "ggplot(diamonds, aes(carat, price)) + geom_hex() + geom_density_2d()"
+    },
+    {
+      id: "competing_risks_cif",
+      title: "Competing Risks CIF & RMST (Aalen-Johansen)",
+      dataset: "competing_risks_adtte · 120 subjects",
+      img: "assets/screenshots/competing_risks_cif.png",
+      categories: ["clinical", "statistical"],
+      tags: ["Aalen-Johansen", "RMST", "WCAG 2.2 AA"],
+      desc: "Non-parametric Aalen-Johansen Cumulative Incidence Functions with competing-risk prevalence warning (29.1% — use CIF, not KM), RMST comparison toggle, high-contrast colorblind-safe curves, and synchronized accessible data table.",
+      wells: "X=time_months · Y=status (0/1/2) · Color=arm (bind obs_id to Tooltips for exact tie counts)",
+      rcode: "cmprsk::cuminc(ftime = time_months, fstatus = status, group = arm)\n# RMST mode: survRM2::rmst2(time_months, status == 1, arm)"
+    },
+    {
+      id: "calibration_dca",
+      title: "TRIPOD+AI Calibration & Vickers DCA",
+      dataset: "calibration_dca_clinical · 300 patients",
+      img: "assets/screenshots/calibration_dca.png",
+      categories: ["clinical", "statistical"],
+      tags: ["TRIPOD+AI", "Brier / ICI", "Net Benefit"],
+      desc: "Dual-panel clinical prediction validation pairing quantile Calibration with 95% Wilson CIs (Intercept -0.069, Slope 1.035, Brier 0.175, ICI 0.047) alongside Decision Curve Analysis vs. Treat All & Treat None.",
+      wells: "X=pred_prob · Y=outcome (0/1) · Y2=obs_id",
+      rcode: "dcurves::dca(outcome ~ pred_prob, data = cohort, thresholds = seq(0.05, 0.95, 0.05))"
+    },
+    {
+      id: "dose_response_4pl",
+      title: "4PL / 5PL Dose-Response (Hill EC50)",
+      dataset: "dose_response_ic50 · 2 compounds",
+      img: "assets/screenshots/dose_response_4pl.png",
+      categories: ["clinical", "statistical", "repel"],
+      tags: ["Levenberg-Marquardt", "EC50 / pIC50", "ggrepel-ts"],
+      desc: "Pure TypeScript Levenberg-Marquardt 4PL/5PL Hill curve fits on log10 concentration with EC50 crosshairs, haloed pIC50/Hill/R² callouts (Compound_A EC50=0.33, R²=0.995 vs. Compound_B EC50=3.81, R²=0.994), and high-contrast curves.",
+      wells: "X=dose_uM (>0) · Y=inhibition_pct · Color=compound",
+      rcode: "drc::drm(inhibition_pct ~ dose_uM, curveid = compound, fct = LL.4(), data = assay)"
+    },
+    {
+      id: "process_capability",
+      title: "Process Capability (ISO 7870 / Box-Cox)",
+      dataset: "process_capability_bolts · 200 parts",
+      img: "assets/screenshots/process_capability.png",
+      categories: ["spc", "statistical", "distributions"],
+      tags: ["Cp/Cpk/Pp/Ppk", "Box-Cox", "Clements"],
+      desc: "Supports Normal (Cp=1.66, Cpk=1.65, Ppk=1.65, PPM=1) and Non-Normal Box-Cox / Clements percentile capability (λ=-3, Cnp=2.10, Cnpk=1.74, BC Cpk=1.65) with LSL/Target/USL markers and stability warning guard.",
+      wells: "X=obs_id (time order) · Y=diameter_mm (Quality v4: LSL=9.85, USL=10.15, T=10)",
+      rcode: "SixSigma::ss.study.ca(xST = diameter_mm, LSL = 9.85, USL = 10.15, Target = 10)"
+    },
+    {
+      id: "multivariate_spc",
+      title: "Multivariate SPC (Hotelling T² / MEWMA)",
+      dataset: "mspc_reactor_tidy · 35 obs × 3 vars",
+      img: "assets/screenshots/multivariate_spc.png",
+      categories: ["spc", "statistical"],
+      tags: ["Hotelling T²", "MYT Decomp", "MEWMA"],
+      desc: "3-panel multivariate monitoring with natural sequential Phase I→II sorting, detecting all 3 injected faults (Obs_29/32/34), tilted 2D covariance ellipse, and exact MYT decomposition (Obs_29 Σ=174.87: Temp=173.99).",
+      wells: "X=variable · Y=value · Repel Label=obs_id (long tidy format)",
+      rcode: "MSQC::mult.chart(x = reactor_mat, type = 't2', phase = 1, alpha = 0.05)"
+    },
+    {
+      id: "gage_rr_msa",
+      title: "Crossed Gage R&R Two-Way ANOVA (MSA)",
+      dataset: "gage_rr_msa · 10×3×3 balanced",
+      img: "assets/screenshots/gage_rr_msa.png",
+      categories: ["spc", "statistical"],
+      tags: ["AIAG ndc=28", "Two-Way ANOVA", "6-Pack MSA"],
+      desc: "Full 6-pack measurement system analysis (%Components of Variation, R Chart, X̄ Chart, By Part P01–P10, By Operator OpA–OpC, Part×Operator Interaction) with AIAG verdict banner (✓ ACCEPTABLE | ndc=28 | %SV=5%).",
+      wells: "X=part · Y=measurement · Y2=rep_id · Color=operator",
+      rcode: "SixSigma::ss.rr(var = measurement, part = part, appr = operator, data = gage_rr)"
     }
   ];
 

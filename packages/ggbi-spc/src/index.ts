@@ -70,3 +70,35 @@ export {
   type SpcPhaseSummary,
   type SpcSuiteResult
 } from "./phases.js";
+
+export {
+  normalCdf,
+  computeNormalCapability,
+  computeNonNormalCapability,
+  type NormalCapabilityResult,
+  type ClementsPercentileResult,
+  type BoxCoxCapabilityResult,
+  type NonNormalCapabilityResult
+} from "./capabilityEngine.js";
+
+export {
+  computeHotellingT2,
+  computeMewmaChart,
+  computeCovarianceEllipse2D,
+  type HotellingT2Observation,
+  type HotellingT2Result,
+  type MewmaObservation,
+  type MewmaResult,
+  type CovarianceEllipse2D
+} from "./mspcEngine.js";
+
+export {
+  computeCrossedGageRR,
+  type GageMeasurement,
+  type GageRrAiagVerdict,
+  type GageRrDesign,
+  type GageRrAnova,
+  type GageRrVarianceComponents,
+  type GageRrMetrics,
+  type GageRrResult
+} from "./gageRrEngine.js";

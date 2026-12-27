@@ -57,75 +57,6 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function clamp(v: number, lo: number, hi: number): number {
-  if (lo > hi) return (lo + hi) / 2;
-  return Math.min(Math.max(v, lo), hi);
-}
-
-class SpatialHashGrid {
-  private readonly cellSize: number;
-  private readonly buckets = new Map<number, number[]>();
-
-  constructor(cellSize: number) {
-    this.cellSize = Math.max(16, cellSize);
-  }
-
-  public clear(): void {
-    this.buckets.clear();
-  }
-
-  private key(cx: number, cy: number): number {
-    return ((cx + 32768) << 16) ^ (cy + 32768);
-  }
-
-  public insert(idx: number, minX: number, minY: number, maxX: number, maxY: number): void {
-    const x0 = Math.floor(minX / this.cellSize);
-    const x1 = Math.floor(maxX / this.cellSize);
-    const y0 = Math.floor(minY / this.cellSize);
-    const y1 = Math.floor(maxY / this.cellSize);
-    for (let gx = x0; gx <= x1; gx++) {
-      for (let gy = y0; gy <= y1; gy++) {
-        const k = this.key(gx, gy);
-        let list = this.buckets.get(k);
-        if (!list) {
-          list = [];
-          this.buckets.set(k, list);
-        }
-        list.push(idx);
-      }
-    }
-  }
-
-  public query(
-    minX: number,
-    minY: number,
-    maxX: number,
-    maxY: number,
-    stamp: Int32Array,
-    stampId: number,
-    out: number[]
-  ): void {
-    out.length = 0;
-    const x0 = Math.floor(minX / this.cellSize);
-    const x1 = Math.floor(maxX / this.cellSize);
-    const y0 = Math.floor(minY / this.cellSize);
-    const y1 = Math.floor(maxY / this.cellSize);
-    for (let gx = x0; gx <= x1; gx++) {
-      for (let gy = y0; gy <= y1; gy++) {
-        const list = this.buckets.get(this.key(gx, gy));
-        if (!list) continue;
-        for (let i = 0; i < list.length; i++) {
-          const id = list[i];
-          if (stamp[id] !== stampId) {
-            stamp[id] = stampId;
-            out.push(id);
-          }
-        }
-      }
-    }
-  }
-}
-
 function boxesOverlap(
   ax1: number, ay1: number, ax2: number, ay2: number,
   bx1: number, by1: number, bx2: number, by2: number
@@ -173,7 +104,7 @@ export function runGgrepelSimulation(
   const t0 = performance.now();
   const boxPad = config.boxPadding ?? 4;
   const pointPad = config.pointPadding ?? 4;
-  const force = (config.force ?? 1.0) * 3.0;
+  const force = config.force ?? 1.0;
   const forcePull = config.forcePull ?? 1.0;
   const maxIter = config.maxIter ?? 1500;
   const maxTimeMs = config.maxTimeMs ?? 200;
@@ -191,197 +122,104 @@ export function runGgrepelSimulation(
   const hh = new Float64Array(n);
   const pr = new Float64Array(n);
 
-  let avgSpan = 0;
   for (let i = 0; i < n; i++) {
     const item = inputs[i];
     hw[i] = item.width / 2 + boxPad;
     hh[i] = item.height / 2 + boxPad;
     pr[i] = (item.pointRadius ?? 3.5) + pointPad;
-    avgSpan += Math.max(hw[i], hh[i]) * 2;
     const jx = direction === "y" ? 0 : (rng() - 0.5) * 1.0;
     const jy = direction === "x" ? 0 : (rng() - 0.5) * 1.0;
-    cx[i] = clamp(item.x + jx, hw[i], config.panelWidth - hw[i]);
-    cy[i] = clamp(item.y + jy, hh[i], config.panelHeight - hh[i]);
+    cx[i] = Math.min(Math.max(item.x + jx, hw[i]), Math.max(hw[i], config.panelWidth - hw[i]));
+    cy[i] = Math.min(Math.max(item.y + jy, hh[i]), Math.max(hh[i], config.panelHeight - hh[i]));
   }
-
-  const grid = new SpatialHashGrid(Math.max(32, n > 0 ? avgSpan / n : 32));
-  const pointGrid = new SpatialHashGrid(32);
-  for (let i = 0; i < n; i++) {
-    const p = inputs[i];
-    pointGrid.insert(i, p.x - pr[i], p.y - pr[i], p.x + pr[i], p.y + pr[i]);
-  }
-
-  const stamp = new Int32Array(n);
-  let stampId = 1;
-  const candidates: number[] = [];
-  const fx = new Float64Array(n);
-  const fy = new Float64Array(n);
-  const overlapped = new Uint8Array(n);
 
   let iter = 0;
   let lastOverlaps = 0;
-  const damping = 0.7;
+  const damping = 0.72;
 
-  const stepPhysics = (allowPull: boolean, cool: number) => {
-    grid.clear();
-    for (let i = 0; i < n; i++) {
-      grid.insert(i, cx[i] - hw[i], cy[i] - hh[i], cx[i] + hw[i], cy[i] + hh[i]);
-    }
+  for (; iter < maxIter; iter++) {
+    if (iter % 25 === 0 && performance.now() - t0 >= maxTimeMs) break;
 
-    fx.fill(0);
-    fy.fill(0);
-    overlapped.fill(0);
-    let totalOverlaps = 0;
+    let overlaps = 0;
+    const fx = new Float64Array(n);
+    const fy = new Float64Array(n);
+    const hadOverlap = new Uint8Array(n);
 
+    // 1. Box-Box repulsion
     for (let i = 0; i < n; i++) {
       const ax1 = cx[i] - hw[i], ax2 = cx[i] + hw[i];
       const ay1 = cy[i] - hh[i], ay2 = cy[i] + hh[i];
-
-      // 1. Box-Box repulsion via spatial hash (extent-normalized + MTV nudge)
-      grid.query(ax1, ay1, ax2, ay2, stamp, ++stampId, candidates);
-      for (let c = 0; c < candidates.length; c++) {
-        const j = candidates[c];
-        if (j <= i) continue;
+      for (let j = i + 1; j < n; j++) {
         const bx1 = cx[j] - hw[j], bx2 = cx[j] + hw[j];
         const by1 = cy[j] - hh[j], by2 = cy[j] + hh[j];
         if (boxesOverlap(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2)) {
-          totalOverlaps++;
-          overlapped[i] = 1;
-          overlapped[j] = 1;
+          overlaps++;
+          hadOverlap[i] = 1;
+          hadOverlap[j] = 1;
           let dx = cx[i] - cx[j];
           let dy = cy[i] - cy[j];
           if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) {
             dx = (rng() - 0.5) * 2;
             dy = (rng() - 0.5) * 2;
           }
-          const nx = dx / (hw[i] + hw[j]);
-          const ny = dy / (hh[i] + hh[j]);
-          const nDist = Math.hypot(nx, ny) + 1e-4;
           const ox = Math.min(ax2, bx2) - Math.max(ax1, bx1);
           const oy = Math.min(ay2, by2) - Math.max(ay1, by1);
-          const push = force * (1.2 + 0.45 * Math.min(ox, oy));
-          let px = (nx / nDist) * push;
-          let py = (ny / nDist) * push;
-          if (ox < oy && direction !== "y") {
-            px += (dx >= 0 ? 1 : -1) * Math.min(ox * 0.35, 6);
-          } else if (direction !== "x") {
-            py += (dy >= 0 ? 1 : -1) * Math.min(oy * 0.35, 6);
-          }
+          const dist = Math.hypot(dx, dy) + 1e-4;
+          const push = force * (0.45 + 0.35 * Math.min(ox, oy));
+          const px = (dx / dist) * push;
+          const py = (dy / dist) * push;
           if (direction !== "y") { fx[i] += px; fx[j] -= px; }
           if (direction !== "x") { fy[i] += py; fy[j] -= py; }
         }
       }
+    }
 
-      // 2. Box-Point repulsion via static spatial hash (extent-normalized + MTV nudge)
-      pointGrid.query(ax1, ay1, ax2, ay2, stamp, ++stampId, candidates);
-      for (let c = 0; c < candidates.length; c++) {
-        const k = candidates[c];
+    // 2. Box-Point repulsion
+    for (let i = 0; i < n; i++) {
+      const ax1 = cx[i] - hw[i], ax2 = cx[i] + hw[i];
+      const ay1 = cy[i] - hh[i], ay2 = cy[i] + hh[i];
+      for (let k = 0; k < n; k++) {
         const p = inputs[k];
         const r = pr[k];
         if (boxesOverlap(ax1, ay1, ax2, ay2, p.x - r, p.y - r, p.x + r, p.y + r)) {
-          totalOverlaps++;
-          overlapped[i] = 1;
+          overlaps++;
+          hadOverlap[i] = 1;
           let dx = cx[i] - p.x;
           let dy = cy[i] - p.y;
           if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) {
             dx = (rng() - 0.5) * 2;
             dy = -1.0;
           }
-          const nx = dx / (hw[i] + r);
-          const ny = dy / (hh[i] + r);
-          const nDist = Math.hypot(nx, ny) + 1e-4;
-          const ox = Math.min(ax2, p.x + r) - Math.max(ax1, p.x - r);
-          const oy = Math.min(ay2, p.y + r) - Math.max(ay1, p.y - r);
-          const push = force * (1.6 + 0.45 * Math.min(ox, oy));
-          let px = (nx / nDist) * push;
-          let py = (ny / nDist) * push;
-          if (ox < oy && direction !== "y") {
-            px += (dx >= 0 ? 1 : -1) * Math.min(ox * 0.4, 6);
-          } else if (direction !== "x") {
-            py += (dy >= 0 ? 1 : -1) * Math.min(oy * 0.4, 6);
-          }
-          if (direction !== "y") fx[i] += px;
-          if (direction !== "x") fy[i] += py;
+          const dist = Math.hypot(dx, dy) + 1e-4;
+          const push = force * 1.45;
+          if (direction !== "y") fx[i] += (dx / dist) * push;
+          if (direction !== "x") fy[i] += (dy / dist) * push;
         }
       }
     }
 
-    // 3. Guarded Hookean Spring Pull (only when free AND pull step won't re-collide)
-    if (allowPull && forcePull > 0) {
-      for (let i = 0; i < n; i++) {
-        if (overlapped[i]) continue;
-        const pullX = direction === "y" ? 0 : clamp((inputs[i].x - cx[i]) * forcePull * 0.03, -1.5, 1.5);
-        const pullY = direction === "x" ? 0 : clamp((inputs[i].y - cy[i]) * forcePull * 0.03, -1.5, 1.5);
-        const candX = clamp(cx[i] + pullX, hw[i], config.panelWidth - hw[i]);
-        const candY = clamp(cy[i] + pullY, hh[i], config.panelHeight - hh[i]);
-        const cax1 = candX - hw[i], cax2 = candX + hw[i];
-        const cay1 = candY - hh[i], cay2 = candY + hh[i];
-
-        let blocked = false;
-        grid.query(cax1, cay1, cax2, cay2, stamp, ++stampId, candidates);
-        for (let c = 0; c < candidates.length; c++) {
-          const j = candidates[c];
-          if (j === i) continue;
-          if (boxesOverlap(cax1, cay1, cax2, cay2, cx[j] - hw[j], cy[j] - hh[j], cx[j] + hw[j], cy[j] + hh[j])) {
-            blocked = true;
-            break;
-          }
-        }
-        if (!blocked) {
-          pointGrid.query(cax1, cay1, cax2, cay2, stamp, ++stampId, candidates);
-          for (let c = 0; c < candidates.length; c++) {
-            const k = candidates[c];
-            const p = inputs[k];
-            const r = pr[k];
-            if (boxesOverlap(cax1, cay1, cax2, cay2, p.x - r, p.y - r, p.x + r, p.y + r)) {
-              blocked = true;
-              break;
-            }
-          }
-        }
-        if (!blocked) {
-          fx[i] += pullX;
-          fy[i] += pullY;
-        } else {
-          vx[i] *= 0.5;
-          vy[i] *= 0.5;
-        }
-      }
-    }
-
-    // 4. Integrate + velocity cap + clamp
-    let maxStep = 0;
+    // 3. Hookean Spring Attraction back toward anchor
     for (let i = 0; i < n; i++) {
-      vx[i] = clamp((vx[i] + fx[i] * cool) * damping, -24, 24);
-      vy[i] = clamp((vy[i] + fy[i] * cool) * damping, -24, 24);
-      cx[i] = clamp(cx[i] + vx[i], hw[i], config.panelWidth - hw[i]);
-      cy[i] = clamp(cy[i] + vy[i], hh[i], config.panelHeight - hh[i]);
+      const pullScale = hadOverlap[i] ? 0.025 : 0.08;
+      if (direction !== "y") fx[i] += (inputs[i].x - cx[i]) * forcePull * pullScale;
+      if (direction !== "x") fy[i] += (inputs[i].y - cy[i]) * forcePull * pullScale;
+    }
+
+    // 4. Integrate + clamp
+    let maxStep = 0;
+    const cool = Math.max(0.15, 1 - iter / (maxIter * 1.1));
+    for (let i = 0; i < n; i++) {
+      vx[i] = (vx[i] + fx[i] * cool) * damping;
+      vy[i] = (vy[i] + fy[i] * cool) * damping;
+      cx[i] = Math.min(Math.max(cx[i] + vx[i], hw[i]), Math.max(hw[i], config.panelWidth - hw[i]));
+      cy[i] = Math.min(Math.max(cy[i] + vy[i], hh[i]), Math.max(hh[i], config.panelHeight - hh[i]));
       maxStep = Math.max(maxStep, Math.hypot(vx[i], vy[i]));
     }
 
-    return { overlaps: totalOverlaps, maxStep };
-  };
-
-  for (; iter < maxIter; iter++) {
-    if (iter % 25 === 0 && performance.now() - t0 >= maxTimeMs) break;
-    const allowPull = iter < maxIter * 0.6;
-    const cool = Math.max(0.25, 1 - iter / (maxIter * 1.2));
-    const { overlaps, maxStep } = stepPhysics(allowPull, cool);
     lastOverlaps = overlaps;
     if (overlaps === 0 && maxStep < 0.08) {
       iter++;
       break;
-    }
-  }
-
-  // Zero-pull separation pass for any remaining grazing overlaps
-  if (lastOverlaps > 0) {
-    for (let extra = 0; extra < 150; extra++) {
-      if (extra % 25 === 0 && performance.now() - t0 >= maxTimeMs) break;
-      const { overlaps } = stepPhysics(false, 0.35);
-      iter++;
-      lastOverlaps = overlaps;
-      if (overlaps === 0) break;
     }
   }
 

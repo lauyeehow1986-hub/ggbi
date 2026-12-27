@@ -13,7 +13,7 @@
       <a class="brand" href="#top" aria-label="ggBI Studio Home">
         <span class="brand-mark" aria-hidden="true">gg</span>
         <span class="brand-text">ggBI <strong>Studio</strong></span>
-        <span class="version-pill">v2.0.2</span>
+        <span class="version-pill">v4.0.0</span>
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="#gallery">Gallery</a>
@@ -34,20 +34,22 @@
           <h1>Publication-grade <code>ggplot2</code> visuals in Power BI — 100% pure TypeScript.</h1>
           <p class="hero-copy">
             <strong>ggBI Studio</strong> replaces static 72-DPI R visuals with native, interactive
-            Power BI custom visuals featuring <strong>20 publication-grade presets</strong>: Core 10
+            Power BI custom visuals featuring <strong>26 publication-grade presets</strong>: Core 10
             (<code>ggrepel-ts</code>, Spiegelhalter funnel, clustered heatmaps, KM, forest, Bland-Altman),
-            Clinical/Biostats (Fast DeLong ROC, RECIST Waterfall+Swimmer, UpSet, <code>ggsci</code> palettes),
-            SPC/QI (Laney p'/u', EWMA, CUSUM, 8 Nelson, Anhøj, NHS MDC), and General Analytics
-            (Correlation, PCA/UMAP, SHAP, Alluvial/Mosaic, Hexbin/Contour, <code>d3-brush</code> lasso).
+            Clinical v3/v4 (Fast DeLong ROC, RECIST Waterfall+Swimmer, UpSet, Aalen-Johansen CIF/RMST,
+            TRIPOD+AI Calibration+DCA, 4PL/5PL Hill Dose-Response, CDISC ADaM), SPC &amp; Quality v3/v4
+            (Laney p'/u', EWMA, CUSUM, 8 Nelson/Anhøj/NHS MDC, Process Capability ISO 7870, Hotelling T²/MEWMA,
+            Crossed Gage R&amp;R 6-Pack), and Analytics (Correlation, PCA/UMAP, SHAP, Alluvial/Mosaic, Hexbin/Contour,
+            WCAG 2.2 AA accessible table, 6 locales, GxP/CSA dossier, and Fabric companions).
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">
-              Download v2.0.2 (.pbiviz)
+            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.0" target="_blank" rel="noopener noreferrer">
+              Download v4.0.0 (.pbiviz)
             </a>
-            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.0" target="_blank" rel="noopener noreferrer">
               Demo Workbook (.pbix)
             </a>
-            <a class="btn btn-ghost" href="#gallery">Explore 25 Live Charts →</a>
+            <a class="btn btn-ghost" href="#gallery">Explore 31 Live Charts →</a>
           </div>
           <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.10 · Zero R · Zero Python · Zero Network</p>
         </div>
@@ -78,7 +80,7 @@
           <span class="metric-label"><code>eslint-plugin-powerbi-visuals</code></span>
         </div>
         <div class="metric-card">
-          <span class="metric-val">23 / 23</span>
+          <span class="metric-val">29 / 29</span>
           <span class="metric-label">Live Power BI pages verified</span>
         </div>
         <div class="metric-card">
@@ -100,7 +102,7 @@
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter charts by category">
-            <button class="filter-btn active" type="button" data-filter="all">All (25)</button>
+            <button class="filter-btn active" type="button" data-filter="all">All (31)</button>
             <button class="filter-btn" type="button" data-filter="clinical">Clinical</button>
             <button class="filter-btn" type="button" data-filter="spc">SPC / QI</button>
             <button class="filter-btn" type="button" data-filter="analytics">Analytics</button>
@@ -253,6 +255,42 @@
                 <td><code>hexbin_contour</code></td>
                 <td><code>X</code>, <code>Y</code>, <code>Y2</code> (optional category for tooltip)</td>
               </tr>
+              <tr>
+                <td>21</td>
+                <td><code>cmprsk::cuminc</code> / <code>survRM2::rmst2</code></td>
+                <td><code>competing_risks_rmst</code></td>
+                <td><code>X</code> (Time), <code>Y</code> (Status <code>0/1/2</code>), <code>Color</code> (Arm) · <em>bind ID to <code>Tooltips</code></em></td>
+              </tr>
+              <tr>
+                <td>22</td>
+                <td><code>dcurves::dca</code> / TRIPOD+AI Calibration</td>
+                <td><code>calibration_dca</code></td>
+                <td><code>X</code> (Pred prob <code>[0,1]</code>), <code>Y</code> (Outcome <code>0/1</code>), <code>Y2</code> (Row ID)</td>
+              </tr>
+              <tr>
+                <td>23</td>
+                <td><code>drc::drm</code> 4PL / 5PL Hill Dose-Response</td>
+                <td><code>dose_response_4pl</code></td>
+                <td><code>X</code> (Concentration <code>&gt; 0</code>), <code>Y</code> (Response), <code>Color</code> (Compound)</td>
+              </tr>
+              <tr>
+                <td>24</td>
+                <td><code>SixSigma::ss.study.ca</code> / ISO 7870 Capability</td>
+                <td><code>process_capability</code></td>
+                <td><code>X</code> (Obs ID / Time order), <code>Y</code> (Measurement) · <em>set LSL/USL/Target in Quality v4</em></td>
+              </tr>
+              <tr>
+                <td>25</td>
+                <td><code>MSQC::mult.chart</code> Hotelling T² &amp; MEWMA</td>
+                <td><code>multivariate_spc</code></td>
+                <td>Tidy: <code>X</code> (Variable), <code>Y</code> (Value), <code>Repel Label</code> (Obs ID) · Wide: <code>X, Y, Y2, Size</code></td>
+              </tr>
+              <tr>
+                <td>26</td>
+                <td><code>SixSigma::ss.rr</code> Crossed Gage R&amp;R ANOVA</td>
+                <td><code>gage_rr_anova</code></td>
+                <td><code>X</code> (Part), <code>Y</code> (Measurement), <code>Y2</code> (Rep ID), <code>Color</code> (Operator)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -270,8 +308,8 @@
         <ol class="install-steps">
           <li>
             <strong>Download the visual:</strong> Grab
-            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.2.0.pbiviz</code> from
-            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">Release v2.0.2</a>.
+            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.0.0.0.pbiviz</code> from
+            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.0" target="_blank" rel="noopener noreferrer">Release v4.0.0</a>.
           </li>
           <li>
             <strong>Open Power BI Desktop</strong> and navigate to the <strong>Visualizations</strong> pane.
@@ -317,7 +355,7 @@
           </article>
           <article class="arch-card">
             <h3><code>visuals/ggbi-studio</code></h3>
-            <p>Power BI <code>IVisual</code> (API v5.10), all 20 geom renderers, Hybrid SVG + Canvas2D, <code>d3-brush</code> lasso, JSON <code>IBasicFilter</code> cross-filtering, <code>FormattingSettingsModel</code>, modern tooltips, context menus, keyboard navigation, and Landing Page.</p>
+            <p>Power BI <code>IVisual</code> (API v5.10), all 26 preset renderers, Hybrid SVG + Canvas2D, <code>d3-brush</code> lasso, JSON <code>IBasicFilter</code> cross-filtering, WCAG 2.2 AA accessible data table, 6-locale <code>ILocalizationManager</code>, drilldown, <code>FormattingSettingsModel</code>, and Landing Page.</p>
           </article>
         </div>
 

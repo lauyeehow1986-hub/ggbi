@@ -1,14 +1,15 @@
 {
   "name": "ggbi-studio-visual",
-  "version": "2.0.0",
-  "description": "ggBI Studio v3 — Native TypeScript Grammar-of-Graphics, ggrepel-ts, Clinical/Biostats, SPC & Analytics Power BI Custom Visual",
+  "version": "4.0.0",
+  "description": "ggBI Studio v4 \u2014 26-Preset Certified TypeScript Grammar-of-Graphics, Clinical/Biostats, SPC/Capability/MSPC/MSA Power BI Custom Visual",
   "scripts": {
     "pbiviz": "pbiviz",
     "start": "pbiviz start",
     "package": "pbiviz package",
     "package:audit": "pbiviz package --certification-audit",
     "lint": "npx eslint . --ext .js,.jsx,.ts,.tsx",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:visual": "playwright test"
   },
   "dependencies": {
     "d3-array": "^3.2.4",
@@ -23,6 +24,8 @@
     "d3-selection": "^3.0.0",
     "d3-shape": "^3.2.0",
     "ml-hclust": "^4.0.0",
+    "ml-levenberg-marquardt": "^4.1.0",
+    "ml-matrix": "^6.12.1",
     "ml-pca": "^4.1.1",
     "powerbi-visuals-api": "~5.10.0",
     "powerbi-visuals-utils-dataviewutils": "^6.1.0",
@@ -33,6 +36,7 @@
     "umap-js": "^1.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "@types/d3-array": "^3.2.1",
     "@types/d3-axis": "^3.0.6",
     "@types/d3-brush": "^3.0.6",
@@ -44,10 +48,10 @@
     "@types/d3-scale-chromatic": "^3.0.3",
     "@types/d3-selection": "^3.0.10",
     "@types/d3-shape": "^3.1.6",
-    "eslint": "^10.17.0",
+    "eslint": "^9.17.0",
     "eslint-plugin-powerbi-visuals": "^1.1.2",
     "powerbi-visuals-tools": "^7.2.2",
     "typescript": "^5.7.2",
-    "vitest": "^5.1.2"
+    "vitest": "^2.1.8"
   }
 }

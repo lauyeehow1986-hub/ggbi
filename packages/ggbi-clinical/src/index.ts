@@ -59,3 +59,28 @@ export {
   type UpSetIntersection,
   type UpSetResult
 } from "./upset.js";
+
+export {
+  computeAalenJohansenCif,
+  computeRmstComparison,
+  computeCalibrationAndDca,
+  fitDoseResponse4PL,
+  fitDoseResponse5PL,
+  type CompetingRiskRecord,
+  type CompetingRiskPoint,
+  type AalenJohansenCifResult,
+  type SurvivalArmRecord,
+  type SingleArmRmstResult,
+  type RmstContrastResult,
+  type RmstComparisonResult,
+  type CalibrationBin,
+  type DcaPoint,
+  type CalibrationDcaResult,
+  type DoseResponseFitResult
+} from "./clinicalV4Stats.js";
+
+export {
+  detectCdiscAdamColumns,
+  invertCnsrToEvent,
+  type CdiscDetectionResult
+} from "./cdiscAdamMapper.js";

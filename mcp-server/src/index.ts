@@ -16,12 +16,28 @@ import {
   adjustPValues
 } from "./tools/clinicalOracle.js";
 import {
+  computeAalenJohansenCif,
+  computeRmstComparison,
+  computeCalibrationAndDca,
+  fitDoseResponse4PL
+} from "./tools/clinicalV4Oracle.js";
+import {
   computeXmRChart,
   computeLaneyPrimeChart,
   computeEwmaChart,
   computeTabularCusum,
   computeAnhojRules
 } from "./tools/spcOracle.js";
+import {
+  computeNormalCapability,
+  computeNonNormalCapability
+} from "./tools/capabilityOracle.js";
+import {
+  computeHotellingT2,
+  computeMewmaChart
+} from "./tools/mspcOracle.js";
+import { computeCrossedGageRR } from "./tools/gageRrOracle.js";
+import { generateGxpCsaTraceabilityReport } from "./tools/gxpValidator.js";
 import { generateCapabilitiesJson } from "./tools/capabilitiesGenerator.js";
 import { auditPowerBiVisualDirectory } from "./tools/certAuditor.js";
 import { analyzeRggplotMigration } from "./tools/migrationPlanner.js";
@@ -29,10 +45,10 @@ import { scanPbipDirectory, generatePbirGgbiPatch } from "./tools/pbipScanner.js
 
 const server = new McpServer({
   name: "ggbi-mcp-server",
-  version: "2.0.0"
+  version: "3.0.0"
 });
 
-// Tool 1: ggrepel-ts live simulator & benchmark
+// 1. ggrepel-ts simulator
 server.tool(
   "simulate_ggrepel_layout",
   "Execute the CSP-safe TypeScript ggrepel-ts physics solver to verify zero-overlap convergence, clipped leader lines, and millisecond latency.",
@@ -60,207 +76,258 @@ server.tool(
       })
     ).min(1)
   },
-  async (args) => {
-    const result = runGgrepelSimulation(args.labels, args);
-    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
-  }
+  async (args) => ({ content: [{ type: "text", text: JSON.stringify(runGgrepelSimulation(args.labels, args), null, 2) }] })
 );
 
-// Tool 2: Core statistical oracle (Funnel, KM, Bland-Altman, KDE)
+// 2. Core statistical oracle
 server.tool(
   "validate_statistical_oracle",
-  "Compute reference statistical outputs for Core 10 presets: Spiegelhalter funnel limits, Kaplan-Meier survival + Greenwood CI, Bland-Altman LoA, or Gaussian KDE nrd0.",
+  "Core 10 oracle: Spiegelhalter funnel, Kaplan-Meier + Greenwood CI, Bland-Altman LoA, Gaussian KDE nrd0.",
   {
     method: z.enum(["spiegelhalter_funnel", "kaplan_meier", "bland_altman", "kde_nrd0"]),
     payloadJson: z.string()
   },
   async ({ method, payloadJson }) => {
-    const payload = JSON.parse(payloadJson);
-    let output: unknown;
-    if (method === "spiegelhalter_funnel") {
-      output = computeSpiegelhalterFunnel(payload.points, payload.mode ?? "binomial", Boolean(payload.adjustOverdispersion));
-    } else if (method === "kaplan_meier") {
-      output = computeKaplanMeier(payload.records);
-    } else if (method === "bland_altman") {
-      output = computeBlandAltman(payload.methodA, payload.methodB);
-    } else {
-      output = computeKdeNrd0(payload.values, payload.gridSize ?? 64);
-    }
-    return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
+    const p = JSON.parse(payloadJson);
+    const out =
+      method === "spiegelhalter_funnel" ? computeSpiegelhalterFunnel(p.points, p.mode ?? "binomial", Boolean(p.adjustOverdispersion))
+      : method === "kaplan_meier" ? computeKaplanMeier(p.records)
+      : method === "bland_altman" ? computeBlandAltman(p.methodA, p.methodB)
+      : computeKdeNrd0(p.values, p.gridSize ?? 64);
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
   }
 );
 
-// Tool 3: Track 1 Clinical & Biostatistics Oracle
+// 3. Clinical v3 oracle
 server.tool(
   "validate_clinical_biostats_oracle",
-  "Compute exact Track 1 clinical/biostatistics reference outputs: Sun & Xu (2014) Fast DeLong ROC AUC + 95% CI + correlated two-model p-value + Youden J, Welch t-test, tie-corrected Mann-Whitney U, Kruskal-Wallis H + epsilon-squared, or BH FDR / Holm p-value adjustment.",
+  "Track 1 clinical oracle: Sun & Xu Fast DeLong ROC + Youden J, Welch t-test, tie-corrected Mann-Whitney U, Kruskal-Wallis H, BH/Holm p.adjust.",
   {
     method: z.enum(["delong_roc", "welch_t", "mann_whitney", "kruskal_wallis", "p_adjust"]),
     payloadJson: z.string()
   },
   async ({ method, payloadJson }) => {
     const p = JSON.parse(payloadJson);
-    let output: unknown;
-    if (method === "delong_roc") {
-      output = computeFastDeLongRoc(p.labels, p.scoresA, p.scoresB);
-    } else if (method === "welch_t") {
-      output = computeWelchTTest(p.groupA, p.groupB);
-    } else if (method === "mann_whitney") {
-      output = computeMannWhitneyU(p.groupA, p.groupB, p.continuityCorrection ?? true);
-    } else if (method === "kruskal_wallis") {
-      output = computeKruskalWallis(p.groups);
-    } else {
-      output = {
-        method: p.adjustMethod ?? "BH",
-        raw: p.pValues,
-        adjusted: adjustPValues(p.pValues, p.adjustMethod ?? "BH")
-      };
-    }
-    return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
+    const out =
+      method === "delong_roc" ? computeFastDeLongRoc(p.labels, p.scoresA, p.scoresB)
+      : method === "welch_t" ? computeWelchTTest(p.groupA, p.groupB)
+      : method === "mann_whitney" ? computeMannWhitneyU(p.groupA, p.groupB, p.continuityCorrection ?? true)
+      : method === "kruskal_wallis" ? computeKruskalWallis(p.groups)
+      : { method: p.adjustMethod ?? "BH", raw: p.pValues, adjusted: adjustPValues(p.pValues, p.adjustMethod ?? "BH") };
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
   }
 );
 
-// Tool 4: Track 2 SPC & Quality Improvement Oracle
+// 4. NEW Clinical v4 oracle
+server.tool(
+  "validate_clinical_v4_oracle",
+  "Workstream A Clinical v4 oracle: Aalen-Johansen Competing Risks CIF, Restricted Mean Survival Time (RMST) + 2-arm contrast, TRIPOD+AI Calibration & Vickers Decision Curve Analysis (DCA), or 4PL Hill Dose-Response Levenberg-Marquardt fit.",
+  {
+    method: z.enum(["aalen_johansen_cif", "rmst", "calibration_dca", "dose_response_4pl"]),
+    payloadJson: z.string()
+  },
+  async ({ method, payloadJson }) => {
+    const p = JSON.parse(payloadJson);
+    const out =
+      method === "aalen_johansen_cif" ? computeAalenJohansenCif(p.records, p.causeOfInterest ?? 1)
+      : method === "rmst" ? computeRmstComparison(p.arm0, p.arm1, p.tau)
+      : method === "calibration_dca" ? computeCalibrationAndDca(p.outcomes, p.probs, p.bins ?? 10, p.thresholds)
+      : fitDoseResponse4PL(p.concentrations, p.responses, p.molarUnitScale ?? 1e-6);
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
+  }
+);
+
+// 5. Track 2 SPC oracle
 server.tool(
   "validate_spc_engine_oracle",
-  "Compute exact Track 2 SPC reference outputs: XmR (with 8 Nelson Rules, Anhøj Rules & NHS Making Data Count icons), Laney p'/u' overdispersion charts, EWMA (time-varying limits), Tabular CUSUM (strict > h), or standalone Anhøj run-chart test.",
+  "Track 2 SPC oracle: XmR (8 Nelson Rules, Anhøj Rules & NHS MDC icons), Laney p'/u', EWMA, Tabular CUSUM (strict > h), or Anhøj run-chart test.",
   {
     method: z.enum(["xmr", "laney_p", "laney_u", "ewma", "cusum", "anhoj"]),
     payloadJson: z.string()
   },
   async ({ method, payloadJson }) => {
     const p = JSON.parse(payloadJson);
-    let output: unknown;
-    if (method === "xmr") {
-      output = computeXmRChart(p.values, p.improvementDirection ?? "neutral", p.targetValue);
-    } else if (method === "laney_p" || method === "laney_u") {
-      output = computeLaneyPrimeChart(p.numerators, p.denominators, method);
-    } else if (method === "ewma") {
-      output = computeEwmaChart(p.values, p.lambda ?? 0.2, p.L ?? 3.0, p.target, p.sigmaOverride);
-    } else if (method === "cusum") {
-      output = computeTabularCusum(p.values, p.k ?? 0.5, p.h ?? 4.0, p.target, p.sigmaOverride);
-    } else {
-      output = computeAnhojRules(p.values);
-    }
-    return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
+    const out =
+      method === "xmr" ? computeXmRChart(p.values, p.improvementDirection ?? "neutral", p.targetValue)
+      : (method === "laney_p" || method === "laney_u") ? computeLaneyPrimeChart(p.numerators, p.denominators, method)
+      : method === "ewma" ? computeEwmaChart(p.values, p.lambda ?? 0.2, p.L ?? 3.0, p.target, p.sigmaOverride)
+      : method === "cusum" ? computeTabularCusum(p.values, p.k ?? 0.5, p.h ?? 4.0, p.target, p.sigmaOverride)
+      : computeAnhojRules(p.values);
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
   }
 );
 
-// Tool 5: Power BI 20-preset capabilities.json generator
+// 6. NEW Process Capability oracle
+server.tool(
+  "validate_process_capability_oracle",
+  "Workstream B Capability oracle: normal within/overall Cp, Cpk, Cpm, Pp, Ppk + PPM + stability check, or non-normal Box-Cox (with negative-lambda swap guard) & Clements percentile indices.",
+  {
+    method: z.enum(["normal_capability", "non_normal_capability"]),
+    payloadJson: z.string()
+  },
+  async ({ method, payloadJson }) => {
+    const p = JSON.parse(payloadJson);
+    const out =
+      method === "normal_capability"
+        ? computeNormalCapability(p.values, p.lsl, p.usl, p.target)
+        : computeNonNormalCapability(p.values, p.lsl, p.usl, p.target);
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
+  }
+);
+
+// 7. NEW Multivariate SPC oracle
+server.tool(
+  "validate_mspc_oracle",
+  "Workstream B Multivariate SPC oracle: Hotelling's T^2 (Phase I Beta UCL, Phase II F UCL, exact Mason-Tracy-Young variable decomposition) or Lowry (1992) MEWMA.",
+  {
+    method: z.enum(["hotelling_t2", "mewma"]),
+    payloadJson: z.string()
+  },
+  async ({ method, payloadJson }) => {
+    const p = JSON.parse(payloadJson);
+    const out =
+      method === "hotelling_t2"
+        ? computeHotellingT2(p.rows, p.phase1Count, p.alpha ?? 0.05, p.variableNames)
+        : computeMewmaChart(p.rows, p.phase1Count, p.r ?? 0.2, p.hLimit ?? 10.97);
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
+  }
+);
+
+// 8. NEW Crossed Gage R&R ANOVA oracle
+server.tool(
+  "validate_gage_rr_oracle",
+  "Workstream B MSA oracle: Crossed Two-Way ANOVA Gage R&R with interaction pooling, %Contribution, %StudyVar, %Tolerance, and AIAG ndc >= 5 verdict.",
+  { payloadJson: z.string() },
+  async ({ payloadJson }) => {
+    const p = JSON.parse(payloadJson);
+    const out = computeCrossedGageRR(p.records, p.alphaInteraction ?? 0.25, p.tolerance, p.sigmaMultiplier ?? 6.0);
+    return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }] };
+  }
+);
+
+// 9. Power BI 26-preset capabilities generator
 server.tool(
   "generate_powerbi_capabilities",
-  "Generate a Microsoft-certification-compliant 20-preset Power BI capabilities.json (API v5.10+, privileges: [], filterState, dataReductionCustomization, clinicalConfig, spcConfig).",
+  "Generate a Microsoft-certification-compliant 26-preset Power BI capabilities.json (API v5.10+, privileges: [], drilldown, filterState, dataReductionCustomization).",
   {
-    preset: z.string().default("ggbi_studio_v3"),
+    preset: z.string().default("ggbi_studio_v4"),
     windowCount: z.number().int().min(100).max(30000).default(10000)
   },
-  async ({ preset, windowCount }) => {
-    return { content: [{ type: "text", text: JSON.stringify(generateCapabilitiesJson(preset, windowCount), null, 2) }] };
-  }
+  async ({ preset, windowCount }) => ({ content: [{ type: "text", text: JSON.stringify(generateCapabilitiesJson(preset, windowCount), null, 2) }] })
 );
 
-// Tool 6: Certification static security auditor
+// 10. Certification static security auditor
 server.tool(
   "audit_powerbi_certification",
   "Statically audit a Power BI custom visual folder for Microsoft PBI Certification blockers.",
   { visualDir: z.string() },
-  async ({ visualDir }) => {
-    return { content: [{ type: "text", text: JSON.stringify(auditPowerBiVisualDirectory(visualDir), null, 2) }] };
-  }
+  async ({ visualDir }) => ({ content: [{ type: "text", text: JSON.stringify(auditPowerBiVisualDirectory(visualDir), null, 2) }] })
 );
 
-// Tool 7: R/ggplot2 -> ggBI migration analyzer
+// 11. R/ggplot2 -> ggBI migration analyzer
 server.tool(
   "analyze_r_ggplot_migration",
-  "Analyze an R script (ggplot2, ggrepel, qicharts2, NHSRplotthedots, pROC, ggpubr, survminer, ComplexHeatmap, ComplexUpset, ggcorrplot, shapviz) and map every construct to ggBI v3.",
+  "Analyze an R script and map every ggplot2/clinical/SPC/analytics construct to ggBI v4.",
   { rScript: z.string().min(5) },
-  async ({ rScript }) => {
-    return { content: [{ type: "text", text: JSON.stringify(analyzeRggplotMigration(rScript), null, 2) }] };
-  }
+  async ({ rScript }) => ({ content: [{ type: "text", text: JSON.stringify(analyzeRggplotMigration(rScript), null, 2) }] })
 );
 
-// Tool 8: Track 3 Enterprise PBIP / PBIR R & Python Visual Scanner
+// 12. PBIP / PBIR R & Python Visual Scanner
 server.tool(
   "scan_pbip_r_visuals",
-  "Recursively scan a local Power BI Project (.pbip/PBIR or legacy report.json) folder for retiring scriptVisual (R) and pythonVisual definitions and emit migration plans.",
-  { pbipDir: z.string().describe("Path to the Power BI Project (.pbip) folder") },
-  async ({ pbipDir }) => {
-    return { content: [{ type: "text", text: JSON.stringify(scanPbipDirectory(pbipDir), null, 2) }] };
-  }
+  "Recursively scan a local Power BI Project (.pbip/PBIR or legacy report.json) directory for retiring scriptVisual (R) and pythonVisual definitions.",
+  { pbipDir: z.string() },
+  async ({ pbipDir }) => ({ content: [{ type: "text", text: JSON.stringify(scanPbipDirectory(pbipDir), null, 2) }] })
 );
 
-// Tool 9: Track 3 PBIR visual.json Migration Patch Generator
+// 13. PBIR visual.json Migration Patch Generator
 server.tool(
   "generate_pbir_ggbi_migration_patch",
   "Generate a schema-compliant PBIR visual.json patch replacing a retiring R/Python visual with ggBI Studio.",
   {
     visualName: z.string(),
     targetPreset: z.string(),
-    roleBindingsJson: z.string().describe("JSON object mapping ggBI roles (x, y, y2, color, label) to PBIR queryRef strings"),
+    roleBindingsJson: z.string(),
     theme: z.string().default("minimal"),
     palette: z.string().default("cividis")
   },
   async ({ visualName, targetPreset, roleBindingsJson, theme, palette }) => {
-    const bindings = JSON.parse(roleBindingsJson);
-    const patch = generatePbirGgbiPatch(visualName, targetPreset, bindings, theme, palette);
+    const patch = generatePbirGgbiPatch(visualName, targetPreset, JSON.parse(roleBindingsJson), theme, palette);
     return { content: [{ type: "text", text: JSON.stringify(patch, null, 2) }] };
   }
 );
 
-// Tool 10: List all 20 ggBI presets across Core + Tracks 1-3
+// 14. NEW GxP / FDA CSA / EMA GCP Rev.1 Traceability Report Generator
+server.tool(
+  "generate_gxp_csa_traceability_report",
+  "Generate a SHA-256 build fingerprint & GxP / FDA CSA (21 CFR Part 820) / EMA GCP Rev.1 traceability manifest for a ggBI visual directory.",
+  {
+    visualDir: z.string(),
+    versionLabel: z.string().default("4.0.0")
+  },
+  async ({ visualDir, versionLabel }) => ({ content: [{ type: "text", text: JSON.stringify(generateGxpCsaTraceabilityReport(visualDir, versionLabel), null, 2) }] })
+);
+
+// 15. List all 26 ggBI v4 presets
 server.tool(
   "list_ggbi_presets",
-  "Return the full 20-preset catalog of ggBI v3 organized by Core (1-10), Track 1 Clinical/Biostats (11-14), Track 2 SPC (15), and Track 3 General Analytics (16-20).",
+  "Return the full 26-preset catalog of ggBI v4 across Core (1-10), Clinical v3/v4 (11-14, 21-23), SPC/Quality v3/v4 (15, 24-26), and Analytics (16-20).",
   {},
   async () => {
     const catalog = [
       { num: 1, track: "Core", id: "scatter_repel", name: "Scatter / Bubble / Volcano + ggrepel-ts" },
       { num: 2, track: "Core", id: "funnel_spiegelhalter", name: "Statistical Funnel Plot (Spiegelhalter 2005)" },
       { num: 3, track: "Core", id: "funnel_conversion", name: "Conversion Funnel (ggplot)" },
-      { num: 4, track: "Core", id: "heatmap_clustered", name: "Clustered Annotated Heatmap (ComplexHeatmap)" },
-      { num: 5, track: "Core", id: "raincloud", name: "Raincloud Plot (Half-KDE + Box + Quasirandom)" },
+      { num: 4, track: "Core", id: "heatmap_clustered", name: "Clustered Annotated Heatmap" },
+      { num: 5, track: "Core", id: "raincloud", name: "Raincloud Plot" },
       { num: 6, track: "Core", id: "ridgeline", name: "Ridgeline Density Plot (ggridges)" },
       { num: 7, track: "Core", id: "violin_beeswarm", name: "Violin + Beeswarm / Sina Plot" },
       { num: 8, track: "Core", id: "kaplan_meier", name: "Kaplan-Meier Survival + At-Risk Table" },
       { num: 9, track: "Core", id: "forest_plot", name: "Forest Plot (Fixed & DerSimonian-Laird)" },
       { num: 10, track: "Core", id: "bland_altman", name: "Bland-Altman & Slopegraph" },
-      { num: 11, track: "Track 1: Clinical", id: "significance_brackets", name: "Significance Brackets (Welch/Wilcoxon/Kruskal + BH FDR)" },
-      { num: 12, track: "Track 1: Clinical", id: "oncology_waterfall_swimmer", name: "Combined Oncology RECIST Waterfall + Swimmer" },
-      { num: 13, track: "Track 1: Clinical", id: "roc_delong", name: "Multi-Model ROC / PR (Fast DeLong + Youden)" },
-      { num: 14, track: "Track 1: Clinical", id: "upset_plot", name: "UpSet Set-Intersection Plot (ComplexUpset)" },
-      { num: 15, track: "Track 2: SPC", id: "spc_control_suite", name: "SPC Suite (XmR/Xbar/Laney p'/u'/EWMA/CUSUM + Nelson/Anhøj/NHS MDC)" },
-      { num: 16, track: "Track 3: Analytics", id: "corrplot_clustered", name: "Clustered Correlation Matrix (ggcorrplot)" },
-      { num: 17, track: "Track 3: Analytics", id: "pca_umap_biplot", name: "PCA / UMAP Biplot + 95% Confidence Ellipses" },
-      { num: 18, track: "Track 3: Analytics", id: "shap_beeswarm", name: "SHAP Beeswarm & Individual Waterfall (shapviz)" },
-      { num: 19, track: "Track 3: Analytics", id: "alluvial_mosaic", name: "Alluvial Flow & Residual-Shaded Mosaic Plot" },
-      { num: 20, track: "Track 3: Analytics", id: "hexbin_contour", name: "High-Density Hexbin & 2D KDE Contour" }
+      { num: 11, track: "Clinical v3", id: "significance_brackets", name: "Significance Brackets (Welch/Wilcoxon/Kruskal + BH FDR)" },
+      { num: 12, track: "Clinical v3", id: "oncology_waterfall_swimmer", name: "Combined Oncology RECIST Waterfall + Swimmer" },
+      { num: 13, track: "Clinical v3", id: "roc_delong", name: "Multi-Model ROC / PR (Fast DeLong + Youden)" },
+      { num: 14, track: "Clinical v3", id: "upset_plot", name: "UpSet Set-Intersection Plot" },
+      { num: 15, track: "SPC v3", id: "spc_control_suite", name: "SPC Suite (XmR/Xbar/Laney p'/u'/EWMA/CUSUM + Nelson/Anhøj/NHS MDC)" },
+      { num: 16, track: "Analytics v3", id: "corrplot_clustered", name: "Clustered Correlation Matrix" },
+      { num: 17, track: "Analytics v3", id: "pca_umap_biplot", name: "PCA / UMAP Biplot + 95% Confidence Ellipses" },
+      { num: 18, track: "Analytics v3", id: "shap_beeswarm", name: "SHAP Beeswarm & Individual Waterfall" },
+      { num: 19, track: "Analytics v3", id: "alluvial_mosaic", name: "Alluvial Flow & Residual-Shaded Mosaic Plot" },
+      { num: 20, track: "Analytics v3", id: "hexbin_contour", name: "High-Density Hexbin & 2D KDE Contour" },
+      { num: 21, track: "Clinical v4", id: "competing_risks_rmst", name: "Competing Risks (Aalen-Johansen CIF) & RMST" },
+      { num: 22, track: "Clinical v4", id: "calibration_dca", name: "Calibration Curve (TRIPOD+AI) & Decision Curve Analysis (DCA)" },
+      { num: 23, track: "Clinical v4", id: "dose_response_4pl", name: "4PL / 5PL Hill Dose-Response Curve (EC50/IC50)" },
+      { num: 24, track: "Quality v4", id: "process_capability", name: "Process Capability (Normal + Box-Cox + Clements Percentile)" },
+      { num: 25, track: "Quality v4", id: "multivariate_spc", name: "Multivariate SPC (Hotelling T2 + MYT + MEWMA)" },
+      { num: 26, track: "Quality v4", id: "gage_rr_anova", name: "Crossed Gage R&R Two-Way ANOVA (MSA 6-Pack + AIAG ndc)" }
     ];
     return { content: [{ type: "text", text: JSON.stringify(catalog, null, 2) }] };
   }
 );
 
 server.resource(
-  "ggbi-v3-roadmap",
-  "ggbi://docs/roadmap-v3",
+  "ggbi-v4-roadmap",
+  "ggbi://docs/roadmap-v4",
   async (uri) => ({
     contents: [{
       uri: uri.href,
       mimeType: "text/markdown",
-      text: "# ggBI v3 Roadmap\nCore 10 -> Track 1 Clinical/Biostats (11-14) -> Track 2 SPC Quality Engine (15) -> Track 3 General Analytics (16-20) + PBIP/PBIR R-Migration CLI + Power BI Licensing API."
+      text: "# ggBI v4 Enterprise Roadmap\n26 presets across Core, Regulated Clinical/Biostats (+GxP/CSA), Manufacturing SPC/Capability/MSPC/MSA, Fabric SemPy/Translytical/TMDL, and Enterprise PBIP R-Migration."
     }]
   })
 );
 
 server.prompt(
-  "build_ggbi_v3_all_tracks",
-  "Launch Antigravity Neon High orchestration across Core 10 + Track 1 Clinical + Track 2 SPC + Track 3 Analytics & PBIP R-Migration.",
-  { focusTrack: z.string().default("clinical_spc_analytics_migration") },
-  ({ focusTrack }) => ({
+  "build_ggbi_v4_enterprise",
+  "Launch Antigravity Neon High orchestration across all 10 phases of ggBI v4.",
+  { focusWorkstream: z.string().default("all_26_presets_gxp_fabric") },
+  ({ focusWorkstream }) => ({
     messages: [{
       role: "user",
       content: {
         type: "text",
-        text: `Orchestrate ggBI v3 (${focusTrack}) following MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md and ROADMAP_NEXT_PHASE_V3.md. Validate Clinical/SPC modules with validate_clinical_biostats_oracle and validate_spc_engine_oracle, benchmark labels with simulate_ggrepel_layout, test PBIP R-migration via scan_pbip_r_visuals, and pass audit_powerbi_certification + pbiviz package --certification-audit.`
+        text: `Orchestrate ggBI v4 (${focusWorkstream}) following MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V4.md and ROADMAP_V4_ENTERPRISE_REGULATED.md. Verify all 26 presets against the 15 ggbi-mcp tools, scan sample-fixtures/sample-pbip-report/, emit GxP/CSA traceability manifest, and pass audit_powerbi_certification + pbiviz package --certification-audit.`
       }
     }]
   })

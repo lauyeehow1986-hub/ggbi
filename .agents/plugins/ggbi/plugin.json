@@ -1,13 +1,14 @@
 {
   "name": "ggbi",
   "displayName": "ggBI Power BI Visual Kit",
-  "description": "TypeScript MCP server v2.0 (ggbi-mcp, 10 tools) for ggBI Studio (20 presets: Core 10 + Clinical/Biostats + SPC/QI + General Analytics), ggrepel-ts benchmarking, statistical/clinical/SPC oracles, Power BI capabilities scaffolding, PBIP/PBIR R-visual migration patching, and Microsoft certification auditing.",
-  "version": "2.0.0",
+  "description": "TypeScript MCP server v3.0 (ggbi-mcp, 15 tools) for ggBI Studio v4 (26 presets: Core 10 + Clinical v3/v4 + SPC/Capability/MSPC/Gage R&R + General Analytics), ggrepel-ts benchmarking, statistical/clinical/SPC/capability/MSPC/Gage R&R oracles, Power BI capabilities scaffolding, PBIP/PBIR R-visual migration patching, GxP/CSA traceability reporting, and Microsoft certification auditing.",
+  "version": "3.0.0",
   "suggestedPrompts": [
-    "List all 20 ggBI Power BI chart presets and their data roles",
-    "Validate Sun & Xu Fast DeLong ROC and Welch/Kruskal-Wallis stats via validate_clinical_biostats_oracle",
-    "Validate Laney p', EWMA, CUSUM, and 8 Nelson Rules via validate_spc_engine_oracle",
-    "Scan a PBIP/PBIR folder for retiring R/Python visuals and emit ggBI migration patches",
+    "List all 26 ggBI Power BI chart presets and their data roles",
+    "Validate Aalen-Johansen CIF, RMST, Calibration+DCA, and 4PL Hill via validate_clinical_v4_oracle",
+    "Validate Cp/Cpk/Ppk/Cpm, Box-Cox, Hotelling T2 MYT, and Gage R&R via ggbi-mcp v3.0 oracles",
+    "Scan sample-fixtures/sample-pbip-report for retiring R/Python visuals and emit ggBI migration patches",
+    "Generate a GxP/CSA traceability report via generate_gxp_csa_traceability_report",
     "Audit visuals/ggbi-studio for Microsoft Power BI certification blockers"
   ]
 }

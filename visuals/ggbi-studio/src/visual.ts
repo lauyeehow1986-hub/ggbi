@@ -2,6 +2,12 @@ import type { GGSpec, GGViewport, HighContrastPalette } from "@ggbi/core";
 import powerbi from "powerbi-visuals-api";
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import {
+  DEFAULT_HIDE_TABLE_LABEL,
+  DEFAULT_SHOW_TABLE_LABEL,
+  mountAccessibleTableToggle,
+  resolveLocalizedLabel
+} from "./accessibility";
+import {
   createEmptyDataCache,
   mapDataViewToRows,
   type DataCache
@@ -26,15 +32,18 @@ import VisualConstructorOptions = powerbi.extensibility.visual.VisualConstructor
 import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 import IVisualEventService = powerbi.extensibility.IVisualEventService;
+import ILocalizationManager = powerbi.extensibility.ILocalizationManager;
 
 export class Visual implements IVisual {
   private readonly target: HTMLElement;
   private readonly host: IVisualHost;
   private readonly events: IVisualEventService;
+  private readonly localizationManager?: ILocalizationManager;
   private readonly interactivity: InteractivityController;
   private readonly formattingSettingsService: FormattingSettingsService;
   private formattingSettings: VisualFormattingSettingsModel;
   private readonly root: HTMLDivElement;
+  private readonly cleanupKeyboardNav: () => void;
 
   private dataCache: DataCache = createEmptyDataCache();
   private lastViewport: GGViewport = { width: 0, height: 0 };
@@ -53,6 +62,10 @@ export class Visual implements IVisual {
     this.target = options.element;
     this.host = options.host;
     this.events = options.host.eventService;
+    this.localizationManager =
+      typeof options.host.createLocalizationManager === "function"
+        ? options.host.createLocalizationManager()
+        : undefined;
     this.interactivity = new InteractivityController(
       options.host.createSelectionManager(),
       options.host.tooltipService,
@@ -115,6 +128,8 @@ export class Visual implements IVisual {
 
     this.root = document.createElement("div");
     this.root.className = "ggbi-root";
+    this.root.setAttribute("data-ggbi-rendered", "false");
+    this.cleanupKeyboardNav = this.interactivity.attachKeyboardNavigation(this.root);
     this.target.appendChild(this.root);
   }
 
@@ -132,6 +147,7 @@ export class Visual implements IVisual {
         this.dataCache = createEmptyDataCache();
         this.lastFetchRequestedAtRowCount = -1;
         this.fetchExhausted = false;
+        this.root.setAttribute("data-ggbi-rendered", "false");
         this.interactivity.renderLandingPage(this.root, this.getHighContrastPalette());
         this.events.renderingFinished(options);
         return;
@@ -153,6 +169,7 @@ export class Visual implements IVisual {
       this.dataCache = mapped.cache;
 
       if (this.dataCache.rows.length === 0) {
+        this.root.setAttribute("data-ggbi-rendered", "false");
         this.interactivity.renderLandingPage(this.root, this.getHighContrastPalette());
         this.events.renderingFinished(options);
         return;
@@ -194,6 +211,7 @@ export class Visual implements IVisual {
 
   public destroy(): void {
     this.isDestroyed = true;
+    this.cleanupKeyboardNav();
     this.interactivity.hideTooltip();
     while (this.root.firstChild) {
       this.root.removeChild(this.root.firstChild);
@@ -229,16 +247,43 @@ export class Visual implements IVisual {
       this.renderCurrentState();
     });
 
+    const highContrast = this.getHighContrastPalette();
+    this.root.setAttribute("data-ggbi-rendered", "false");
+
     renderChart({
       container: this.root,
       viewport: this.lastViewport,
       rows: rowsToRender,
       spec: this.lastSpec,
       columnLabels: this.dataCache.columnLabels,
-      highContrast: this.getHighContrastPalette(),
+      highContrast,
       canvasThreshold: this.lastCanvasThreshold,
       callbacks
     });
+
+    if (this.lastSpec.accessibility?.showAccessibleTableToggle !== false) {
+      mountAccessibleTableToggle(
+        this.root,
+        rowsToRender,
+        this.dataCache.columnLabels,
+        this.lastSpec.theme,
+        highContrast,
+        {
+          showLabel: resolveLocalizedLabel(
+            this.localizationManager,
+            "Visual_Accessible_Table_Toggle",
+            DEFAULT_SHOW_TABLE_LABEL
+          ),
+          hideLabel: resolveLocalizedLabel(
+            this.localizationManager,
+            "Visual_Hide_Accessible_Table",
+            DEFAULT_HIDE_TABLE_LABEL
+          )
+        }
+      );
+    }
+
+    this.root.setAttribute("data-ggbi-rendered", "true");
   }
 
   private getHighContrastPalette(): HighContrastPalette {

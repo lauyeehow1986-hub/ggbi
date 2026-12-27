@@ -1,7 +1,7 @@
 {
   "name": "ggbi-mcp-server",
-  "version": "2.0.0",
-  "description": "Model Context Protocol server v2.0 for ggBI (Core 10 + Clinical/Biostats + SPC + General Analytics + PBIP/PBIR R-Migration)",
+  "version": "3.0.0",
+  "description": "Model Context Protocol server v3.0 (15 Tools) for ggBI v4: Core 10 + Clinical v3/v4 + SPC/Capability/MSPC/Gage R&R + PBIP R-Migration + GxP/CSA Dossier",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

@@ -8,13 +8,32 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `2.0.2.0` |
+| Version | `4.0.0.0` |
 | Power BI Visuals API | `5.10.0` *(dev dependency `5.11.2`)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.2.0.pbiviz` (**141,118 bytes**) |
-| SHA-256 | `DC4A196E88311B3E7DD879DF3EAAEEC99B7447AE98E51DCA397EAF0EB4A15A6F` |
-| Scope | Full **20-Preset Suite** (Core 10 + Clinical/Biostats 11–14 + SPC/QI 15 + General Analytics 16–20; Hybrid Canvas2D on Scatter, Heatmap, SHAP Beeswarm, and Violin + Beeswarm) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.0.0.0.pbiviz` (**171,302 bytes**) |
+| SHA-256 | `6274FE3D9B1AE9610851CDC8652F0EB98200D6B738199B4DC812C4C8CD8FDDE6` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`59` files, aggregate SHA-256 `4933ecd1c35379fc894d51b455e2aed104e9b064353f2c1537f3e4622075b53a`) |
+| Live Power BI Verification | **`29 / 29` pages verified** in `datasets/ggBI_StressTest.pbix` (`27` tables, `1,223,597` bytes; `v4.0.0.0` polished build re-imported & inspected) |
+| Scope | Full **26-Preset Enterprise Suite** (Core 10 + Clinical v3/v4 11–14, 21–23 + SPC/Quality v3/v4 15, 24–26 + Analytics 16–20; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM) |
+
+---
+
+## `v4.0.0.0` Full 26-Preset Certification & Qualification Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Core & Track Package Builds | `npm run build:packages` (`@ggbi/core`, `repel`, `stats`, `clinical`, `spc`, `analytics`, `migrator`) | **PASS** (`EXIT 0`) |
+| Strict TypeScript | `npm run typecheck` (all 8 workspaces, `strict: true`, `noImplicitAny: true`) | **PASS** (`EXIT 0`, 0 errors) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint src --max-warnings=0`, `eslint-plugin-powerbi-visuals`) | **PASS** (`EXIT 0`, 0 errors, 0 warnings) |
+| Full Monorepo Vitest Suite | `npx vitest run --no-file-parallelism` + `visual.smoke.test.ts` | **PASS** (`24/24` files, **`246/246` tests**) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`38` files scanned, `0` blocking findings, `0` findings) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `171,302` bytes, Localizations warning cleared!) |
+| Clinical v4 Oracle Parity | `validate_clinical_v4_oracle` (`clinicalV4.test.ts`: 7/7) | **PASS** (`max delta = 0.000e+0`) |
+| Quality v4 Oracle Parity | `validate_process_capability_oracle`, `validate_mspc_oracle`, `validate_gage_rr_oracle` (`qualityV4.test.ts`: 9/9) | **PASS** (`cap = 0`, `mspc = 4.70e-7`, `gageRr = 0`) |
+| PBIP 5-Visual Migration Fixture | `ggbi-migrator scan` + `migrate` on `sample-fixtures/sample-pbip-report/` | **PASS** (`5/5` detected & patched) |
+| GxP / FDA CSA / EMA Rev.1 Dossier | `generate_gxp_csa_traceability_report` & `generate_traceability_manifest.py` | **PASS** (`58` / `59` files hashed) |
 
 ---
 

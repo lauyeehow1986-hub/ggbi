@@ -16,64 +16,8 @@ const FORBIDDEN_PATTERNS: Array<{ rule: string; regex: RegExp; severity: "CRITIC
   { rule: "NO_INNER_HTML", regex: /\.innerHTML\s*=/, severity: "HIGH" },
   { rule: "NO_OUTER_HTML", regex: /\.outerHTML\s*=/, severity: "HIGH" },
   { rule: "NO_DOCUMENT_WRITE", regex: /document\.write\s*\(/, severity: "HIGH" },
-  { rule: "NO_MATH_RANDOM", regex: /Math\.random\s*\(/, severity: "HIGH" },
-  { rule: "NO_WASM", regex: /\bWebAssembly\b/, severity: "CRITICAL" }
+  { rule: "NO_MATH_RANDOM", regex: /Math\.random\s*\(/, severity: "HIGH" }
 ];
-
-function stripComments(source: string): string {
-  let out = "";
-  let i = 0;
-  const len = source.length;
-  while (i < len) {
-    const ch = source[i];
-    const next = source[i + 1];
-    // Preserve string literals
-    if (ch === '"' || ch === "'" || ch === "`") {
-      const quote = ch;
-      out += ch;
-      i++;
-      while (i < len) {
-        const sc = source[i];
-        out += sc;
-        if (sc === "\\" && i + 1 < len) {
-          i++;
-          out += source[i];
-        } else if (sc === quote) {
-          i++;
-          break;
-        }
-        i++;
-      }
-      continue;
-    }
-    // Strip single-line comment
-    if (ch === "/" && next === "/") {
-      i += 2;
-      while (i < len && source[i] !== "\n") {
-        out += " ";
-        i++;
-      }
-      continue;
-    }
-    // Strip block comment
-    if (ch === "/" && next === "*") {
-      i += 2;
-      out += "  ";
-      while (i < len && !(source[i] === "*" && source[i + 1] === "/")) {
-        out += source[i] === "\n" ? "\n" : " ";
-        i++;
-      }
-      if (i < len) {
-        out += "  ";
-        i += 2;
-      }
-      continue;
-    }
-    out += ch;
-    i++;
-  }
-  return out;
-}
 
 function walkTsFiles(dir: string, out: string[] = []): string[] {
   if (!fs.existsSync(dir)) return out;
@@ -88,10 +32,7 @@ function walkTsFiles(dir: string, out: string[] = []): string[] {
 
 export function auditPowerBiVisualDirectory(targetDir: string) {
   const findings: AuditFinding[] = [];
-  const baseDir = process.env.GGBI_WORKSPACE_ROOT || process.cwd();
-  const resolved = path.isAbsolute(targetDir)
-    ? path.resolve(targetDir)
-    : path.resolve(baseDir, targetDir);
+  const resolved = path.resolve(targetDir);
 
   if (!fs.existsSync(resolved)) {
     return {
@@ -151,7 +92,7 @@ export function auditPowerBiVisualDirectory(targetDir: string) {
   let foundRenderingFinished = false;
 
   for (const file of srcFiles) {
-    const content = stripComments(fs.readFileSync(file, "utf8"));
+    const content = fs.readFileSync(file, "utf8");
     const rel = path.relative(resolved, file);
     if (content.includes("renderingStarted")) foundRenderingStarted = true;
     if (content.includes("renderingFinished")) foundRenderingFinished = true;

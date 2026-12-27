@@ -1,0 +1,10 @@
+{
+  "Visual_Grammar_Theme": "语法与主题",
+  "Visual_Preset_Label": "图表预设 (26 ggplot/临床/SPC)",
+  "Visual_Repel_Engine": "ggrepel-ts 标签引擎",
+  "Visual_Clinical_Brackets": "临床统计括号",
+  "Visual_SPC_Suite": "SPC 与质量控制套件",
+  "Visual_Capability_Suite": "过程能力 (ISO 7870)",
+  "Visual_Accessible_Table_Toggle": "显示 WCAG 2.2 无障碍数据表",
+  "Visual_Hide_Accessible_Table": "隐藏 WCAG 2.2 无障碍数据表"
+}

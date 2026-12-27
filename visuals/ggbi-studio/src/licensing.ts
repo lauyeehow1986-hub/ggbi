@@ -17,7 +17,13 @@ export const PRO_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "pca_umap_biplot",
   "shap_beeswarm",
   "alluvial_mosaic",
-  "hexbin_contour"
+  "hexbin_contour",
+  "competing_risks_rmst",
+  "calibration_dca",
+  "dose_response_4pl",
+  "process_capability",
+  "multivariate_spc",
+  "gage_rr_anova"
 ]);
 
 export interface LicenseStatus {

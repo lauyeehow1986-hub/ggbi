@@ -377,6 +377,63 @@ export class InteractivityController {
     });
   }
 
+  /**
+   * Attach keyboard navigation handlers to the visual root:
+   * - Escape dismisses active tooltips (WCAG SC 1.4.13)
+   * - Arrow keys move focus across focusable `.ggbi-mark` elements (WCAG SC 2.1.1)
+   */
+  public attachKeyboardNavigation(root: HTMLElement): () => void {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        this.hideTooltip();
+        return;
+      }
+
+      const isForward = event.key === "ArrowRight" || event.key === "ArrowDown";
+      const isBackward = event.key === "ArrowLeft" || event.key === "ArrowUp";
+      if (!isForward && !isBackward) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (target && typeof target.closest === "function" && target.closest(".ggbi-a11y-table-wrap")) {
+        return;
+      }
+
+      const marks = Array.from(root.querySelectorAll<HTMLElement | SVGElement>(".ggbi-mark")).filter(
+        (el) => el.getAttribute("tabindex") !== "-1" && el.getAttribute("aria-disabled") !== "true"
+      );
+      if (marks.length === 0) {
+        return;
+      }
+
+      const active = document.activeElement;
+      const currentIndex = active
+        ? marks.findIndex((el) => el === active)
+        : -1;
+
+      let nextIndex: number;
+      if (currentIndex === -1) {
+        nextIndex = isForward ? 0 : marks.length - 1;
+      } else if (isForward) {
+        nextIndex = (currentIndex + 1) % marks.length;
+      } else {
+        nextIndex = (currentIndex - 1 + marks.length) % marks.length;
+      }
+
+      event.preventDefault();
+      const next = marks[nextIndex];
+      if (next && typeof next.focus === "function") {
+        next.focus();
+      }
+    };
+
+    root.addEventListener("keydown", onKeyDown);
+    return () => {
+      root.removeEventListener("keydown", onKeyDown);
+    };
+  }
+
   public createRenderCallbacks(onSelectionChanged: () => void): RenderChartCallbacks<ISelectionId> {
     return {
       onSelect: (selectionId: ISelectionId, multiSelect: boolean) => {

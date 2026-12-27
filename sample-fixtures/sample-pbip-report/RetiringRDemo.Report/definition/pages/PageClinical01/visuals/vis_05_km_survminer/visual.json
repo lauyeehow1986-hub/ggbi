@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "vis_05_km_survminer",
+  "visual": {
+    "visualType": "scriptVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "queryRef": "ADTTE.AVAL"
+            },
+            {
+              "queryRef": "ADTTE.Event"
+            },
+            {
+              "queryRef": "ADTTE.TRT01A"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'library(survival)\\nlibrary(survminer)\\nfit <- survfit(Surv(AVAL, Event) ~ TRT01A, data=dataset)\\nggsurvplot(fit, risk.table=TRUE, conf.int=TRUE)'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'R'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

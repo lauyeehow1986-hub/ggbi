@@ -18,7 +18,13 @@ export type GGPreset =
   | "pca_umap_biplot"
   | "shap_beeswarm"
   | "alluvial_mosaic"
-  | "hexbin_contour";
+  | "hexbin_contour"
+  | "competing_risks_rmst"
+  | "calibration_dca"
+  | "dose_response_4pl"
+  | "process_capability"
+  | "multivariate_spc"
+  | "gage_rr_anova";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -144,6 +150,62 @@ export const DEFAULT_GG_ANALYTICS_CONFIG: GGAnalyticsConfig = {
   enableBrushLasso: true
 };
 
+export interface GGClinicalV4Config {
+  competingRiskMode: "cif" | "rmst";
+  causeOfInterest: number;
+  rmstTau: number | null;
+  calibrationDcaMode: "calibration" | "dca" | "both";
+  calibrationBins: number;
+  doseResponseModel: "4pl" | "5pl";
+  doseMolarScale: number;
+}
+
+export const DEFAULT_GG_CLINICAL_V4_CONFIG: GGClinicalV4Config = {
+  competingRiskMode: "cif",
+  causeOfInterest: 1,
+  rmstTau: null,
+  calibrationDcaMode: "both",
+  calibrationBins: 10,
+  doseResponseModel: "4pl",
+  doseMolarScale: 1e-6
+};
+
+export interface GGQualityV4Config {
+  capabilityMode: "normal" | "non_normal";
+  specLsl: number | null;
+  specUsl: number | null;
+  specTarget: number | null;
+  mspcMode: "hotelling_t2" | "mewma";
+  mspcPhase1Count: number | null;
+  mspcAlpha: number;
+  mewmaR: number;
+  gageRrAlphaInt: number;
+  gageRrTolerance: number | null;
+}
+
+export const DEFAULT_GG_QUALITY_V4_CONFIG: GGQualityV4Config = {
+  capabilityMode: "normal",
+  specLsl: null,
+  specUsl: null,
+  specTarget: null,
+  mspcMode: "hotelling_t2",
+  mspcPhase1Count: null,
+  mspcAlpha: 0.05,
+  mewmaR: 0.2,
+  gageRrAlphaInt: 0.25,
+  gageRrTolerance: null
+};
+
+export interface GGAccessibilityConfig {
+  showAccessibleTableToggle: boolean;
+  locale: string;
+}
+
+export const DEFAULT_GG_ACCESSIBILITY_CONFIG: GGAccessibilityConfig = {
+  showAccessibleTableToggle: true,
+  locale: "en-US"
+};
+
 export interface GGSpec {
   preset: GGPreset;
   theme: GGThemeName;
@@ -157,8 +219,11 @@ export interface GGSpec {
   grammarSpecJson?: string;
   facet?: GGFacetConfig;
   clinical?: GGClinicalConfig;
+  clinicalV4?: GGClinicalV4Config;
   spc?: GGSpcConfig;
+  qualityV4?: GGQualityV4Config;
   analytics?: GGAnalyticsConfig;
+  accessibility?: GGAccessibilityConfig;
 }
 
 export const DEFAULT_GG_CLINICAL_CONFIG: GGClinicalConfig = {
@@ -199,8 +264,11 @@ export const DEFAULT_GG_SPEC: GGSpec = {
     scales: "fixed"
   },
   clinical: DEFAULT_GG_CLINICAL_CONFIG,
+  clinicalV4: DEFAULT_GG_CLINICAL_V4_CONFIG,
   spc: DEFAULT_GG_SPC_CONFIG,
-  analytics: DEFAULT_GG_ANALYTICS_CONFIG
+  qualityV4: DEFAULT_GG_QUALITY_V4_CONFIG,
+  analytics: DEFAULT_GG_ANALYTICS_CONFIG,
+  accessibility: DEFAULT_GG_ACCESSIBILITY_CONFIG
 };
 
 export interface GGAesMapping {

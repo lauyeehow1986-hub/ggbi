@@ -1,0 +1,9 @@
+{
+  "Visual_Grammar_Theme": "Grammatik & Design",
+  "Visual_Preset_Label": "Diagrammvorlage (26 ggplot/Klinisch/SPC)",
+  "Visual_Repel_Engine": "ggrepel-ts Beschriftungs-Engine",
+  "Visual_Clinical_Brackets": "Klinische Signifikanzklammern",
+  "Visual_SPC_Suite": "SPC- & Qualit\u00e4tsregel-Suite",
+  "Visual_Capability_Suite": "Prozessf\u00e4higkeit (ISO 7870)",
+  "Visual_Accessible_Table_Toggle": "Barrierefreie WCAG-2.2-Datentabelle anzeigen"
+}

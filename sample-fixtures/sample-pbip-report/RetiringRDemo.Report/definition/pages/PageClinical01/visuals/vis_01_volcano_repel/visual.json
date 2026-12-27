@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "vis_01_volcano_repel",
+  "visual": {
+    "visualType": "scriptVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "queryRef": "Genes.Log2FC"
+            },
+            {
+              "queryRef": "Genes.NegLog10P"
+            },
+            {
+              "queryRef": "Genes.GeneSymbol"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'library(ggplot2)\\nlibrary(ggrepel)\\nggplot(dataset, aes(Log2FC, NegLog10P, label=GeneSymbol)) + geom_point() + geom_text_repel(max.overlaps=10) + theme_minimal()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'R'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

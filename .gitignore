@@ -4,6 +4,8 @@ dist/
 datasets/
 *.pbiviz
 *.pbix
+__pycache__/
+*.pyc
 .agents/plugins/ggbi/mcp_config.json
 .DS_Store
 Thumbs.db

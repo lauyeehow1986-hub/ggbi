@@ -1,21 +1,25 @@
-# `ggbi-mcp-server` v2.0 (10-Tool TypeScript Stdio MCP Server)
+# `ggbi-mcp-server` v3.0 (15-Tool TypeScript Stdio MCP Server)
 
-Provides deterministic mathematical oracles, `ggrepel-ts` layout benchmarks, PBIP/PBIR R-visual migration scanners, Power BI `capabilities.json` generators, and Microsoft PBI Certification static auditors to **Antigravity IDE (Orchestrator Neon High)**.
+Provides deterministic mathematical oracles across **all 26 presets**, `ggrepel-ts` layout benchmarks, PBIP/PBIR R-visual migration scanners, GxP/CSA SHA-256 traceability generators, Power BI `capabilities.json` generators, and Microsoft PBI Certification static auditors to **Antigravity IDE (Orchestrator Neon High)**.
 
 ## Setup
 ```bash
-npm install
-npm run build
+npm install && npm run build
 ```
 
-## 10 Tools Exposed
-1. `simulate_ggrepel_layout` — Runs CSP-safe TypeScript `ggrepel-ts` solver (overlaps, clipped leader lines, ms latency).
-2. `validate_statistical_oracle` — Core oracle: Spiegelhalter Funnel, Kaplan-Meier + Greenwood CI, Bland-Altman LoA, Gaussian KDE `nrd0`.
-3. `validate_clinical_biostats_oracle` — **NEW (Track 1)**: Sun & Xu (2014) Fast $O(N \log N)$ DeLong ROC AUC + 95% CI + correlated two-model p-value + Youden $J$; Welch $t$-test; tie-corrected Mann-Whitney/Wilcoxon; Kruskal-Wallis $H$ + $\varepsilon^2$; Benjamini-Hochberg FDR & Holm `p.adjust`.
-4. `validate_spc_engine_oracle` — **NEW (Track 2)**: XmR (I-MR), Laney $p'$, Laney $u'$, EWMA (time-varying limits), Tabular CUSUM (strict `> h`), 8 Nelson Rules, Anhøj Run-Chart Rules (`qicharts2`), and NHS Making Data Count variation/assurance icons.
-5. `generate_powerbi_capabilities` — Generates certification-ready 20-preset API v5.10+ `capabilities.json` (`privileges: []`, `filterState`, `dataReductionCustomization`, modern tooltips).
-6. `audit_powerbi_certification` — Statically scans TypeScript visual folders for Microsoft certification blockers.
-7. `analyze_r_ggplot_migration` — Maps R scripts (`ggplot2`, `ggrepel`, `qicharts2`, `NHSRplotthedots`, `pROC`, `ggpubr`, `survminer`, `ComplexHeatmap`, `ComplexUpset`, `ggcorrplot`, `shapviz`) to exact `ggBI` v3 presets.
-8. `scan_pbip_r_visuals` — **NEW (Track 3)**: Recursively scans a Power BI Project (`.pbip`/PBIR or legacy `report.json`) directory for retiring `scriptVisual` (R) and `pythonVisual` definitions and extracts their scripts & bound fields.
-9. `generate_pbir_ggbi_migration_patch` — **NEW (Track 3)**: Emits a schema-compliant PBIR `visual.json` patch replacing a retiring R visual with `ggBI Studio`.
-10. `list_ggbi_presets` — Lists all 20 `ggBI` presets across Core, Clinical/Biostats, SPC, and General Analytics tracks.
+## 15 Tools Exposed
+1. `simulate_ggrepel_layout`
+2. `validate_statistical_oracle` (Spiegelhalter Funnel, KM, Bland-Altman, KDE `nrd0`)
+3. `validate_clinical_biostats_oracle` (Fast DeLong ROC + Youden, Welch t, Mann-Whitney, Kruskal-Wallis, BH/Holm)
+4. `validate_clinical_v4_oracle` (**NEW**: Aalen-Johansen CIF, RMST, Calibration+DCA, 4PL Dose-Response)
+5. `validate_spc_engine_oracle` (XmR, Laney p'/u', EWMA, CUSUM, 8 Nelson, Anhøj, NHS MDC)
+6. `validate_process_capability_oracle` (**NEW**: Normal $C_p/C_{pk}/P_p/P_{pk}/C_{pm}$, Box-Cox, Clements percentile)
+7. `validate_mspc_oracle` (**NEW**: Hotelling $T^2$ Phase I/II + MYT decomposition, MEWMA)
+8. `validate_gage_rr_oracle` (**NEW**: Crossed Two-Way ANOVA Gage R&R + AIAG `ndc`)
+9. `generate_powerbi_capabilities` (26-preset API v5.10+ schema with `drilldown` & `filterState`)
+10. `audit_powerbi_certification`
+11. `analyze_r_ggplot_migration`
+12. `scan_pbip_r_visuals`
+13. `generate_pbir_ggbi_migration_patch`
+14. `generate_gxp_csa_traceability_report` (**NEW**: SHA-256 GxP/FDA CSA/EMA Rev.1 qualification manifest)
+15. `list_ggbi_presets` (all 26 presets)
