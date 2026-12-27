@@ -903,6 +903,7 @@
   "supportsHighlight": true,
   "supportsKeyboardFocus": true,
   "supportsLandingPage": true,
+  "supportsMultiVisualSelection": true,
   "tooltips": {
     "supportedTypes": {
       "default": true,

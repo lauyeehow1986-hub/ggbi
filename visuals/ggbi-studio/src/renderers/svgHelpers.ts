@@ -83,6 +83,67 @@ export function formatNum(value: number | null | undefined, maxDecimals = 2): st
   return value.toFixed(maxDecimals).replace(/\.?0+$/, "");
 }
 
+/**
+ * Pure TypeScript, CSP-safe formatter for common Power BI semantic-model format strings.
+ * Handles currency symbols ($, £, €, ¥, S$), percentages (%), thousands grouping (#,##0),
+ * explicit decimal precision (0.00), and scientific notation (E+00).
+ */
+export function formatPbiValue(
+  value: number | null | undefined,
+  formatString?: string,
+  maxDecimals = 2
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return "—";
+  }
+  const fmt = typeof formatString === "string" ? formatString.trim() : "";
+  if (fmt.length === 0) {
+    return formatNum(value, maxDecimals);
+  }
+  // Use the positive section of multi-section Power BI format strings (pos;neg;zero)
+  const primary = fmt.split(";")[0] ?? fmt;
+  // Strip quoted literal segments only for pattern analysis while detecting currency
+  const isPercent = /%/.test(primary);
+  const isScientific = /[eE][+-]?0+/.test(primary);
+  const useGrouping = /#,#|0,0|#,##0/.test(primary);
+  const decMatch = /\.([0#]+)/.exec(primary);
+  const decimals = decMatch ? Math.min(8, decMatch[1].length) : 0;
+
+  let prefix = "";
+  let suffix = "";
+  if (/S\$/.test(primary)) {
+    prefix = "S$";
+  } else if (/\$/.test(primary)) {
+    prefix = "$";
+  } else if (/£/.test(primary)) {
+    prefix = "£";
+  } else if (/€/.test(primary)) {
+    prefix = "€";
+  } else if (/¥/.test(primary)) {
+    prefix = "¥";
+  }
+  if (isPercent) {
+    suffix = "%";
+  }
+
+  const scaled = isPercent ? value * 100 : value;
+  const sign = scaled < 0 ? "-" : "";
+  const absScaled = Math.abs(scaled);
+
+  if (isScientific) {
+    return `${sign}${prefix}${absScaled.toExponential(Math.max(1, decimals))}${suffix}`;
+  }
+
+  const numStr = useGrouping
+    ? absScaled.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      })
+    : absScaled.toFixed(decimals);
+
+  return `${sign}${prefix}${numStr}${suffix}`;
+}
+
 export function formatPValue(p: number | null | undefined): string {
   if (p === null || p === undefined || !Number.isFinite(p)) {
     return "—";
@@ -291,12 +352,11 @@ export function attachMarkInteractivity<TSelectionId>(
     applyOpacity = true
   } = options;
 
-  el.setAttribute("tabindex", "0");
+  const allowInteractions = callbacks.allowInteractions !== false;
   el.setAttribute("role", "graphics-symbol");
   el.setAttribute("aria-label", ariaLabel);
   el.setAttribute("data-row-index", String(rowIndex));
   el.setAttribute("class", `${el.getAttribute("class") ?? ""} ggbi-mark`.trim());
-  el.style.cursor = "pointer";
 
   const selected = isRowSelected(callbacks, selectionId);
   if (applyOpacity) {
@@ -314,28 +374,33 @@ export function attachMarkInteractivity<TSelectionId>(
     el.setAttribute("stroke-width", String(Math.max(2, Number.isFinite(prevWidth) ? prevWidth + 1 : 2)));
   }
 
-  el.addEventListener("click", (evt: Event) => {
-    evt.stopPropagation();
-    const me = evt as MouseEvent;
-    const multi = Boolean(me.ctrlKey || me.metaKey || me.shiftKey);
-    callbacks.onSelect(selectionId, multi);
-  });
+  if (allowInteractions) {
+    el.setAttribute("tabindex", "0");
+    el.style.cursor = "pointer";
 
-  el.addEventListener("keydown", (evt: Event) => {
-    const ke = evt as KeyboardEvent;
-    if (ke.key === "Enter" || ke.key === " ") {
-      ke.preventDefault();
-      ke.stopPropagation();
-      const multi = Boolean(ke.ctrlKey || ke.metaKey || ke.shiftKey);
+    el.addEventListener("click", (evt: Event) => {
+      evt.stopPropagation();
+      const me = evt as MouseEvent;
+      const multi = Boolean(me.ctrlKey || me.metaKey || me.shiftKey);
       callbacks.onSelect(selectionId, multi);
-    }
-  });
+    });
 
-  el.addEventListener("contextmenu", (evt: Event) => {
-    evt.preventDefault();
-    evt.stopPropagation();
-    callbacks.onContextMenu(selectionId, getEventPoint(evt));
-  });
+    el.addEventListener("keydown", (evt: Event) => {
+      const ke = evt as KeyboardEvent;
+      if (ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        ke.stopPropagation();
+        const multi = Boolean(ke.ctrlKey || ke.metaKey || ke.shiftKey);
+        callbacks.onSelect(selectionId, multi);
+      }
+    });
+
+    el.addEventListener("contextmenu", (evt: Event) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      callbacks.onContextMenu(selectionId, getEventPoint(evt));
+    });
+  }
 
   el.addEventListener("pointerenter", (evt: Event) => {
     callbacks.onTooltipShow(tooltip, getEventPoint(evt));

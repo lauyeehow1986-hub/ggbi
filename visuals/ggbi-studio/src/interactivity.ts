@@ -1,4 +1,4 @@
-import type { HighContrastPalette } from "@ggbi/core";
+import type { GGPreset, HighContrastPalette } from "@ggbi/core";
 import powerbi from "powerbi-visuals-api";
 
 import ISelectionId = powerbi.extensibility.ISelectionId;
@@ -8,6 +8,35 @@ import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 
 const FILTER_ACTION_MERGE = 0 as powerbi.FilterAction;
 const FILTER_ACTION_REMOVE = 1 as powerbi.FilterAction;
+
+const PRESET_FIELD_HINTS: Record<GGPreset, string> = {
+  scatter_repel: "X (numeric), Y (numeric), optional Color, Size, Repel Label, Label Priority.",
+  funnel_spiegelhalter: "Y (numerator / events), Y2 (denominator / expected), optional Repel Label.",
+  funnel_conversion: "X (stage), Y (count), optional Color.",
+  heatmap_clustered: "X (column), Y (numeric value), Color or Repel Label (row).",
+  raincloud: "X (group), Y (numeric value), optional Color.",
+  ridgeline: "X (group), Y (numeric value), optional Color.",
+  violin_beeswarm: "X (group), Y (numeric value), optional Color.",
+  kaplan_meier: "X (time), Y (event 0/1), optional Color (stratum).",
+  forest_plot: "X or Repel Label (study), Y (effect size), Y2 (standard error).",
+  bland_altman: "Y (method A), Y2 (method B), optional X (category for dumbbell / slopegraph).",
+  significance_brackets: "X (group), Y (numeric value), optional Color, Facet Row/Col.",
+  oncology_waterfall_swimmer: "X (subject), Y (% change), optional Y2 (duration), Color (response).",
+  roc_delong: "X (score A), Y (binary outcome 0/1), optional Y2 (score B), Color (model).",
+  upset_plot: "X or Repel Label (item), Color (set name).",
+  spc_control_suite: "X (time / subgroup), Y (value / numerator), optional Y2 (denominator / subgroup size).",
+  corrplot_clustered: "X (variable), Y (numeric value), Repel Label (observation ID).",
+  pca_umap_biplot: "X (PC1 / UMAP1), Y (PC2 / UMAP2), optional Color (group), Repel Label.",
+  shap_beeswarm: "X (feature), Y (SHAP value), optional Color (feature value), Repel Label (row ID).",
+  alluvial_mosaic: "X (source / axis 1), Y (weight), Color (target / axis 2).",
+  hexbin_contour: "X (numeric), Y (numeric).",
+  competing_risks_rmst: "X (time), Y (status 0/1/2), optional Color (arm).",
+  calibration_dca: "X (predicted probability), Y (observed outcome 0/1), optional Color (model).",
+  dose_response_4pl: "X (dose / concentration), Y (response), optional Color (compound).",
+  process_capability: "Y (measurement), optional X (order / subgroup), configure LSL/USL in Format Pane.",
+  multivariate_spc: "X (observation / time), Y (value), Color (variable name).",
+  gage_rr_anova: "X (part), Y (measurement), Color (operator)."
+};
 
 export interface CrossFilterPayload {
   target: { table: string; column: string };
@@ -36,6 +65,7 @@ export interface RenderChartCallbacks<TSelectionId = unknown> {
   onTooltipHide: () => void;
   isSelected?: (selectionId: TSelectionId) => boolean;
   hasActiveSelection?: () => boolean;
+  allowInteractions?: boolean;
 }
 
 function getSelectionKey(selectionId: ISelectionId): string | null {
@@ -71,6 +101,7 @@ export class InteractivityController {
   private readonly host?: IVisualHost;
   private crossFilterResolver?: CrossFilterResolver;
   private hasAppliedJsonFilter = false;
+  private allowInteractions = true;
   private selectedIds: ISelectionId[] = [];
   private selectedKeys: Set<string> = new Set<string>();
   private selectionVersion = 0;
@@ -83,6 +114,14 @@ export class InteractivityController {
     this.selectionManager = selectionManager;
     this.tooltipService = tooltipService;
     this.host = host;
+  }
+
+  public setAllowInteractions(allowed: boolean): void {
+    this.allowInteractions = Boolean(allowed);
+  }
+
+  public isInteractionAllowed(): boolean {
+    return this.allowInteractions;
   }
 
   public setCrossFilterResolver(resolver: CrossFilterResolver): void {
@@ -176,6 +215,9 @@ export class InteractivityController {
     multiSelect: boolean,
     onSelectionChanged: () => void
   ): void {
+    if (!this.allowInteractions) {
+      return;
+    }
     const version = ++this.selectionVersion;
     // Optimistically update local selection state for crisp UI feedback.
     if (multiSelect) {
@@ -225,6 +267,9 @@ export class InteractivityController {
     multiSelect: boolean,
     onSelectionChanged: () => void
   ): void {
+    if (!this.allowInteractions) {
+      return;
+    }
     const version = ++this.selectionVersion;
     if (selectionIds.length === 0) {
       this.clear(onSelectionChanged);
@@ -280,6 +325,9 @@ export class InteractivityController {
   }
 
   public clear(onSelectionChanged: () => void): void {
+    if (!this.allowInteractions) {
+      return;
+    }
     const version = ++this.selectionVersion;
     this.selectedIds = [];
     this.selectedKeys.clear();
@@ -309,6 +357,9 @@ export class InteractivityController {
     selectionId: ISelectionId | null,
     point: { x: number; y: number }
   ): void {
+    if (!this.allowInteractions) {
+      return;
+    }
     if (typeof this.selectionManager.showContextMenu !== "function") {
       return;
     }
@@ -458,11 +509,16 @@ export class InteractivityController {
         this.hideTooltip();
       },
       isSelected: (selectionId: ISelectionId) => this.isSelected(selectionId),
-      hasActiveSelection: () => this.hasActiveSelection()
+      hasActiveSelection: () => this.hasActiveSelection(),
+      allowInteractions: this.allowInteractions
     };
   }
 
-  public renderLandingPage(container: HTMLElement, highContrast?: HighContrastPalette): void {
+  public renderLandingPage(
+    container: HTMLElement,
+    highContrast?: HighContrastPalette,
+    activePreset?: GGPreset
+  ): void {
     while (container.firstChild) {
       container.removeChild(container.firstChild);
     }
@@ -493,6 +549,18 @@ export class InteractivityController {
 
     panel.appendChild(title);
     panel.appendChild(body);
+
+    const hintText = activePreset ? PRESET_FIELD_HINTS[activePreset] : undefined;
+    if (activePreset && hintText) {
+      const hint = document.createElement("p");
+      hint.className = "ggbi-landing-hint";
+      hint.textContent = `Preset "${activePreset}" fields: ${hintText}`;
+      if (isHc && highContrast) {
+        hint.style.color = highContrast.foregroundNeutralSecondary ?? highContrast.foreground;
+      }
+      panel.appendChild(hint);
+    }
+
     container.appendChild(panel);
   }
 

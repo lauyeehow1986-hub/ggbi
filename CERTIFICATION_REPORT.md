@@ -1,6 +1,6 @@
 # `ggBI Studio` Microsoft Power BI Certification Report
 
-**Status:** **READY FOR PARTNER CENTER PACKAGING & SUBMISSION** *(automated engineering & security gates passed; publisher-provided AppSource marketing assets listed below)*
+**Status:** **READY FOR PARTNER CENTER PACKAGING & SUBMISSION** *(automated engineering & security gates passed; publisher-provided AppSource manual steps documented in [APPSOURCE_SUBMISSION_GUIDE.md](APPSOURCE_SUBMISSION_GUIDE.md))*
 
 ## Visual Metadata
 | Field | Value |
@@ -8,15 +8,33 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `4.0.0.0` |
-| Power BI Visuals API | `5.10.0` *(dev dependency `5.11.2`)* |
+| Version | `4.1.0.0` |
+| Power BI Visuals API | `5.11.0` *(dev dependency `~5.11.2`, 0 mismatch warnings)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.0.0.0.pbiviz` (**171,302 bytes**) |
-| SHA-256 | `6274FE3D9B1AE9610851CDC8652F0EB98200D6B738199B4DC812C4C8CD8FDDE6` |
-| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`59` files, aggregate SHA-256 `4933ecd1c35379fc894d51b455e2aed104e9b064353f2c1537f3e4622075b53a`) |
-| Live Power BI Verification | **`29 / 29` pages verified** in `datasets/ggBI_StressTest.pbix` (`27` tables, `1,223,597` bytes; `v4.0.0.0` polished build re-imported & inspected) |
-| Scope | Full **26-Preset Enterprise Suite** (Core 10 + Clinical v3/v4 11–14, 21–23 + SPC/Quality v3/v4 15, 24–26 + Analytics 16–20; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM) |
+| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 26 presets unlocked, zero IAP popups) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.1.0.0.pbiviz` (**173,446 bytes**) |
+| SHA-256 | `905638D4F6D45D4159823C362C1B74818A3EBB12F839E9AE14552974C2E49E15` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`60` files, aggregate SHA-256 `b74cbc06f1dcf4b5768623d2af7f0d2eeff08f3ea1141fac6d2e2760a3bdf19b`) |
+| Live Power BI Verification | **`29 / 29` pages verified** in `datasets/ggBI_StressTest.pbix` (`27` tables, `1,223,597` bytes; Power BI Service & PDF/PPTX QA in manual checklist) |
+| Scope | Full **26-Preset Enterprise Suite** (Core 10 + Clinical v3/v4 11–14, 21–23 + SPC/Quality v3/v4 15, 24–26 + Analytics 16–20; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+
+---
+
+## `v4.1.0.0` AppSource Certification Hardening Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| `hostCapabilities.allowInteractions` | Guarded selection, `d3-brush`, context menu, canvas clear, and a11y table toggle | **PASS** (`Allow Interactions` `pbiviz` warning cleared!) |
+| `VisualUpdateType.Data` Fast Path | Skips `mapDataViewToRows()` on resize/style-only updates | **PASS** |
+| Contextual Format Pane | `applyPresetVisibility()` hides irrelevant cards per active preset | **PASS** |
+| 6-Locale Card Titles & `supportsMultiVisualSelection` | `14` keys across 6 `resources.resjson` locales + `applyLocalization()` | **PASS** |
+| Dynamic Format Strings | Pure-TS CSP-safe `formatPbiValue()` (`$`, `£`, `€`, `¥`, `S$`, `%`, `#,##0`, `E+00`) | **PASS** |
+| AppSource Legal & Store Assets | `docs/privacy.html`, `docs/eula.html`, `appsource-assets/logo-300x300.png`, 5× `1366×768` PNGs `< 300 KB` | **PASS** |
+| Strict TypeScript & ESLint | `npm run typecheck` (all 8 workspaces) + `npm run lint` (`--max-warnings=0`) | **PASS** (0 errors, 0 warnings) |
+| Independent CRAN R + NIST Parity | `cran.golden.parity.test.ts` (R 4.5.2, incl. `stats::bw.nrd0` type-7 fix) | **PASS** (`10/10` `< 1e-6`) |
+| `ggbi-mcp` v4.0 (16 tools) + Kit Check | `node scripts/smoke-test-mcp.mjs` + `python scripts/verify_kit.py` | **PASS** (`0` issues, `55` paths) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `173,446` bytes; `apiVersion` mismatch & `Allow Interactions` warnings cleared!) |
 
 ---
 

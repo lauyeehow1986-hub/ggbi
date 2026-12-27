@@ -6,5 +6,11 @@
   "Visual_SPC_Suite": "SPC 与质量控制套件",
   "Visual_Capability_Suite": "过程能力 (ISO 7870)",
   "Visual_Accessible_Table_Toggle": "显示 WCAG 2.2 无障碍数据表",
-  "Visual_Hide_Accessible_Table": "隐藏 WCAG 2.2 无障碍数据表"
+  "Visual_Hide_Accessible_Table": "隐藏 WCAG 2.2 无障碍数据表",
+  "Visual_Stats_Transforms": "统计变换",
+  "Visual_Facet_Layout": "分面布局",
+  "Visual_Clinical_V4": "临床与生物统计 v4（合规）",
+  "Visual_Analytics_Interactivity": "分析与交互",
+  "Visual_Accessibility": "无障碍 (WCAG 2.2 AA)",
+  "Visual_Data_Reduction": "数据缩减与 Canvas2D"
 }

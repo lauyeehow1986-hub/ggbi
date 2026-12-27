@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ggBI Studio for Power BI</title>
+  <meta name="description" content="Privacy Policy for ggBI Studio Power BI Custom Visual: zero external network requests (privileges: []), zero telemetry, zero data collection." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="ggBI Studio Home">
+        <span class="brand-mark" aria-hidden="true">gg</span>
+        <span class="brand-text">ggBI <strong>Studio</strong></span>
+        <span class="version-pill">v4.1.0</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="index.html">Showcase</a>
+        <a href="privacy.html" aria-current="page">Privacy Policy</a>
+        <a href="eula.html">EULA &amp; License</a>
+        <a href="https://github.com/lauyeehow1986-hub/ggbi" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 820px; padding: 48px 24px 72px;">
+    <h1>Privacy Policy — ggBI Studio</h1>
+    <p><strong>Effective Date:</strong> December 27, 2026 &nbsp;·&nbsp; <strong>Applies to:</strong> <code>ggBI Studio (Grammar of Graphics + ggrepel)</code> Power BI Custom Visual (<code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF</code>)</p>
+
+    <h2>1. Zero Data Collection &amp; Zero Network Access</h2>
+    <p>
+      <code>ggBI Studio</code> is engineered with empty external privileges (<code>"privileges": []</code> in <code>capabilities.json</code>) and executes <strong>100% locally inside Microsoft Power BI's sandboxed iframe</strong>.
+    </p>
+    <ul>
+      <li>We do <strong>not</strong> collect, transmit, store, sell, or share any report data, user identifiers, telemetry, analytics, or metadata.</li>
+      <li>The visual contains <strong>zero</strong> calls to <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code>, <code>navigator.sendBeacon</code>, <code>EventSource</code>, external CDNs, fonts, or third-party APIs.</li>
+      <li>Every statistical computation (including survival analysis, ROC, SPC, capability, PCA/UMAP, and label layout) runs purely in TypeScript inside the host Power BI browser process.</li>
+    </ul>
+
+    <h2>2. Cookies, Local Storage &amp; Cross-Filtering</h2>
+    <p>
+      <code>ggBI Studio</code> does not set cookies, use <code>localStorage</code>/<code>sessionStorage</code>, or fingerprint browsers. Cross-filtering, selection state, and bookmark persistence are handled strictly through Microsoft Power BI's native host APIs (<code>ISelectionManager</code> and <code>applyJsonFilter</code>).
+    </p>
+
+    <h2>3. Regulated &amp; Enterprise Use (Healthcare, Pharma, Finance)</h2>
+    <p>
+      Because no data ever leaves the Microsoft Power BI host boundary, <code>ggBI Studio</code> introduces no external data processor or sub-processor. Organizations operating under HIPAA, GDPR, PDPA, or GxP/FDA CSA remain fully responsible for their own Power BI tenant controls and validation procedures (see the repository's <code>gxp-csa-dossier/</code> qualification template).
+    </p>
+
+    <h2>4. Third-Party Showcase Website</h2>
+    <p>
+      This documentation site (<code>lauyeehow1986-hub.github.io/ggbi</code>) is hosted statically on GitHub Pages with no custom analytics scripts or advertising trackers.
+    </p>
+
+    <h2>5. Contact &amp; Updates</h2>
+    <p>
+      Privacy questions or security disclosures may be submitted via GitHub Issues:
+      <a href="https://github.com/lauyeehow1986-hub/ggbi/issues" target="_blank" rel="noopener noreferrer">https://github.com/lauyeehow1986-hub/ggbi/issues</a>.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>MIT License © 2026 <a href="https://github.com/lauyeehow1986-hub" target="_blank" rel="noopener noreferrer">lauyeehow1986-hub</a></span>
+      <span><a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="eula.html">EULA &amp; License</a></span>
+    </div>
+  </footer>
+</body>
+</html>

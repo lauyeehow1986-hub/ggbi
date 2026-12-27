@@ -1,6 +1,6 @@
 {
   "name": "ggbi-studio-visual",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "ggBI Studio — Native TypeScript Grammar-of-Graphics & ggrepel-ts Power BI Custom Visual",
   "scripts": {
     "pbiviz": "pbiviz",

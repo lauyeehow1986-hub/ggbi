@@ -6,5 +6,11 @@
   "Visual_SPC_Suite": "SPC- & Qualitätsregelungs-Suite",
   "Visual_Capability_Suite": "Prozessfähigkeit (ISO 7870)",
   "Visual_Accessible_Table_Toggle": "Barrierefreie WCAG-2.2-Datentabelle anzeigen",
-  "Visual_Hide_Accessible_Table": "Barrierefreie WCAG-2.2-Datentabelle ausblenden"
+  "Visual_Hide_Accessible_Table": "Barrierefreie WCAG-2.2-Datentabelle ausblenden",
+  "Visual_Stats_Transforms": "Statistische Transformationen",
+  "Visual_Facet_Layout": "Facetten-Layout",
+  "Visual_Clinical_V4": "Klinik & Biostatistik v4 (Reguliert)",
+  "Visual_Analytics_Interactivity": "Analysen & Interaktivität",
+  "Visual_Accessibility": "Barrierefreiheit (WCAG 2.2 AA)",
+  "Visual_Data_Reduction": "Datenreduktion & Canvas2D"
 }

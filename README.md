@@ -3,7 +3,7 @@
 **Pure TypeScript Grammar-of-Graphics & `ggrepel-ts` Power BI Custom Visual Suite**  
 Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — zero R, zero Python, zero network calls (`privileges: []`).
 
-[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.1)
+[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.1.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009E73.svg)](LICENSE)
 [![Power BI API](https://img.shields.io/badge/Power%20BI%20API-v5.10-F2C811?logo=powerbi&logoColor=000)](visuals/ggbi-studio/pbiviz.json)
 [![Privileges](https://img.shields.io/badge/privileges-%5B%5D%20Zero%20Network-10b981)](CERTIFICATION_REPORT.md)
@@ -12,11 +12,12 @@ Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — 
 
 ---
 
-## Downloads (Release `v4.0.1` — Full 26-Preset Enterprise & Regulated Suite)
+## Downloads (Release `v4.1.0` — AppSource Certification-Hardened 26-Preset Suite)
 
-- **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/) *(31 live Power BI Desktop screenshots)*
-- **Power BI Custom Visual (`.pbiviz` v4.0.1.0):** [Download `ggBIStudio...4.0.1.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.1) *(171,295 B — SHA-256 `198909F895B6ABA88AEC62FBF077894DF8955556721BED7E799E0AC4A28E0551`; all **26 presets**: Core 10 + Clinical v3/v4 + SPC/Quality v3/v4 + Analytics; WCAG 2.2 AA table toggle; 6 locales; CRAN R `stats::bw.nrd0` type-7 quartile parity fix & CDISC ARD (`cards`/`cardx`) mapper; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
-- **29-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.1) *(all 26 presets + 27 open-source/synthetic non-PHI tables preloaded)*
+- **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/) *(31 live Power BI Desktop screenshots · [Privacy Policy](https://lauyeehow1986-hub.github.io/ggbi/privacy.html) · [EULA](https://lauyeehow1986-hub.github.io/ggbi/eula.html))*
+- **Power BI Custom Visual (`.pbiviz` v4.1.0.0):** [Download `ggBIStudio...4.1.0.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.1.0) *(173,446 B — SHA-256 `905638D4F6D45D4159823C362C1B74818A3EBB12F839E9AE14552974C2E49E15`; 100% Free MIT Community Edition; `apiVersion: 5.11.0`; `hostCapabilities.allowInteractions` & `VisualUpdateType.Data` caching; contextual Format Pane; dynamic format strings; 6-locale card titles; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
+- **29-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.1.0) *(all 26 presets + 27 open-source/synthetic non-PHI tables preloaded)*
+- **AppSource Submission Guide:** [APPSOURCE_SUBMISSION_GUIDE.md](APPSOURCE_SUBMISSION_GUIDE.md) *(with `appsource-assets/logo-300x300.png` & 5× `1366×768` PNG screenshots)*
 
 ---
 
@@ -76,7 +77,7 @@ Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_T
 
 ## 5-Step Install in Power BI Desktop
 
-1. Download `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.0.1.0.pbiviz` from the [v4.0.1 Release](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.0.1).
+1. Download `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.1.0.0.pbiviz` from the [v4.1.0 Release](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v4.1.0).
 2. Open **Power BI Desktop**.
 3. In the **Visualizations** pane, select **`...`** → **Import a visual from a file** → confirm **Import**.
 4. Drag fields into `X`, `Y`, `Y2`, `Color`, `Size`, `Repel Label`, `Label Priority`, `Facet Row`, `Facet Column`, and `Tooltips`.

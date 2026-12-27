@@ -1,13 +1,13 @@
 {
-  "generatedUtc": "2026-12-27T14:42:42.605132+00:00",
+  "generatedUtc": "2026-12-27T15:54:13.944422+00:00",
   "product": "ggBI Studio v4",
-  "aggregateSourceSha256": "459247d2db9864e07a31727ae5a44faec1c1c175804658e45802d34164e382d1",
-  "fileCount": 59,
+  "aggregateSourceSha256": "b74cbc06f1dcf4b5768623d2af7f0d2eeff08f3ea1141fac6d2e2760a3bdf19b",
+  "fileCount": 60,
   "files": [
     {
       "file": "capabilities.json",
-      "sha256": "99f3223684851a6f81f51d542d221a764dcd8b4743aab0c9035c13505ed55e19",
-      "bytes": 23173
+      "sha256": "43e96181abe5257e7a1014ae05adb49f1e0d6cd26447af3bfefc7520b9ddcc29",
+      "bytes": 23213
     },
     {
       "file": "eslint.config.mjs",
@@ -16,12 +16,12 @@
     },
     {
       "file": "package.json",
-      "sha256": "830829b5fcca7e6ad7c457b8a321eb9d1d33ff94285da182ed1f2d012e48e91e",
+      "sha256": "4a0f000b9bff134b5e007319a2da8502fbbdf3eaabdc6409ae92f576131eab1e",
       "bytes": 1782
     },
     {
       "file": "pbiviz.json",
-      "sha256": "ca5ee0df4e80b40e59dd5c4b1da826e9b3d37c027dd3e5c4acfc72dcc0900d63",
+      "sha256": "3bbdeefe623acb359cc697830761ac706893556357b14c6f9a90b244ee4c84c4",
       "bytes": 937
     },
     {
@@ -31,18 +31,18 @@
     },
     {
       "file": "src\\dataMapper.ts",
-      "sha256": "32f6aadf8343e62cc731cd9cf5ced4644d4c3f1d4944b72fbbe4facf9b4c7f51",
-      "bytes": 12326
+      "sha256": "9133d069e7f9baf39d6adef2f64404480b4228e989f9b2cebdcbc2f3c5d3f0b5",
+      "bytes": 13030
     },
     {
       "file": "src\\interactivity.ts",
-      "sha256": "2c73712e7e2d7879ccf602ade1f7fab6c7937aea67fd2a471f0c8cb007d325fd",
-      "bytes": 15610
+      "sha256": "783d87a046cacae7716a190d0d9ca85a778f5c85f209443088001bfd310c2a1c",
+      "bytes": 18875
     },
     {
       "file": "src\\licensing.ts",
-      "sha256": "5e308dc392c7d704534d2d6a5adae4a760967d181d4f3d060a46629b0fcc2521",
-      "bytes": 2847
+      "sha256": "3851d5b9e78ae30315c8a8ab812dbe8c3d30e5fe14e1247cea03a4d993ece406",
+      "bytes": 3091
     },
     {
       "file": "src\\renderers\\alluvialMosaic.ts",
@@ -56,8 +56,8 @@
     },
     {
       "file": "src\\renderers\\brushLasso.ts",
-      "sha256": "31d4ea9d33e4d681d2b863f6d4552cbe2d8833bc1ccfe66abbdd1f8b4ff051ac",
-      "bytes": 3816
+      "sha256": "0185a47fbb453a49ce8cec7b4994ce614c1d24a98a4b948866e4f8f0e5648ee2",
+      "bytes": 3981
     },
     {
       "file": "src\\renderers\\calibrationDca.ts",
@@ -116,8 +116,8 @@
     },
     {
       "file": "src\\renderers\\index.ts",
-      "sha256": "43ac53d97a01969505ded408bfc36c71869397d0e40063ce4c6c3b1208580190",
-      "bytes": 14296
+      "sha256": "915784fa693ebd5a767abede5a98f3e19410a7bfb6217ce005bc1d33a6b6408b",
+      "bytes": 14441
     },
     {
       "file": "src\\renderers\\kaplanMeier.ts",
@@ -186,13 +186,13 @@
     },
     {
       "file": "src\\renderers\\svgHelpers.ts",
-      "sha256": "2c507dec515291cccb0dca449e8791a125280b9847dc28355edc3f6e89221073",
-      "bytes": 24087
+      "sha256": "4ab36ac2ea8211caad1c305c0ea96d26cdb04cf835260b24d11dc454bb0ec099",
+      "bytes": 26237
     },
     {
       "file": "src\\renderers\\types.ts",
-      "sha256": "0b88915f54266fa03ac1ef39428849d074f130b2990048c3e1856d901c2673c1",
-      "bytes": 2636
+      "sha256": "e9d1b2bc114e7e6f7ed57e6edf14e15e791fb788cd6eb56eb0328e7c92fb2842",
+      "bytes": 2871
     },
     {
       "file": "src\\renderers\\upsetPlot.ts",
@@ -206,43 +206,43 @@
     },
     {
       "file": "src\\settings.ts",
-      "sha256": "0ff784f6b516696d981ca554b9b9b73c0f3b96b4a7443424481435f2204941f5",
-      "bytes": 38034
+      "sha256": "45f328ac5959a8ef021605bbfa9086c76b3d4fd8d9476e74f8f6b91f9c51e8e4",
+      "bytes": 42306
     },
     {
       "file": "src\\visual.ts",
-      "sha256": "ab6703df2254f419c17160485a7db01c87d58926fb83158ba71073fec423c2c0",
-      "bytes": 10591
+      "sha256": "27d92af149cf5cc0f6930934b886ffbc49cf6e0e89a0147437efd1c254c332df",
+      "bytes": 12838
     },
     {
       "file": "stringResources\\de-DE\\resources.resjson",
-      "sha256": "5890a10ab949ab2efca7ad3846d5171c66fa8de5446d030f6166158d1a2c5e74",
-      "bytes": 526
+      "sha256": "595ae0f7deabd309ec28c32fccf4387b5b4b90b1b93dfa5fc9491694cbd1fb84",
+      "bytes": 878
     },
     {
       "file": "stringResources\\en-US\\resources.resjson",
-      "sha256": "b2e81fdbb338884af5e2cf36fc98ad0dc3289f3f5244896144e6e5f89b1f11dd",
-      "bytes": 492
+      "sha256": "443f32cf8bdff43f9ac5943327d55fc5c080968f31315a6463dc5fe3635f2e41",
+      "bytes": 828
     },
     {
       "file": "stringResources\\es-ES\\resources.resjson",
-      "sha256": "2efefb83d617c9135db19ac8c2f963bb911b993b980fd92567657ce7a5f9b4ce",
-      "bytes": 527
+      "sha256": "73adb237876bf4c871ad9a86e2b6a17c143a3ad36cf0e00bcd345e41158926c5",
+      "bytes": 890
     },
     {
       "file": "stringResources\\fr-FR\\resources.resjson",
-      "sha256": "95f3bd12ad654b4c1731105b08ab4ad5c965ae2e51fc874b97beca207e20d0c8",
-      "bytes": 559
+      "sha256": "80bc354019a0565407072e183253906de453b515e39bcf8995f1dc210faecee7",
+      "bytes": 937
     },
     {
       "file": "stringResources\\ja-JP\\resources.resjson",
-      "sha256": "843bd280b7a09096a4d101c4b93659c12b7107e6596a0db2de4ac140dbfa5243",
-      "bytes": 559
+      "sha256": "5f85df5284a3849d1da0d6209196337e0432060f38bccd3d189e9d8aede2858f",
+      "bytes": 932
     },
     {
       "file": "stringResources\\zh-CN\\resources.resjson",
-      "sha256": "7ed2b046b40136430103f9f5a7c9ff1d7b65035f5a3f4fb91bf105decc1da693",
-      "bytes": 469
+      "sha256": "28088a8d0926afb3b1c52beecf1de1e133873809baa1e4fdbcaa0bd51efb79c0",
+      "bytes": 782
     },
     {
       "file": "tests\\analytics.renderers.test.ts",
@@ -280,14 +280,19 @@
       "bytes": 13449
     },
     {
+      "file": "tests\\v41.certification.test.ts",
+      "sha256": "4b31f06392f9d40f54cdb247c7f634b6177e85d9388dac3b0597337f6f0aa0f4",
+      "bytes": 10759
+    },
+    {
       "file": "tests\\visual-regression.spec.ts",
       "sha256": "1161f45d7e3b31f50964bafa3805079e1c85b35e20280a42e3dc5156afaa8119",
       "bytes": 880
     },
     {
       "file": "tests\\visual.integration.test.ts",
-      "sha256": "dcb90a8230217e430662c5c3244295fb12b1885242b88152cf94f231f0229ec2",
-      "bytes": 27119
+      "sha256": "eb5eb1dde11b5f388ba779740531bb0d2280f00451c9559358c8734eb1103b46",
+      "bytes": 27197
     },
     {
       "file": "tests\\visual.smoke.test.ts",

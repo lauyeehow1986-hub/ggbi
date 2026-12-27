@@ -68,7 +68,7 @@ describe("ggBI Studio visual bootstrap", () => {
     expect(el.querySelector(".ggbi-landing-title")?.textContent).toBe("ggBI Studio");
 
     const model = visual.getFormattingModel();
-    expect(model.cards).toHaveLength(11);
+    expect(model.cards).toHaveLength(7);
 
     visual.destroy();
     expect(tooltipService.hide).toHaveBeenCalledTimes(1);

@@ -28,8 +28,12 @@ export function attachBrushLasso<TSelectionId>(
 
   const brushGroup = elSvg("g", {
     class: "ggbi-brush-lasso",
-    "data-brush-active": "true"
+    "data-brush-active": callbacks.allowInteractions === false ? "false" : "true"
   });
+  if (callbacks.allowInteractions === false) {
+    parentGroup.appendChild(brushGroup);
+    return brushGroup;
+  }
   // d3-brush's own "end" handler calls onClearSelection() when !selection;
   // stop synthetic clicks from bubbling to root svg and clearing a fresh lasso.
   brushGroup.addEventListener("click", (evt: Event) => {

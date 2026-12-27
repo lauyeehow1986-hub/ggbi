@@ -5,6 +5,7 @@ import { createEmptyDataCache, mapDataViewToRows } from "../src/dataMapper";
 import { InteractivityController } from "../src/interactivity";
 import {
   checkGgbiProLicense,
+  COMMUNITY_FREE_EDITION,
   notifyProFeatureBlocked,
   PRO_PRESETS
 } from "../src/licensing";
@@ -587,10 +588,6 @@ describe("Visual integration", () => {
       "repelConfig-card",
       "statsConfig-card",
       "facetConfig-card",
-      "clinicalConfig-card",
-      "clinicalV4-card",
-      "spcConfig-card",
-      "qualityV4-card",
       "analyticsConfig-card",
       "accessibility-card",
       "dataReductionConfig-card"
@@ -701,7 +698,8 @@ describe("Visual integration", () => {
     expect(PRO_PRESETS.has("scatter_repel")).toBe(false);
     expect(PRO_PRESETS.has("pca_umap_biplot")).toBe(true);
 
-    // Visual integration: unlicensed triggers notifyFeatureBlocked on Pro preset, not Core 10
+    // Visual integration: v4.1.0 Community Free Edition unlocks all 26 presets with zero IAP banners
+    expect(COMMUNITY_FREE_EDITION).toBe(true);
     const { host } = createMockHost();
     const visualNotify = vi.fn().mockResolvedValue(true);
     const unlicensedHost = {
@@ -746,7 +744,7 @@ describe("Visual integration", () => {
         })
       ]
     } as never);
-    expect(visualNotify).toHaveBeenCalledTimes(1);
+    expect(visualNotify).not.toHaveBeenCalled();
     visual.destroy();
   });
 

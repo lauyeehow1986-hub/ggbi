@@ -30,6 +30,7 @@ import {
 import { renderSpcControlSuite } from "./spcControlSuite";
 import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
 import type {
+  GGColumnFormats,
   GGColumnLabels,
   PanelRenderContext,
   PanelRenderResult,
@@ -43,6 +44,7 @@ import { renderUpSetPlot } from "./upsetPlot";
 import { renderViolinBeeswarm } from "./violinBeeswarm";
 
 export type {
+  GGColumnFormats,
   GGColumnLabels,
   PanelRenderContext,
   PanelRenderResult,
@@ -123,6 +125,7 @@ export function renderChart<TSelectionId = unknown>(
     rows,
     spec,
     columnLabels,
+    columnFormats,
     highContrast,
     callbacks
   } = input;
@@ -243,14 +246,16 @@ export function renderChart<TSelectionId = unknown>(
   svg.appendChild(defs);
 
   // Outer background click/contextmenu clears selection across empty panel whitespace too
-  svg.addEventListener("click", () => {
-    callbacks.onClearSelection();
-  });
-  svg.addEventListener("contextmenu", (evt: Event) => {
-    evt.preventDefault();
-    const me = evt as MouseEvent;
-    callbacks.onContextMenu(null, { x: safeNum(me.clientX), y: safeNum(me.clientY) });
-  });
+  if (callbacks.allowInteractions !== false) {
+    svg.addEventListener("click", () => {
+      callbacks.onClearSelection();
+    });
+    svg.addEventListener("contextmenu", (evt: Event) => {
+      evt.preventDefault();
+      const me = evt as MouseEvent;
+      callbacks.onContextMenu(null, { x: safeNum(me.clientX), y: safeNum(me.clientY) });
+    });
+  }
 
   const bgRect = elSvg("rect", {
     class: "ggbi-chart-bg",
@@ -383,6 +388,7 @@ export function renderChart<TSelectionId = unknown>(
       spec,
       theme,
       columnLabels,
+      columnFormats,
       highContrast,
       canvasThreshold,
       canvasCtx: sharedCanvasCtx,

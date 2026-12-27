@@ -6,5 +6,11 @@
   "Visual_SPC_Suite": "SPC・品質管理スイート",
   "Visual_Capability_Suite": "工程能力 (ISO 7870)",
   "Visual_Accessible_Table_Toggle": "WCAG 2.2 アクセシブルデータテーブルを表示",
-  "Visual_Hide_Accessible_Table": "WCAG 2.2 アクセシブルデータテーブルを非表示"
+  "Visual_Hide_Accessible_Table": "WCAG 2.2 アクセシブルデータテーブルを非表示",
+  "Visual_Stats_Transforms": "統計変換",
+  "Visual_Facet_Layout": "ファセットレイアウト",
+  "Visual_Clinical_V4": "臨床・生物統計 v4（規制対応）",
+  "Visual_Analytics_Interactivity": "分析とインタラクション",
+  "Visual_Accessibility": "アクセシビリティ (WCAG 2.2 AA)",
+  "Visual_Data_Reduction": "データ削減と Canvas2D"
 }

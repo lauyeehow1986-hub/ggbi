@@ -3,6 +3,10 @@ import powerbi from "powerbi-visuals-api";
 
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 
+// Public AppSource v4.1.0 ships 100% Free MIT with all 26 presets unlocked and zero IAP banners.
+// Keep checkGgbiProLicense / notifyProFeatureBlocked exported for optional future commercial plans.
+export const COMMUNITY_FREE_EDITION = true;
+
 // Numeric equivalents of powerbi.ServicePlanState const enum for bundler/test runtime safety.
 const SERVICE_PLAN_ACTIVE: powerbi.ServicePlanState = 1;
 const SERVICE_PLAN_WARNING: powerbi.ServicePlanState = 2;

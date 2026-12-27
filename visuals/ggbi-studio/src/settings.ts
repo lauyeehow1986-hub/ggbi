@@ -21,6 +21,10 @@ import {
   type GGThemeName
 } from "@ggbi/core";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
+import powerbi from "powerbi-visuals-api";
+import { resolveLocalizedLabel } from "./accessibility";
+
+import ILocalizationManager = powerbi.extensibility.ILocalizationManager;
 
 import FormattingSettingsCard = formattingSettings.SimpleCard;
 import FormattingSettingsSlice = formattingSettings.Slice;
@@ -919,6 +923,135 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.accessibilityConfigCard,
     this.dataReductionCard
   ];
+
+  /**
+   * Show only Format Pane cards relevant to the active preset to minimize cognitive load.
+   * Always keeps Grammar & Theme, Facet Layout, Accessibility, and Data & Rendering visible.
+   */
+  public applyPresetVisibility(preset: GGPreset): void {
+    const repelPresets = new Set<GGPreset>([
+      "scatter_repel",
+      "funnel_spiegelhalter",
+      "bland_altman",
+      "roc_delong",
+      "spc_control_suite",
+      "pca_umap_biplot",
+      "forest_plot",
+      "dose_response_4pl"
+    ]);
+    const statsPresets = new Set<GGPreset>([
+      "scatter_repel",
+      "funnel_spiegelhalter",
+      "heatmap_clustered",
+      "raincloud",
+      "ridgeline",
+      "violin_beeswarm",
+      "kaplan_meier",
+      "forest_plot",
+      "bland_altman"
+    ]);
+    const clinicalPresets = new Set<GGPreset>([
+      "significance_brackets",
+      "oncology_waterfall_swimmer",
+      "roc_delong",
+      "upset_plot",
+      "violin_beeswarm",
+      "raincloud"
+    ]);
+    const clinicalV4Presets = new Set<GGPreset>([
+      "competing_risks_rmst",
+      "calibration_dca",
+      "dose_response_4pl"
+    ]);
+    const spcPresets = new Set<GGPreset>(["spc_control_suite"]);
+    const qualityV4Presets = new Set<GGPreset>([
+      "process_capability",
+      "multivariate_spc",
+      "gage_rr_anova"
+    ]);
+    const analyticsPresets = new Set<GGPreset>([
+      "corrplot_clustered",
+      "pca_umap_biplot",
+      "shap_beeswarm",
+      "alluvial_mosaic",
+      "hexbin_contour",
+      "scatter_repel"
+    ]);
+
+    this.chartConfigCard.visible = true;
+    this.facetConfigCard.visible = true;
+    this.accessibilityConfigCard.visible = true;
+    this.dataReductionCard.visible = true;
+
+    this.repelConfigCard.visible = repelPresets.has(preset);
+    this.statsConfigCard.visible = statsPresets.has(preset);
+    this.clinicalConfigCard.visible = clinicalPresets.has(preset);
+    this.clinicalV4ConfigCard.visible = clinicalV4Presets.has(preset);
+    this.spcConfigCard.visible = spcPresets.has(preset);
+    this.qualityV4ConfigCard.visible = qualityV4Presets.has(preset);
+    this.analyticsConfigCard.visible = analyticsPresets.has(preset);
+  }
+
+  /**
+   * Localize Format Pane card titles using Power BI's ILocalizationManager with English fallbacks.
+   */
+  public applyLocalization(localizationManager?: ILocalizationManager): void {
+    this.chartConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Grammar_Theme",
+      "Grammar & Theme"
+    );
+    this.repelConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Repel_Engine",
+      "ggrepel-ts Label Engine"
+    );
+    this.statsConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Stats_Transforms",
+      "Statistical Transforms"
+    );
+    this.facetConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Facet_Layout",
+      "Facet Layout"
+    );
+    this.clinicalConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Clinical_Brackets",
+      "Clinical & Biostats"
+    );
+    this.clinicalV4ConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Clinical_V4",
+      "Clinical v4 & Regulated"
+    );
+    this.spcConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_SPC_Suite",
+      "SPC & Quality Control"
+    );
+    this.qualityV4ConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Capability_Suite",
+      "Quality v4 (Capability/MSPC/MSA)"
+    );
+    this.analyticsConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Analytics_Interactivity",
+      "Analytics & Interactivity"
+    );
+    this.accessibilityConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Accessibility",
+      "Accessibility (WCAG 2.2 AA)"
+    );
+    this.dataReductionCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Data_Reduction",
+      "Data & Rendering"
+    );
+  }
 }
 
 export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {

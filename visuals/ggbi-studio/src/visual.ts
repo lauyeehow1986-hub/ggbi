@@ -15,6 +15,7 @@ import {
 import { InteractivityController } from "./interactivity";
 import {
   checkGgbiProLicense,
+  COMMUNITY_FREE_EDITION,
   notifyProFeatureBlocked,
   PRO_PRESETS,
   type LicenseStatus
@@ -33,6 +34,9 @@ import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 import IVisualEventService = powerbi.extensibility.IVisualEventService;
 import ILocalizationManager = powerbi.extensibility.ILocalizationManager;
+
+// Numeric equivalent of powerbi.VisualUpdateType.Data (const enum safe across Vitest/bundlers).
+const UPDATE_TYPE_DATA = 2;
 
 export class Visual implements IVisual {
   private readonly target: HTMLElement;
@@ -112,17 +116,22 @@ export class Visual implements IVisual {
         values
       };
     });
+    this.interactivity.setAllowInteractions(
+      options.host.hostCapabilities?.allowInteractions !== false
+    );
     this.interactivity.registerSelectionRestoreCallback(() => {
       this.renderCurrentState();
     });
-    void checkGgbiProLicense(this.host).then(
-      (status) => {
-        if (!this.isDestroyed) {
-          this.licenseStatus = status;
-        }
-      },
-      () => undefined
-    );
+    if (!COMMUNITY_FREE_EDITION) {
+      void checkGgbiProLicense(this.host).then(
+        (status) => {
+          if (!this.isDestroyed) {
+            this.licenseStatus = status;
+          }
+        },
+        () => undefined
+      );
+    }
     this.formattingSettingsService = new FormattingSettingsService();
     this.formattingSettings = new VisualFormattingSettingsModel();
 
@@ -141,14 +150,56 @@ export class Visual implements IVisual {
         return;
       }
 
+      this.interactivity.setAllowInteractions(
+        this.host.hostCapabilities?.allowInteractions !== false
+      );
+
       const dataView = options.dataViews?.[0];
+      const hasDataUpdateFlag =
+        typeof options.type === "number" ? (options.type & UPDATE_TYPE_DATA) !== 0 : true;
+      const canReuseCache =
+        !hasDataUpdateFlag && this.dataCache.rows.length > 0 && this.lastSpec !== null;
+
+      if (canReuseCache) {
+        if (dataView) {
+          this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(
+            VisualFormattingSettingsModel,
+            dataView
+          );
+          const updatedSpec = toGGSpec(this.formattingSettings);
+          const { maxRows, canvasThreshold } = getDataReductionSettings(this.formattingSettings);
+          this.lastSpec = updatedSpec;
+          this.lastMaxRows = maxRows;
+          this.lastCanvasThreshold = canvasThreshold;
+        }
+        this.lastViewport = {
+          width: Math.max(1, Math.floor(options.viewport?.width ?? this.lastViewport.width)),
+          height: Math.max(1, Math.floor(options.viewport?.height ?? this.lastViewport.height))
+        };
+        this.renderCurrentState();
+        this.events.renderingFinished(options);
+        return;
+      }
+
       const rawRows = dataView?.table?.rows;
       if (!dataView || !rawRows || (rawRows.length === 0 && !dataView.metadata?.segment)) {
+        const emptySpec = dataView
+          ? toGGSpec(
+              this.formattingSettingsService.populateFormattingSettingsModel(
+                VisualFormattingSettingsModel,
+                dataView
+              )
+            )
+          : this.lastSpec;
         this.dataCache = createEmptyDataCache();
         this.lastFetchRequestedAtRowCount = -1;
         this.fetchExhausted = false;
         this.root.setAttribute("data-ggbi-rendered", "false");
-        this.interactivity.renderLandingPage(this.root, this.getHighContrastPalette());
+        this.interactivity.renderLandingPage(
+          this.root,
+          this.getHighContrastPalette(),
+          emptySpec?.preset
+        );
         this.events.renderingFinished(options);
         return;
       }
@@ -170,7 +221,11 @@ export class Visual implements IVisual {
 
       if (this.dataCache.rows.length === 0) {
         this.root.setAttribute("data-ggbi-rendered", "false");
-        this.interactivity.renderLandingPage(this.root, this.getHighContrastPalette());
+        this.interactivity.renderLandingPage(
+          this.root,
+          this.getHighContrastPalette(),
+          spec.preset
+        );
         this.events.renderingFinished(options);
         return;
       }
@@ -206,6 +261,8 @@ export class Visual implements IVisual {
   }
 
   public getFormattingModel(): powerbi.visuals.FormattingModel {
+    this.formattingSettings.applyPresetVisibility(this.lastSpec?.preset ?? "scatter_repel");
+    this.formattingSettings.applyLocalization(this.localizationManager);
     return this.formattingSettingsService.buildFormattingModel(this.formattingSettings);
   }
 
@@ -229,6 +286,7 @@ export class Visual implements IVisual {
     }
 
     if (
+      !COMMUNITY_FREE_EDITION &&
       this.licenseStatus &&
       this.licenseStatus.isLicenseInfoAvailable &&
       !this.licenseStatus.isUnsupportedEnv &&
@@ -256,12 +314,16 @@ export class Visual implements IVisual {
       rows: rowsToRender,
       spec: this.lastSpec,
       columnLabels: this.dataCache.columnLabels,
+      columnFormats: this.dataCache.columnFormats,
       highContrast,
       canvasThreshold: this.lastCanvasThreshold,
       callbacks
     });
 
-    if (this.lastSpec.accessibility?.showAccessibleTableToggle !== false) {
+    if (
+      this.interactivity.isInteractionAllowed() &&
+      this.lastSpec.accessibility?.showAccessibleTableToggle !== false
+    ) {
       mountAccessibleTableToggle(
         this.root,
         rowsToRender,

@@ -1,5 +1,7 @@
 import type { GGDataRow } from "@ggbi/core";
 import powerbi from "powerbi-visuals-api";
+import { formatPbiValue } from "./renderers/svgHelpers";
+import type { GGColumnFormats, GGColumnLabels } from "./renderers/types";
 
 import DataView = powerbi.DataView;
 import DataViewMetadataColumn = powerbi.DataViewMetadataColumn;
@@ -8,20 +10,12 @@ import DataViewTableRow = powerbi.DataViewTableRow;
 import ISelectionId = powerbi.extensibility.ISelectionId;
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 
-export interface GGColumnLabels {
-  x?: string;
-  y?: string;
-  y2?: string;
-  color?: string;
-  size?: string;
-  label?: string;
-  facetRow?: string;
-  facetCol?: string;
-}
+export type { GGColumnFormats, GGColumnLabels };
 
 export interface MappedDataView {
   rows: GGDataRow<ISelectionId>[];
   columnLabels: GGColumnLabels;
+  columnFormats: GGColumnFormats;
   isSegmented: boolean;
   totalRows: number;
 }
@@ -36,6 +30,7 @@ export interface DataCache {
   rows: GGDataRow<ISelectionId>[];
   lastMergeIndex: number;
   columnLabels: GGColumnLabels;
+  columnFormats: GGColumnFormats;
   columnSignature: string;
   filterTarget?: FilterTargetSpec | null;
 }
@@ -90,6 +85,7 @@ function buildColumnSignature(columns: DataViewMetadataColumn[]): string {
 function indexColumns(columns: DataViewMetadataColumn[]): {
   indices: RoleColumnIndices;
   labels: GGColumnLabels;
+  formats: GGColumnFormats;
 } {
   const indices: RoleColumnIndices = {
     x: -1,
@@ -104,6 +100,7 @@ function indexColumns(columns: DataViewMetadataColumn[]): {
     tooltips: []
   };
   const labels: GGColumnLabels = {};
+  const formats: GGColumnFormats = {};
 
   for (let i = 0; i < columns.length; i++) {
     const col = columns[i];
@@ -112,29 +109,36 @@ function indexColumns(columns: DataViewMetadataColumn[]): {
       continue;
     }
     const displayName = col.displayName ?? col.queryName ?? `Column ${i + 1}`;
+    const fmt = typeof col.format === "string" && col.format.trim().length > 0 ? col.format.trim() : undefined;
     if (roles["x"] && indices.x === -1) {
       indices.x = i;
       labels.x = displayName;
+      if (fmt) formats.x = fmt;
     }
     if (roles["y"] && indices.y === -1) {
       indices.y = i;
       labels.y = displayName;
+      if (fmt) formats.y = fmt;
     }
     if (roles["y2"] && indices.y2 === -1) {
       indices.y2 = i;
       labels.y2 = displayName;
+      if (fmt) formats.y2 = fmt;
     }
     if (roles["color"] && indices.color === -1) {
       indices.color = i;
       labels.color = displayName;
+      if (fmt) formats.color = fmt;
     }
     if (roles["size"] && indices.size === -1) {
       indices.size = i;
       labels.size = displayName;
+      if (fmt) formats.size = fmt;
     }
     if (roles["label"] && indices.label === -1) {
       indices.label = i;
       labels.label = displayName;
+      if (fmt) formats.label = fmt;
     }
     if (roles["labelPriority"] && indices.labelPriority === -1) {
       indices.labelPriority = i;
@@ -152,7 +156,7 @@ function indexColumns(columns: DataViewMetadataColumn[]): {
     }
   }
 
-  return { indices, labels };
+  return { indices, labels, formats };
 }
 
 function toFiniteNumber(value: unknown): number | null {
@@ -218,7 +222,7 @@ function toStringOrNull(value: unknown): string | null {
   return String(value);
 }
 
-function formatTooltipValue(value: unknown): string {
+function formatTooltipValue(value: unknown, formatString?: string): string {
   if (value === null || value === undefined) {
     return "—";
   }
@@ -228,6 +232,9 @@ function formatTooltipValue(value: unknown): string {
   if (typeof value === "number") {
     if (!Number.isFinite(value)) {
       return "—";
+    }
+    if (formatString && formatString.trim().length > 0) {
+      return formatPbiValue(value, formatString);
     }
     return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(6)));
   }
@@ -258,7 +265,7 @@ function mapSingleRow(
     const displayName = col?.displayName ?? col?.queryName ?? `Tooltip ${t + 1}`;
     tooltipExtras.push({
       displayName,
-      value: formatTooltipValue(rawRow[colIdx])
+      value: formatTooltipValue(rawRow[colIdx], col?.format)
     });
   }
 
@@ -340,6 +347,7 @@ export function createEmptyDataCache(): DataCache {
     rows: [],
     lastMergeIndex: -1,
     columnLabels: {},
+    columnFormats: {},
     columnSignature: "",
     filterTarget: null
   };
@@ -356,7 +364,7 @@ export function mapDataViewToRows(
   const isSegmented = Boolean(dataView?.metadata?.segment);
   const rawLastMergeIndex = getLastMergeIndex(dataView);
   const columnSignature = buildColumnSignature(columns);
-  const { indices, labels } = indexColumns(columns);
+  const { indices, labels, formats } = indexColumns(columns);
 
   const canContinueCache =
     Boolean(prevCache) &&
@@ -418,6 +426,7 @@ export function mapDataViewToRows(
     rows: mergedRows,
     lastMergeIndex: nextLastMergeIndex,
     columnLabels: labels,
+    columnFormats: formats,
     columnSignature,
     filterTarget: resolveFilterTarget(columns, indices)
   };
@@ -425,6 +434,7 @@ export function mapDataViewToRows(
   return {
     rows: mergedRows,
     columnLabels: labels,
+    columnFormats: formats,
     isSegmented,
     totalRows: mergedRows.length,
     cache

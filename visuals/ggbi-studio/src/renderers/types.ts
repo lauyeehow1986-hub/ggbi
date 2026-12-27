@@ -19,6 +19,15 @@ export interface GGColumnLabels {
   facetCol?: string;
 }
 
+export interface GGColumnFormats {
+  x?: string;
+  y?: string;
+  y2?: string;
+  color?: string;
+  size?: string;
+  label?: string;
+}
+
 export interface TooltipItem {
   displayName: string;
   value: string;
@@ -39,6 +48,7 @@ export interface RenderChartCallbacks<TSelectionId = unknown> {
   onTooltipHide: () => void;
   isSelected?: (selectionId: TSelectionId) => boolean;
   hasActiveSelection?: () => boolean;
+  allowInteractions?: boolean;
 }
 
 export interface RenderChartInput<TSelectionId = unknown> {
@@ -47,6 +57,7 @@ export interface RenderChartInput<TSelectionId = unknown> {
   rows: GGDataRow<TSelectionId>[];
   spec: GGSpec;
   columnLabels: GGColumnLabels;
+  columnFormats?: GGColumnFormats;
   highContrast?: HighContrastPalette;
   canvasThreshold?: number; // default 2500
   callbacks: RenderChartCallbacks<TSelectionId>;
@@ -80,6 +91,7 @@ export interface PanelRenderContext<TSelectionId = unknown> {
   spec: GGSpec;
   theme: GGThemeTokens;
   columnLabels: GGColumnLabels;
+  columnFormats?: GGColumnFormats;
   highContrast?: HighContrastPalette;
   canvasThreshold: number;
   canvasCtx: CanvasRenderingContext2D | null;
