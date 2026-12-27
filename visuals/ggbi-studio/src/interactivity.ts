@@ -4,6 +4,17 @@ import powerbi from "powerbi-visuals-api";
 import ISelectionId = powerbi.extensibility.ISelectionId;
 import ISelectionManager = powerbi.extensibility.ISelectionManager;
 import ITooltipService = powerbi.extensibility.ITooltipService;
+import IVisualHost = powerbi.extensibility.visual.IVisualHost;
+
+const FILTER_ACTION_MERGE = 0 as powerbi.FilterAction;
+const FILTER_ACTION_REMOVE = 1 as powerbi.FilterAction;
+
+export interface CrossFilterPayload {
+  target: { table: string; column: string };
+  values: Array<string | number>;
+}
+
+export type CrossFilterResolver = (selectedIds: ISelectionId[]) => CrossFilterPayload | null;
 
 export interface TooltipItem {
   displayName: string;
@@ -57,13 +68,69 @@ function selectionIdsEqual(a: ISelectionId, b: ISelectionId): boolean {
 export class InteractivityController {
   private readonly selectionManager: ISelectionManager;
   private readonly tooltipService?: ITooltipService;
+  private readonly host?: IVisualHost;
+  private crossFilterResolver?: CrossFilterResolver;
+  private hasAppliedJsonFilter = false;
   private selectedIds: ISelectionId[] = [];
   private selectedKeys: Set<string> = new Set<string>();
   private selectionVersion = 0;
 
-  constructor(selectionManager: ISelectionManager, tooltipService?: ITooltipService) {
+  constructor(
+    selectionManager: ISelectionManager,
+    tooltipService?: ITooltipService,
+    host?: IVisualHost
+  ) {
     this.selectionManager = selectionManager;
     this.tooltipService = tooltipService;
+    this.host = host;
+  }
+
+  public setCrossFilterResolver(resolver: CrossFilterResolver): void {
+    this.crossFilterResolver = resolver;
+  }
+
+  private syncCrossFilter(): void {
+    if (!this.host || typeof this.host.applyJsonFilter !== "function") {
+      return;
+    }
+    if (this.selectedIds.length === 0) {
+      if (this.hasAppliedJsonFilter) {
+        this.hasAppliedJsonFilter = false;
+        this.host.applyJsonFilter(
+          null as unknown as powerbi.IFilter,
+          "general",
+          "filter",
+          FILTER_ACTION_REMOVE
+        );
+      }
+      return;
+    }
+    const payload = this.crossFilterResolver?.(this.selectedIds);
+    if (!payload || payload.values.length === 0) {
+      if (this.hasAppliedJsonFilter) {
+        this.hasAppliedJsonFilter = false;
+        this.host.applyJsonFilter(
+          null as unknown as powerbi.IFilter,
+          "general",
+          "filter",
+          FILTER_ACTION_REMOVE
+        );
+      }
+      return;
+    }
+    // Plain JSON IBasicFilter (zero extra runtime dependency, 100% CSP-safe).
+    const basicFilter = {
+      $schema: "https://powerbi.com/product/schema#basic",
+      target: {
+        table: payload.target.table,
+        column: payload.target.column
+      },
+      operator: "In",
+      values: payload.values.slice(0, 500),
+      filterType: 1
+    } as unknown as powerbi.IFilter;
+    this.hasAppliedJsonFilter = true;
+    this.host.applyJsonFilter(basicFilter, "general", "filter", FILTER_ACTION_MERGE);
   }
 
   public registerSelectionRestoreCallback(onSelectionChanged: () => void): void {
@@ -123,8 +190,12 @@ export class InteractivityController {
       this.selectedIds = [selectionId];
     }
     this.rebuildKeyIndex();
+    this.syncCrossFilter();
 
-    const promise = this.selectionManager.select(selectionId, multiSelect);
+    const promise =
+      this.selectedIds.length === 0
+        ? this.selectionManager.clear()
+        : this.selectionManager.select(selectionId, multiSelect);
     if (promise && typeof promise.then === "function") {
       promise.then(
         (ids) => {
@@ -178,8 +249,12 @@ export class InteractivityController {
       this.selectedIds = allAlreadySelected ? [] : selectionIds.slice();
     }
     this.rebuildKeyIndex();
+    this.syncCrossFilter();
 
-    const promise = this.selectionManager.select(selectionIds, multiSelect);
+    const promise =
+      this.selectedIds.length === 0
+        ? this.selectionManager.clear()
+        : this.selectionManager.select(selectionIds, multiSelect);
     if (promise && typeof promise.then === "function") {
       promise.then(
         (ids) => {
@@ -208,6 +283,7 @@ export class InteractivityController {
     const version = ++this.selectionVersion;
     this.selectedIds = [];
     this.selectedKeys.clear();
+    this.syncCrossFilter();
     const promise = this.selectionManager.clear();
     if (promise && typeof promise.then === "function") {
       promise.then(

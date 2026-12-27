@@ -236,9 +236,10 @@ export function renderOncologyWaterfallSwimmer<TSelectionId>(
     })
   );
 
-  // Dashed RECIST landmark lines at -30% and +20%
+  // Dashed RECIST landmark lines at -30% and +20% (drawn behind bars; labels drawn above bars below)
+  const recistColor = isHc ? (highContrast?.hyperlink ?? strokeMain) : theme.textSecondary;
+  const recistLabelEntries: Array<{ threshold: number; ty: number }> = [];
   if (showRecist) {
-    const recistColor = isHc ? (highContrast?.hyperlink ?? strokeMain) : theme.textSecondary;
     for (const threshold of [-30, 20]) {
       const ty = wfYScale.scale(threshold);
       if (ty >= waterfallRect.y && ty <= waterfallRect.y + waterfallRect.height) {
@@ -257,22 +258,7 @@ export function renderOncologyWaterfallSwimmer<TSelectionId>(
           })
         );
         if (!isCompact) {
-          clipped.appendChild(
-            elSvg(
-              "text",
-              {
-                class: "ggbi-recist-label",
-                x: waterfallRect.x + waterfallRect.width - 4,
-                y: threshold < 0 ? ty + 10 : ty - 4,
-                fill: recistColor,
-                "font-family": theme.fontFamily,
-                "font-size": 8.5,
-                "font-weight": "600",
-                "text-anchor": "end"
-              },
-              threshold > 0 ? `+${threshold}% PD` : `${threshold}% PR`
-            )
-          );
+          recistLabelEntries.push({ threshold, ty });
         }
       }
     }
@@ -401,6 +387,42 @@ export function renderOncologyWaterfallSwimmer<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  // RECIST threshold labels drawn AFTER bars with halo stroke so they remain crisp over yellow PD bars
+  // and shift below the line if placing above would collide with the top-right legend caveat.
+  if (recistLabelEntries.length > 0) {
+    const labelGroup = elSvg("g", { class: "ggbi-recist-labels", "pointer-events": "none" });
+    for (const { threshold, ty } of recistLabelEntries) {
+      const nearTopCaveat = threshold > 0 && ty - 14 < waterfallRect.y + 20;
+      const labelY =
+        threshold < 0
+          ? Math.min(waterfallRect.y + waterfallRect.height - 3, ty + 11)
+          : nearTopCaveat
+            ? Math.min(waterfallRect.y + waterfallRect.height - 3, ty + 11)
+            : ty - 4;
+      labelGroup.appendChild(
+        elSvg(
+          "text",
+          {
+            class: "ggbi-recist-label",
+            x: waterfallRect.x + waterfallRect.width - 4,
+            y: labelY,
+            fill: isHc ? strokeMain : theme.textPrimary,
+            stroke: theme.panelBackground,
+            "stroke-width": 3,
+            "stroke-linejoin": "round",
+            "paint-order": "stroke",
+            "font-family": theme.fontFamily,
+            "font-size": 8.5,
+            "font-weight": "700",
+            "text-anchor": "end"
+          },
+          threshold > 0 ? `+${threshold}% PD` : `${threshold}% PR`
+        )
+      );
+    }
+    panelGroup.appendChild(labelGroup);
+  }
 
   // Response legend + RECIST reference caveat
   if (!isCompact && waterfallRect.width >= 200) {

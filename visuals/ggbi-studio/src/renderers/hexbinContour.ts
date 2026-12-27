@@ -155,6 +155,11 @@ export function renderHexbinContour<TSelectionId>(
           callbacks.onSelect(uniqueIds[0], multi);
         }
       });
+      path.addEventListener("contextmenu", (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        callbacks.onContextMenu(uniqueIds[0] ?? null, getEventPoint(evt));
+      });
       path.addEventListener("pointerenter", (evt: Event) => {
         callbacks.onTooltipShow(payload, getEventPoint(evt));
       });

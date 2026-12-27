@@ -271,6 +271,8 @@ export function renderForestPlot<TSelectionId>(
 
   // Heterogeneity footer placed cleanly below X-axis ticks and title
   const h = meta.heterogeneity;
+  const fullHetText = `Heterogeneity: I² = ${formatNum(h.iSquared, 1)}%, Q = ${formatNum(h.q, 2)} (${formatPEquation(h.qPValue)}), τ² = ${formatNum(h.tauSquared, 3)}`;
+  const maxHetChars = Math.max(24, Math.floor((panelRect.width - 8) / 4.8));
   panelGroup.appendChild(
     elSvg(
       "text",
@@ -280,10 +282,10 @@ export function renderForestPlot<TSelectionId>(
         y: forestRect.y + forestRect.height + 42,
         fill: theme.textSecondary,
         "font-family": theme.fontFamily,
-        "font-size": Math.max(8.5, theme.fontSizeLabel - 0.5),
+        "font-size": Math.max(8, Math.min(theme.fontSizeLabel - 0.5, panelRect.width < 260 ? 8 : 10)),
         "font-weight": "600"
       },
-      `Heterogeneity: I² = ${formatNum(h.iSquared, 1)}%, Q = ${formatNum(h.q, 2)} (${formatPEquation(h.qPValue)}), τ² = ${formatNum(h.tauSquared, 3)}`
+      truncateLabel(fullHetText, maxHetChars)
     )
   );
   visibleLabelCount++;

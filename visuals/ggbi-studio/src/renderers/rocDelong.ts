@@ -3,7 +3,12 @@ import {
   computePrCurve,
   computeRocCurve
 } from "@ggbi/clinical";
-import { createLinearScale, getDiscreteColor, type GGDataRow } from "@ggbi/core";
+import {
+  createLinearScale,
+  getContinuousColor,
+  getDiscreteColor,
+  type GGDataRow
+} from "@ggbi/core";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
   attachMarkInteractivity,
@@ -212,9 +217,16 @@ export function renderRocDelong<TSelectionId>(
           highContrast.bad ?? highContrast.foreground
         ]
       : null;
+    const isSequentialPalette =
+      spec.palette === "viridis" ||
+      spec.palette === "cividis" ||
+      spec.palette === "inferno" ||
+      spec.palette === "plasma";
     const strokeColor = hcPalette
       ? hcPalette[idx % hcPalette.length]
-      : getDiscreteColor(spec.palette, idx, Math.max(validModels.length, 2));
+      : validModels.length === 2 && theme.name !== "dark" && isSequentialPalette
+        ? getContinuousColor(spec.palette, idx === 0 ? 0.14 : 0.62)
+        : getDiscreteColor(spec.palette, idx, Math.max(validModels.length, 2));
     const dash = MODEL_DASHES[idx % MODEL_DASHES.length];
 
     const deLong =
@@ -352,11 +364,11 @@ export function renderRocDelong<TSelectionId>(
           text: `${truncateLabel(model.name, 10)}: thr=${formatNum(deLong.youdenOptimal.threshold, 2)}, J=${formatNum(deLong.youdenOptimal.youdenJ, 2)}`,
           anchorX: cx,
           anchorY: cy,
-          pointRadius: r + 2,
+          pointRadius: r + 8,
           priority: 10 - idx,
           color: strokeColor,
-          nudgeX: isCompact ? 12 : 24,
-          nudgeY: isCompact ? 8 : 16
+          nudgeX: isCompact ? 16 : 30,
+          nudgeY: isCompact ? 10 : 20
         });
       }
 
@@ -395,7 +407,7 @@ export function renderRocDelong<TSelectionId>(
   const rowH = isCompact ? 12 : 14;
   const hasComparison = !isPrMode && Boolean(pairedComparison?.comparison);
   const totalLines = legendEntries.length + (hasComparison ? 1 : 0);
-  const maxLegendW = Math.min(panelRect.width - 12, isCompact ? 165 : 230);
+  const maxLegendW = Math.min(panelRect.width - 12, isCompact ? 185 : 310);
   const boxH = totalLines * rowH + 10;
   const lx = panelRect.x + panelRect.width - maxLegendW - 6;
   const ly = isPrMode ? panelRect.y + 6 : panelRect.y + panelRect.height - boxH - 6;
@@ -430,7 +442,7 @@ export function renderRocDelong<TSelectionId>(
           "stroke-dasharray": entry.dash || undefined
         })
       );
-      const label = truncateLabel(`${entry.name}: ${entry.metricText}`, isCompact ? 26 : 36);
+      const label = truncateLabel(`${entry.name}: ${entry.metricText}`, isCompact ? 30 : 48);
       legendGroup.appendChild(
         elSvg(
           "text",
@@ -464,7 +476,7 @@ export function renderRocDelong<TSelectionId>(
             "font-size": legendFontSize,
             "font-weight": "600"
           },
-          truncateLabel(cmpText, isCompact ? 28 : 40)
+          truncateLabel(cmpText, isCompact ? 32 : 52)
         )
       );
     }

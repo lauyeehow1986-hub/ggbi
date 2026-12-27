@@ -1,7 +1,7 @@
 # `ggBI Studio` — Live Power BI Desktop Stress-Test Report
 
-**Date:** 2026-12-26  
-**Overall Result:** **PASS (11/11 pages, 11/11 open-source datasets, 10/10 presets, 0 crashes, 0 visual error icons)**
+**Date:** 2026-12-27  
+**Overall Result:** **PASS (22/22 pages, 21/21 open-source datasets, 20/20 presets, 0 crashes, 0 visual error icons, 8/8 live defects fixed & re-verified on `v2.0.1.0`)**
 
 ---
 
@@ -11,13 +11,13 @@
 |---|---|
 | Host Application | Microsoft Power BI Desktop `v2.157.1354.0` (`cvSandboxPack.html` CSP sandbox, `privileges: []`) |
 | Automation Driver | `cua-driver` Computer Use MCP (live UIA + foreground pixel verification) |
-| Custom Visual Binary | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.1.0.0.pbiviz` (**Release `v1.1.0`** — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0)) |
-| Saved Stress-Test Workbook | `ggBI_StressTest.pbix` (`v1.1.0.0`, 11 report pages, all 11 tables loaded via TMDL `summarizeBy: none` — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0)) |
-| Certification & Audit Status | `pbiviz package --certification-audit` = **0 errors** (*"No external requests found in the visual."*), `eslint` = **0 errors / 0 warnings**, `tsc` = **0 errors**, `npm audit --audit-level=moderate` = **0 vulnerabilities** (see [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md)) |
+| Custom Visual Binary | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.1.0.pbiviz` (**140,578 bytes**, SHA-256 `95EE3EBE93D89CF29E92E3F3FDB419590032A9D1BD06F17C779D47F1873F35C4`, **Release `v2.0.1`** — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1)) |
+| Saved Stress-Test Workbook | `ggBI_StressTest.pbix` (`v2.0.1.0`, **1,001,793 bytes**, 22 report pages, 21 tables loaded via TMDL — [Download from GitHub Releases](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1)) |
+| Certification & Audit Status | `pbiviz package --certification-audit` = **0 errors** (*"No external requests found in the visual."*), `eslint` = **0 errors / 0 warnings**, `tsc` = **0 errors** (8 workspaces), `npm audit --audit-level=moderate` = **0 vulnerabilities**, `ggbi-mcp` static audit = **0 findings** (see [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md)) |
 
 ---
 
-## 2. Full 11-Page / 11-Dataset / 10-Preset Verification Matrix
+## 2. Full 22-Page / 21-Dataset / 20-Preset Verification Matrix
 
 | Page | Dataset (Source Rows) | `ggBI Studio` Preset & Settings | Field Wells Bound | Engine / Mode | Status | Evidence Screenshot |
 |---|---|---|---|---|---|---|
@@ -32,6 +32,17 @@
 | **Page 9** | `bcg_forest` (`13` trials) | `forest_plot` (Fixed `-0.44 [-0.52, -0.35]`, Random DL `-0.75 [-1.12, -0.37]`, `I² = 92.6%, Q = 163.16 (p < 0.0001), τ² = 0.366`) | `X=study`, `Y=effect`, `Y2=se` | SVG | **PASS** | [forest_plot.png](docs/assets/screenshots/forest_plot.png) |
 | **Page 10** | `bland_altman_pefr` (`17` subjects) | `bland_altman` (`Bias -2.12`, `+1.96 SD 73.86`, `-1.96 SD -78.1`, exact *t*-based 95% CI ribbons, outlier `S15` amber) | `Y=wright_pefr`, `Y2=mini_wright_pefr`, `Repel Label=subject` *(`X` empty)* | SVG + `ggrepel-ts` (17 labels, 0 overlaps) | **PASS** | [bland_altman.png](docs/assets/screenshots/bland_altman.png) |
 | **Page 11** | `slopegraph_gapminder` (`20` countries) | `bland_altman` (Dumbbell/Slopegraph mode triggered by categorical `X`) | `X=country`, `Y=lifeExp_1952`, `Y2=lifeExp_2007`, `Color=continent` | SVG + `ggrepel-ts` delta labels & leader lines | **PASS** | [slopegraph_gapminder.png](docs/assets/screenshots/slopegraph_gapminder.png) |
+| **Page 12** | `toothgrowth_clinical` (`60` obs) | `significance_brackets` (`Wilcoxon`, `Welch's t-test`, `Per Panel` & `Across All Facets` BH FDR, `Lancet` palette, `OJ`/`VC`) | `X=dose`, `Y=len`, `Color=dose`, `Facet Column=supp` | SVG | **PASS** | [significance_brackets.png](docs/assets/screenshots/significance_brackets.png) |
+| **Page 13** | `oncology_recist` (`40` patients) | `oncology_waterfall_swimmer` (unified 1-panel, `-30% PR` / `+20% PD` haloed lines, event glyphs, hover tooltip verified) | `Y=best_pct_change`, `Y2=duration_weeks`, `Color=best_response`, `Repel Label=patient_id`, `Facet Column=event_status` | SVG | **PASS (`v2.0.1.0`)** | [oncology_waterfall_swimmer.png](docs/assets/screenshots/oncology_waterfall_swimmer.png) |
+| **Page 14** | `pima_roc_models` (2 correlated models) | `roc_delong` (`ROC Curve` & `PR Curve`, Sun & Xu 2014 Fast DeLong 95% CI, high-contrast teal/emerald 2nd curve, Youden `J`) | `X=score`, `Y=outcome`, `Color=model`, `Tooltips=patient_id` | SVG + `ggrepel-ts` | **PASS (`v2.0.1.0`)** | [roc_delong.png](docs/assets/screenshots/roc_delong.png) |
+| **Page 15** | `movies_upset` (`6` genres + companion native Table) | `upset_plot` (filter `Comedy` → 30 exact movies, dim unselected bars `0.3`, click-whitespace clear, double-click toggle-off, `"90"` left padding) | `X=genre`, `Y=member`, `Color=row_id`, `Repel Label=movie_id` | SVG + `IBasicFilter` | **PASS (`v2.0.1.0`)** | [upset_crossfilter.png](docs/assets/screenshots/upset_crossfilter.png) |
+| **Page 16** | `nhs_ae_spc` | `spc_control_suite` (`XmR`, `Laney p'` w/ `σz=2.52`, Target `0.05`, phase split, `EWMA`, `CUSUM`, NHS MDC `VAR-L`/`MDC:?` badges) | `X=period`, `Y=breaches`, `Y2=attendances`, `Facet Column=phase` | SVG | **PASS** | [spc_laney_p.png](docs/assets/screenshots/spc_laney_p.png) |
+| **Page 17** | `spc_subgroups_xbar` | `spc_control_suite` (`Xbar-R`, `Xbar-S`, Phase 1 → Phase 2 re-basing, `S10` out-of-control diamond) | `X=subgroup`, `Y=measurement`, `Facet Column=phase` | SVG | **PASS** | [spc_xbar_r.png](docs/assets/screenshots/spc_xbar_r.png) |
+| **Page 18** | `mtcars_corr_tidy` (`32×11`) | `corrplot_clustered` (`Pearson`/`Spearman`, `Full`/`Upper Triangle`, Ward clustering, `hc.rect`, stars, tooltip) | `X=variable`, `Y=value`, `Color=car` | SVG | **PASS** | [corrplot_clustered.png](docs/assets/screenshots/corrplot_clustered.png) |
+| **Page 19** | `iris_pca_tidy` (`150` flowers + companion native Table) | `pca_umap_biplot` (`PCA` & seeded `UMAP`, legend pill above `setosa`, `d3-brush` lasso cross-filter + click-canvas clear) | `X=feature`, `Y=value`, `Color=species`, `Repel Label=flower_id` | SVG + `d3-brush` + `IBasicFilter` | **PASS (`v2.0.1.0`)** | [umap_biplot_lasso.png](docs/assets/screenshots/umap_biplot_lasso.png) |
+| **Page 20** | `housing_shap` (`8` features) | `shap_beeswarm` (`Waterfall` & `Beeswarm` continuous plasma gradient across all 8 features with `feature_value` in `Color`) | `X=feature`, `Y=shap_value`, `Color=feature_value`, `Repel Label=sample_id` | SVG | **PASS (`v2.0.1.0`)** | [shap_beeswarm.png](docs/assets/screenshots/shap_beeswarm.png) |
+| **Page 21** | `titanic_alluvial` (`2,207` passengers) | `alluvial_mosaic` (`Mosaic Plot` faceted by sex w/ Pearson residuals + unified 3-stage `Alluvial / Sankey` `class → survived → sex`) | `X=class`, `Y=passengers`, `Color=survived`, `Facet Column=sex` | SVG | **PASS (`v2.0.1.0`)** | [alluvial_titanic.png](docs/assets/screenshots/alluvial_titanic.png) |
+| **Page 22** | `diamonds` (`53,940` rows) | `hexbin_contour` (`Hexbin`, `Hexbin + Contour`, tooltips, Grammar JSON valid & malformed graceful handling, compact resize, native right-click context menu) | `X=carat`, `Y=price`, `Y2=cut` | SVG + `d3-hexbin` + `d3-contour` | **PASS (`v2.0.1.0`)** | [hexbin_contour.png](docs/assets/screenshots/hexbin_contour.png) |
 
 ---
 
@@ -74,3 +85,22 @@ Every visual polish item logged during the initial `v1.0.0.0` pass was fixed in 
 | 6 | Heatmap row labels when `rows <= 40` | Right-side `.ggbi-heatmap-row-label` rendering alongside top + left dendrograms in `heatmapClustered.ts` | **FIXED & VERIFIED** | [mtcars_heatmap.png](docs/assets/screenshots/mtcars_heatmap.png) (all 32 car names + dendrograms + active cell selection) |
 | 7 | Kaplan-Meier trailing censored plateau | Extended step curve and Greenwood 95% CI ribbon horizontally through `maxCensor` in `kaplanMeier.ts` | **FIXED & VERIFIED** | [kaplan_meier.png](docs/assets/screenshots/kaplan_meier.png) (both strata extended cleanly to final `+` marks) |
 | 8 | Forest Plot footer overlap & study sort | Natural numeric sort for lexicographically sorted numbered studies + dedicated bottom margin (`44`) & footer `y` below X-axis title in `forestPlot.ts` & `index.ts` | **FIXED & VERIFIED** | [forest_plot.png](docs/assets/screenshots/forest_plot.png) (`Study 1..13`, clean footer below `-3` tick & title) |
+
+---
+
+## 5. `v2.0.1.0` Live Stress-Test Fixes (Pages 12–22) — All 8/8 Fixed & Live-Verified
+
+Every defect caught during autonomous live testing of Presets 11–20 on `v2.0.0.0` was fixed, covered by regression tests (`v201.regressions.test.ts`: **7/7**, `analytics.modules.test.ts`: **13/13**), rebuilt & audited (`0` errors / `0` warnings / `0` vulnerabilities / *"No external requests found in the visual."*), re-imported live into Power BI Desktop (`2.0.0.0 → 2.0.1.0`), and visually re-verified:
+
+| # | Page / Preset | Live Defect Found | Root-Cause Fix (`v2.0.1.0`) | Live Verification |
+|---|---|---|---|---|
+| 1 | Page 13 (`oncology_waterfall_swimmer`) | Auto-facet split when `event_status` bound to `Facet Column`; `+20% PD` label hidden behind yellow bar & overlapping top caveat | Suppressed auto-facet in `renderers/index.ts`; moved RECIST labels after bars with `paint-order: stroke` halo in `oncologyWaterfallSwimmer.ts` | **PASS** (`v201_p13_oncology.png`) |
+| 2 | Page 14 (`roc_delong`) | Unreadable neon yellow `#fde725` 2nd curve on white theme; clipped 95% CI legend | Used `getContinuousColor(palette, 0.14 / 0.62)` on light themes, widened legend box (`310px`), adjusted Youden label offsets in `rocDelong.ts` | **PASS** (`v201_p14_roc.png`) |
+| 3 | Page 15 & Page 19 (Cross-filtering) | `withTable(table, rowIndex)` alone did not cross-filter companion native Power BI Tables | Added `FilterTargetSpec` (`label` → `x` → `color`, excluding measures/expressions) in `dataMapper.ts` and plain CSP-safe JSON `IBasicFilter` (`https://powerbi.com/product/schema#basic`, numeric `FilterAction` `0`/`1`) via `host.applyJsonFilter()` in `interactivity.ts` | **PASS** (Page 15 `M002..M171`; Page 19 `F051..F112`) |
+| 4 | Page 15 (`upset_plot`) | Left `"90"` Set Size count cramped near edge; unselected bars did not dim on click | Added `leftCountReserve` (`14`/`22px`), `opacity: 0.3` dim for unselected bars and `strokeWidth: 1.5` highlight for selected bar in `upsetPlot.ts` | **PASS** (`v201_p15_final_filtered.png`) |
+| 5 | Page 15 (`upset_plot` Clear & Toggle-Off) | Clicking empty UpSet whitespace did not clear selection; double-clicking selected bar cleared companion Table but left bars dimmed | Moved `click`/`contextmenu` listeners from `bgRect` to root `svg` in `renderers/index.ts`; called `selectionManager.clear()` on toggle-off in `interactivity.ts`; stopped `click` bubbling on `brushGroup` in `brushLasso.ts` so `d3-brush` lassos aren't cleared by synthetic clicks | **PASS** (filter, click-whitespace clear, toggle-off, and Page 19 lasso regression all verified) |
+| 6 | Page 19 (`pca_umap_biplot`) | Top-left legend overlapped top of `setosa` 95% confidence ellipse in UMAP | Added `+10%` top Y headroom and rounded semi-opaque pill behind legend in `pcaUmapBiplot.ts` | **PASS** (`v201_p19_umap_fixed.png`) |
+| 7 | Page 20 (`shap_beeswarm`) | Uniform magenta dots when numeric `feature_value` was bound to `Color` instead of `Size` | Updated `prepareShapData()` in `packages/ggbi-analytics/src/shap.ts` to fall back to numeric `color` when `size` is null/non-finite | **PASS** (`v201_p20_shap_beeswarm.png`) |
+| 8 | Page 21 (`alluvial_mosaic`) & Page 22 (`hexbin_contour`) | Alluvial split into `Female`/`Male` panels when `Facet Column=sex`; right-click context menu blocked on hexbin cells & brush overlay | Suppressed auto-facet for non-mosaic `alluvial_mosaic` in `renderers/index.ts`; added `contextmenu` handlers on `.ggbi-hexbin-cell` (`hexbinContour.ts`) and `.overlay` (`brushLasso.ts`) | **PASS** (`v201_p21_alluvial_3stage.png`, `v201_p22_context_menu.png`) |
+
+*(Note: `capabilities.json` and `settings.ts` also normalized Presets 11–14 display names to `"11. [Clinical] ..."`–`"14. [Clinical] ..."`, and `forestPlot.ts` truncates heterogeneity footers cleanly at compact widths.)*

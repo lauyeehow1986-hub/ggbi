@@ -8,13 +8,27 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `2.0.0.0` |
+| Version | `2.0.1.0` |
 | Power BI Visuals API | `5.10.0` *(dev dependency `5.11.2`)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.0.0.pbiviz` (**139,289 bytes**) |
-| SHA-256 | `84fbf1ec9a11a5e7866ea6ea09eddc30a540fbab0b033720d89194a7ef4ed7fe` |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.1.0.pbiviz` (**140,578 bytes**) |
+| SHA-256 | `95EE3EBE93D89CF29E92E3F3FDB419590032A9D1BD06F17C779D47F1873F35C4` |
 | Scope | Full **20-Preset Suite** (Core 10 + Clinical/Biostats 11–14 + SPC/QI 15 + General Analytics 16–20) |
+
+---
+
+## `v2.0.1.0` Live Stress-Test Hardening & Certification Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Regression Tests | `vitest run visuals/ggbi-studio/tests/v201.regressions.test.ts packages/ggbi-analytics/tests/analytics.modules.test.ts` | **PASS** (`20/20` tests) |
+| Core & Track Package Builds | `npm run build:packages` (`@ggbi/core`, `repel`, `stats`, `clinical`, `spc`, `analytics`, `migrator`) | **PASS** (`EXIT 0`) |
+| Strict TypeScript | `npm run typecheck` (all 8 workspaces, `strict: true`, `noImplicitAny: true`) | **PASS** (`EXIT 0`, 0 errors) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint src --max-warnings=0`, `eslint-plugin-powerbi-visuals`) | **PASS** (`EXIT 0`, 0 errors, 0 warnings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`31` files scanned, `0` blocking findings, `0` findings) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `140,578` bytes) |
+| Live Power BI Desktop Re-Import | `Update` `2.0.0.0 → 2.0.1.0` inside `ggBI_StressTest.pbix` (`1,001,793` bytes) | **PASS** (`Import successful`, `22/22` pages verified, `0` defects remaining) |
 
 ---
 

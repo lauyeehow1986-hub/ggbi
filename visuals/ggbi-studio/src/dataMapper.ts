@@ -26,11 +26,18 @@ export interface MappedDataView {
   totalRows: number;
 }
 
+export interface FilterTargetSpec {
+  table: string;
+  column: string;
+  role: "label" | "x" | "color";
+}
+
 export interface DataCache {
   rows: GGDataRow<ISelectionId>[];
   lastMergeIndex: number;
   columnLabels: GGColumnLabels;
   columnSignature: string;
+  filterTarget?: FilterTargetSpec | null;
 }
 
 export interface MapDataViewResult extends MappedDataView {
@@ -271,12 +278,70 @@ function mapSingleRow(
   };
 }
 
+function parseColumnTarget(
+  col: DataViewMetadataColumn | undefined
+): { table: string; column: string } | null {
+  if (!col || col.isMeasure) {
+    return null;
+  }
+  const expr = col.expr as
+    | { source?: { entity?: string }; ref?: string }
+    | undefined;
+  if (
+    expr &&
+    typeof expr.source?.entity === "string" &&
+    expr.source.entity.trim().length > 0 &&
+    typeof expr.ref === "string" &&
+    expr.ref.trim().length > 0
+  ) {
+    return { table: expr.source.entity.trim(), column: expr.ref.trim() };
+  }
+  const qn = typeof col.queryName === "string" ? col.queryName.trim() : "";
+  const dotIdx = qn.lastIndexOf(".");
+  if (dotIdx > 0 && dotIdx < qn.length - 1) {
+    const rawTable = qn.slice(0, dotIdx).replace(/^['"]|['"]$/g, "").trim();
+    const rawCol = qn.slice(dotIdx + 1).replace(/^\[|\]$/g, "").trim();
+    if (
+      rawTable.length > 0 &&
+      rawCol.length > 0 &&
+      !rawTable.includes("(") &&
+      !rawTable.includes(")") &&
+      !rawCol.includes("(") &&
+      !rawCol.includes(")")
+    ) {
+      return { table: rawTable, column: rawCol };
+    }
+  }
+  return null;
+}
+
+function resolveFilterTarget(
+  columns: DataViewMetadataColumn[],
+  indices: RoleColumnIndices
+): FilterTargetSpec | null {
+  const candidates: Array<{ idx: number; role: "label" | "x" | "color" }> = [
+    { idx: indices.label, role: "label" },
+    { idx: indices.x, role: "x" },
+    { idx: indices.color, role: "color" }
+  ];
+  for (const c of candidates) {
+    if (c.idx >= 0) {
+      const target = parseColumnTarget(columns[c.idx]);
+      if (target) {
+        return { ...target, role: c.role };
+      }
+    }
+  }
+  return null;
+}
+
 export function createEmptyDataCache(): DataCache {
   return {
     rows: [],
     lastMergeIndex: -1,
     columnLabels: {},
-    columnSignature: ""
+    columnSignature: "",
+    filterTarget: null
   };
 }
 
@@ -353,7 +418,8 @@ export function mapDataViewToRows(
     rows: mergedRows,
     lastMergeIndex: nextLastMergeIndex,
     columnLabels: labels,
-    columnSignature
+    columnSignature,
+    filterTarget: resolveFilterTarget(columns, indices)
   };
 
   return {

@@ -126,10 +126,14 @@ export function renderChart<TSelectionId = unknown>(
   const hasFacetRow = rows.some((r) => r.facetRow !== null && r.facetRow !== undefined && String(r.facetRow).trim() !== "");
   const hasFacetCol = rows.some((r) => r.facetCol !== null && r.facetCol !== undefined && String(r.facetCol).trim() !== "");
   const requestedMode = spec.facet?.mode;
+  const suppressAutoFacet =
+    spec.preset === "spc_control_suite" ||
+    spec.preset === "oncology_waterfall_swimmer" ||
+    (spec.preset === "alluvial_mosaic" && spec.analytics?.categoricalMode !== "mosaic");
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode
-      : spec.preset === "spc_control_suite"
+      : suppressAutoFacet
         ? "none"
         : hasFacetRow && hasFacetCol
           ? "grid"
@@ -212,7 +216,16 @@ export function renderChart<TSelectionId = unknown>(
   const defs = elSvg("defs");
   svg.appendChild(defs);
 
-  // Outer background click clears selection
+  // Outer background click/contextmenu clears selection across empty panel whitespace too
+  svg.addEventListener("click", () => {
+    callbacks.onClearSelection();
+  });
+  svg.addEventListener("contextmenu", (evt: Event) => {
+    evt.preventDefault();
+    const me = evt as MouseEvent;
+    callbacks.onContextMenu(null, { x: safeNum(me.clientX), y: safeNum(me.clientY) });
+  });
+
   const bgRect = elSvg("rect", {
     class: "ggbi-chart-bg",
     x: 0,
@@ -220,14 +233,6 @@ export function renderChart<TSelectionId = unknown>(
     width: viewport.width,
     height: viewport.height,
     fill: theme.background
-  });
-  bgRect.addEventListener("click", () => {
-    callbacks.onClearSelection();
-  });
-  bgRect.addEventListener("contextmenu", (evt: Event) => {
-    evt.preventDefault();
-    const me = evt as MouseEvent;
-    callbacks.onContextMenu(null, { x: safeNum(me.clientX), y: safeNum(me.clientY) });
   });
   svg.appendChild(bgRect);
 

@@ -91,7 +91,9 @@ export function renderPcaUmapBiplot<TSelectionId>(
   }
 
   const xDomain = extentOf(xs, 0.08);
-  const yDomain = extentOf(ys, 0.08);
+  const rawYDomain = extentOf(ys, 0.08);
+  const ySpan = Math.max(1e-6, rawYDomain[1] - rawYDomain[0]);
+  const yDomain: [number, number] = [rawYDomain[0], rawYDomain[1] + ySpan * 0.1];
   const xScale = createLinearScale(xDomain, [panelRect.x, panelRect.x + panelRect.width]);
   const yScale = createLinearScale(yDomain, [panelRect.y + panelRect.height, panelRect.y]);
 
@@ -323,39 +325,62 @@ export function renderPcaUmapBiplot<TSelectionId>(
     );
   }
 
-  // Compact group legend (color + shape)
+  // Compact group legend (color + shape) inside semi-opaque pill so ellipses never bleed through
   if (groupNames.length > 1 && groupNames.length <= 6 && panelRect.width >= 300) {
     const legG = elSvg("g", { class: "ggbi-proj-legend", "pointer-events": "none" });
-    let lx = panelRect.x + 8;
-    const ly = panelRect.y + 12;
+    const entries: Array<{ name: string; txt: string; fill: string; shape: ShapeKind; width: number }> = [];
+    let totalW = 10;
     for (const g of groupNames) {
       const fill = colorScale.getColor(g);
       const shape = shapeByGroup.get(g) ?? "circle";
+      const txt = truncateLabel(g, 12);
+      const w = 18 + txt.length * 5.6;
+      if (totalW + w > panelRect.width - 16) break;
+      entries.push({ name: g, txt, fill, shape, width: w });
+      totalW += w;
+    }
+    if (entries.length > 0) {
       legG.appendChild(
-        createShapeElement(shape, lx, ly - 3, 4, {
-          fill,
-          stroke: theme.panelBackground,
-          "stroke-width": 0.6
+        elSvg("rect", {
+          x: safeNum(panelRect.x + 6),
+          y: safeNum(panelRect.y + 4),
+          width: safeNum(totalW),
+          height: 18,
+          rx: 4,
+          ry: 4,
+          fill: theme.panelBackground,
+          "fill-opacity": 0.9,
+          stroke: isHC ? (highContrast?.foreground ?? "#ffffff") : theme.panelBorder,
+          "stroke-width": 0.8
         })
       );
-      const txt = truncateLabel(g, 12);
-      legG.appendChild(
-        elSvg(
-          "text",
-          {
-            x: safeNum(lx + 8),
-            y: safeNum(ly),
-            fill: theme.textSecondary,
-            "font-family": theme.fontFamily,
-            "font-size": 9.5
-          },
-          txt
-        )
-      );
-      lx += 18 + txt.length * 5.6;
-      if (lx > panelRect.x + panelRect.width - 60) break;
+      let lx = panelRect.x + 15;
+      const ly = panelRect.y + 16;
+      for (const e of entries) {
+        legG.appendChild(
+          createShapeElement(e.shape, lx, ly - 3, 4, {
+            fill: e.fill,
+            stroke: theme.panelBackground,
+            "stroke-width": 0.6
+          })
+        );
+        legG.appendChild(
+          elSvg(
+            "text",
+            {
+              x: safeNum(lx + 8),
+              y: safeNum(ly),
+              fill: theme.textPrimary,
+              "font-family": theme.fontFamily,
+              "font-size": 9.5
+            },
+            e.txt
+          )
+        );
+        lx += e.width;
+      }
+      panelGroup.appendChild(legG);
     }
-    panelGroup.appendChild(legG);
   }
 
   return {

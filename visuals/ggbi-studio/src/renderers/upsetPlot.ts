@@ -67,13 +67,14 @@ export function renderUpSetPlot<TSelectionId>(
     })
   );
 
-  // 3-region Lex (2014) UpSet geometry
+  // 3-region Lex (2014) UpSet geometry (with left count label reserve so "90" never clips)
+  const leftCountReserve = isCompact ? 14 : 22;
   const labelReserve = isCompact ? 42 : Math.min(90, Math.max(54, panelRect.width * 0.14));
   const setBarMaxW = isCompact
     ? Math.max(24, Math.floor(panelRect.width * 0.16))
     : Math.max(48, Math.floor(panelRect.width * 0.18));
   const regionGap = isCompact ? 8 : 14;
-  const leftW = setBarMaxW + labelReserve;
+  const leftW = leftCountReserve + setBarMaxW + labelReserve;
   const matrixX = panelRect.x + leftW + regionGap;
   const matrixW = Math.max(40, panelRect.width - leftW - regionGap);
 
@@ -183,7 +184,7 @@ export function renderUpSetPlot<TSelectionId>(
 
     // Bottom-left: horizontal set-size bar (grows right-to-left toward labels)
     const sw = Math.max(1, setBarXScale.scale(s.size));
-    const setBarRight = panelRect.x + setBarMaxW;
+    const setBarRight = panelRect.x + leftCountReserve + setBarMaxW;
     const setBar = elSvg("rect", {
       class: "ggbi-upset-setbar",
       "data-set": s.name,
@@ -243,7 +244,7 @@ export function renderUpSetPlot<TSelectionId>(
         "text",
         {
           class: "ggbi-axis-title",
-          x: panelRect.x + setBarMaxW * 0.5,
+          x: panelRect.x + leftCountReserve + setBarMaxW * 0.5,
           y: matrixY + matrixH + 12,
           fill: strokeMain,
           "font-family": theme.fontFamily,
@@ -266,12 +267,17 @@ export function renderUpSetPlot<TSelectionId>(
     }
   };
 
+  const hasSelection = Boolean(callbacks.hasActiveSelection?.());
+
   result.intersections.forEach((inter, colIdx) => {
     const cx = xScale.center(String(colIdx));
     const yTop = yBarScale.scale(inter.size);
     const h = Math.max(1.5, barBaseY - yTop);
     const pct = result.totalSubjects > 0 ? (inter.size / result.totalSubjects) * 100 : 0;
     const comboLabel = inter.setNames.join(" ∩ ");
+    const isBarSelected =
+      hasSelection &&
+      inter.selectionIds.some((id) => Boolean(callbacks.isSelected?.(id)));
 
     const tooltip = {
       items: [
@@ -288,6 +294,7 @@ export function renderUpSetPlot<TSelectionId>(
       class: "ggbi-upset-bar ggbi-mark",
       "data-intersection-key": inter.key,
       "data-size": String(inter.size),
+      "data-selected": isBarSelected ? "true" : "false",
       tabindex: "0",
       role: "graphics-symbol",
       "aria-label": `${comboLabel}: ${formatNum(inter.size, 0)} (${formatNum(pct, 1)}%)`,
@@ -296,8 +303,9 @@ export function renderUpSetPlot<TSelectionId>(
       width: safeNum(barW),
       height: safeNum(h),
       fill: barColor,
-      stroke: isHc ? strokeMain : "none",
-      "stroke-width": isHc ? 1 : 0
+      opacity: hasSelection ? (isBarSelected ? 1 : 0.3) : 0.92,
+      stroke: isHc || isBarSelected ? strokeMain : "none",
+      "stroke-width": isHc || isBarSelected ? 1.5 : 0
     });
     bar.style.cursor = "pointer";
 

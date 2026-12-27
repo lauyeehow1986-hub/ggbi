@@ -1,7 +1,7 @@
 import type { GGPanelRect } from "@ggbi/core";
 import { brush, type D3BrushEvent } from "d3-brush";
 import { select } from "d3-selection";
-import { elSvg, safeNum } from "./svgHelpers";
+import { elSvg, getEventPoint, safeNum } from "./svgHelpers";
 import type { RenderChartCallbacks } from "./types";
 
 export interface BrushableItem<TSelectionId> {
@@ -29,6 +29,11 @@ export function attachBrushLasso<TSelectionId>(
   const brushGroup = elSvg("g", {
     class: "ggbi-brush-lasso",
     "data-brush-active": "true"
+  });
+  // d3-brush's own "end" handler calls onClearSelection() when !selection;
+  // stop synthetic clicks from bubbling to root svg and clearing a fresh lasso.
+  brushGroup.addEventListener("click", (evt: Event) => {
+    evt.stopPropagation();
   });
   parentGroup.appendChild(brushGroup);
 
@@ -101,6 +106,15 @@ export function attachBrushLasso<TSelectionId>(
     selRect.setAttribute("stroke", "#0072B2");
     selRect.setAttribute("stroke-width", "1.2");
     selRect.setAttribute("stroke-dasharray", "4,2");
+  }
+
+  const overlayEl = brushGroup.querySelector(".overlay");
+  if (overlayEl) {
+    overlayEl.addEventListener("contextmenu", (evt: Event) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      callbacks.onContextMenu(null, getEventPoint(evt));
+    });
   }
 
   return brushGroup;

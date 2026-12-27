@@ -165,19 +165,19 @@
               },
               {
                 "value": "significance_brackets",
-                "displayName": "Significance Brackets (ggsignif)"
+                "displayName": "11. [Clinical] Significance Brackets (ggsignif)"
               },
               {
                 "value": "oncology_waterfall_swimmer",
-                "displayName": "Oncology Waterfall + Swimmer"
+                "displayName": "12. [Clinical] Oncology Waterfall + Swimmer"
               },
               {
                 "value": "roc_delong",
-                "displayName": "ROC / PR Curve (DeLong)"
+                "displayName": "13. [Clinical] ROC / PR Curve (DeLong)"
               },
               {
                 "value": "upset_plot",
-                "displayName": "UpSet Plot (Set Intersections)"
+                "displayName": "14. [Clinical] UpSet Plot (Set Intersections)"
               },
               {
                 "value": "spc_control_suite",

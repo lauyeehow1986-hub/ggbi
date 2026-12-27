@@ -55,8 +55,50 @@ export class Visual implements IVisual {
     this.events = options.host.eventService;
     this.interactivity = new InteractivityController(
       options.host.createSelectionManager(),
-      options.host.tooltipService
+      options.host.tooltipService,
+      options.host
     );
+    this.interactivity.setCrossFilterResolver((selectedIds) => {
+      const target = this.dataCache.filterTarget;
+      if (!target || selectedIds.length === 0 || this.dataCache.rows.length === 0) {
+        return null;
+      }
+      const values: Array<string | number> = [];
+      const seen = new Set<string>();
+      for (let i = 0; i < this.dataCache.rows.length; i++) {
+        const row = this.dataCache.rows[i];
+        if (!this.interactivity.isSelected(row.selectionId)) {
+          continue;
+        }
+        const rawVal =
+          target.role === "label"
+            ? row.label
+            : target.role === "x"
+              ? row.x
+              : row.color;
+        if (rawVal === null || rawVal === undefined) {
+          continue;
+        }
+        const normalized: string | number =
+          rawVal instanceof Date
+            ? rawVal.toISOString()
+            : typeof rawVal === "number" || typeof rawVal === "string"
+              ? rawVal
+              : String(rawVal);
+        const dedupeKey = `${typeof normalized}:${String(normalized)}`;
+        if (!seen.has(dedupeKey)) {
+          seen.add(dedupeKey);
+          values.push(normalized);
+        }
+      }
+      if (values.length === 0) {
+        return null;
+      }
+      return {
+        target: { table: target.table, column: target.column },
+        values
+      };
+    });
     this.interactivity.registerSelectionRestoreCallback(() => {
       this.renderCurrentState();
     });

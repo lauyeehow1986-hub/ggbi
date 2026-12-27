@@ -144,6 +144,127 @@
       desc: "Native Power BI Slicer (species = Adelie) cross-filtering a compact ~210×200 Violin + Beeswarm tile with live axis rescaling.",
       wells: "X=species · Y=bill_length_mm · Color=species",
       rcode: "ggplot(penguins, aes(species, bill_length_mm, fill = species)) +\n  geom_violin() + ggbeeswarm::geom_sina()"
+    },
+    {
+      id: "significance_brackets",
+      title: "Faceted Significance Brackets",
+      dataset: "toothgrowth_clinical · n=60",
+      img: "assets/screenshots/significance_brackets.png",
+      categories: ["clinical", "distributions", "statistical"],
+      tags: ["Welch / Wilcoxon", "BH FDR / Holm", "Lancet"],
+      desc: "Automated pairwise significance brackets across faceted panels (OJ / VC) with Per-Panel or Across-All-Facets BH FDR & Holm adjustment in Lancet palette.",
+      wells: "X=dose · Y=len · Color=dose · Facet Column=supp",
+      rcode: "ggpubr::ggboxplot(ToothGrowth, 'dose', 'len', facet.by = 'supp') +\n  ggpubr::stat_compare_means(method = 'wilcox.test', p.adjust.method = 'BH')"
+    },
+    {
+      id: "oncology_waterfall_swimmer",
+      title: "Oncology RECIST Waterfall + Swimmer",
+      dataset: "oncology_recist · 40 patients",
+      img: "assets/screenshots/oncology_waterfall_swimmer.png",
+      categories: ["clinical"],
+      tags: ["RECIST -30%/+20%", "Event Glyphs", "Unified Panel"],
+      desc: "Combined Waterfall (% change with haloed -30% PR / +20% PD RECIST thresholds) and synchronized Swimmer duration bars with clinical event glyphs.",
+      wells: "Y=best_pct_change · Y2=duration_weeks · Color=best_response · Repel Label=patient_id · Facet Column=event_status",
+      rcode: "ggplot(recist, aes(patient_id, best_pct_change, fill = best_response)) +\n  geom_col() + geom_hline(yintercept = c(-30, 20), linetype = 'dashed')"
+    },
+    {
+      id: "roc_delong",
+      title: "Multi-Model ROC + Fast DeLong",
+      dataset: "pima_roc_models · 2 models",
+      img: "assets/screenshots/roc_delong.png",
+      categories: ["clinical", "statistical", "repel"],
+      tags: ["Sun & Xu 2014", "95% DeLong CI", "Youden J"],
+      desc: "Correlated multi-model ROC curves (LogReg AUC 0.856 [0.79–0.92] vs. GBM AUC 0.945 [0.91–0.98], DeLong ΔAUC = 0.089, p < 0.0001) with Youden J thresholds and PR toggle.",
+      wells: "X=score · Y=outcome · Color=model · Tooltips=patient_id",
+      rcode: "r1 <- pROC::roc(outcome, score_logreg)\nr2 <- pROC::roc(outcome, score_gbm)\npROC::roc.test(r1, r2, method = 'delong')"
+    },
+    {
+      id: "upset_crossfilter",
+      title: "Interactive UpSet + Cross-Filter",
+      dataset: "movies_upset · 6 genres",
+      img: "assets/screenshots/upset_crossfilter.png",
+      categories: ["clinical", "analytics"],
+      tags: ["Lex 2014", "IBasicFilter", "Toggle-Off"],
+      desc: "Exact multi-set intersections with live Power BI companion Table cross-filtering (Comedy clicked -> 30 exact movies), dim/highlight states, click-whitespace clear, and toggle-off.",
+      wells: "X=genre · Y=member · Color=row_id · Repel Label=movie_id",
+      rcode: "ComplexUpset::upset(movies, intersect = genres)"
+    },
+    {
+      id: "spc_laney_p",
+      title: "SPC Laney p' + NHS MDC Badges",
+      dataset: "nhs_ae_spc · 4-hour breaches",
+      img: "assets/screenshots/spc_laney_p.png",
+      categories: ["spc", "statistical"],
+      tags: ["Laney p'", "σz = 2.52", "NHS MDC"],
+      desc: "Overdispersion-adjusted Laney p' control chart with phase re-basing split, target line, 8 Nelson & Anhøj rules, dual-encoded violation shapes, and NHS MDC Variation/Assurance icons.",
+      wells: "X=period · Y=breaches · Y2=attendances · Facet Column=phase",
+      rcode: "NHSRplotthedots::ptd_spc(ae, value_field = rate, date_field = period, rebase = phase)"
+    },
+    {
+      id: "spc_xbar_r",
+      title: "SPC Xbar-R Subgroup Chart",
+      dataset: "spc_subgroups_xbar · Phase 1 → 2",
+      img: "assets/screenshots/spc_xbar_r.png",
+      categories: ["spc", "statistical"],
+      tags: ["Xbar-R / Xbar-S", "Phase Split", "Nelson Rules"],
+      desc: "Dual-panel subgroup Shewhart control chart (Xbar mean + Range R) with Phase 1 → Phase 2 re-basing and out-of-control diamond marker on S10.",
+      wells: "X=subgroup · Y=measurement · Facet Column=phase",
+      rcode: "qcc::qcc(subgroups, type = 'xbar')"
+    },
+    {
+      id: "corrplot_clustered",
+      title: "Clustered Correlation Matrix",
+      dataset: "mtcars_corr_tidy · 11 vars",
+      img: "assets/screenshots/corrplot_clustered.png",
+      categories: ["analytics", "statistical"],
+      tags: ["Ward.D2", "Pearson/Spearman", "hc.rect"],
+      desc: "Hierarchical-clustered correlation heatmap with p-value significance stars, hc.rect cluster outlines, Pearson/Spearman toggle, and Full/Upper Triangle layouts.",
+      wells: "X=variable · Y=value · Color=car",
+      rcode: "ggcorrplot::ggcorrplot(cor(mtcars), hc.order = TRUE, type = 'full', p.mat = pmat)"
+    },
+    {
+      id: "umap_biplot_lasso",
+      title: "Seeded UMAP + d3-brush Lasso",
+      dataset: "iris_pca_tidy · 150 flowers",
+      img: "assets/screenshots/umap_biplot_lasso.png",
+      categories: ["analytics", "repel"],
+      tags: ["PCA / UMAP", "d3-brush", "95% Ellipses"],
+      desc: "Deterministic seeded UMAP projection with 95% confidence ellipses, collision-free legend pill, and live 2D d3-brush lasso cross-filtering the companion Table to exact selected rows.",
+      wells: "X=feature · Y=value · Color=species · Repel Label=flower_id",
+      rcode: "umap::umap(iris[,1:4]) # + ggplot2::stat_ellipse(level = 0.95)"
+    },
+    {
+      id: "shap_beeswarm",
+      title: "SHAP Beeswarm & Waterfall",
+      dataset: "housing_shap · 8 features",
+      img: "assets/screenshots/shap_beeswarm.png",
+      categories: ["analytics", "distributions"],
+      tags: ["shapviz", "Plasma Scale", "Waterfall"],
+      desc: "Continuous plasma feature-value gradient across all 8 California Housing features (auto-detecting numeric Color or Size bindings) with Low→High colorbar and Waterfall toggle.",
+      wells: "X=feature · Y=shap_value · Color/Size=feature_value · Repel Label=sample_id",
+      rcode: "shapviz::sv_importance(shp, kind = 'beeswarm')"
+    },
+    {
+      id: "alluvial_titanic",
+      title: "3-Stage Alluvial & Mosaic Plot",
+      dataset: "titanic_alluvial · 2,207 passengers",
+      img: "assets/screenshots/alluvial_titanic.png",
+      categories: ["analytics"],
+      tags: ["ggalluvial", "ggmosaic", "3-Stage Flow"],
+      desc: "Unified 3-stage Titanic passenger flow (class → survived → sex) with Mosaic Plot toggle shading Pearson residuals and displaying χ² / df / p-value.",
+      wells: "X=class · Y=passengers · Color=survived · Facet Column=sex",
+      rcode: "ggplot(titanic, aes(axis1 = class, axis2 = survived, axis3 = sex, y = passengers)) +\n  ggalluvial::geom_alluvium(aes(fill = survived)) + ggalluvial::geom_stratum()"
+    },
+    {
+      id: "hexbin_contour",
+      title: "Hexbin + 2D KDE Contour (54k Rows)",
+      dataset: "diamonds · 53,940 CSV rows",
+      img: "assets/screenshots/hexbin_contour.png",
+      categories: ["analytics", "canvas2d"],
+      tags: ["d3-hexbin", "d3-contour", "Context Menu"],
+      desc: "High-density hexagonal binning overlaid with 2D kernel density contours, viridis count ramp, interactive tooltips, and native Power BI right-click context menu support.",
+      wells: "X=carat · Y=price · Y2=cut",
+      rcode: "ggplot(diamonds, aes(carat, price)) + geom_hex() + geom_density_2d()"
     }
   ];
 

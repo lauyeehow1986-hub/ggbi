@@ -68,12 +68,20 @@ export function prepareShapData<TSelectionId>(
   for (const r of rows) {
     if (typeof r.y !== "number" || !Number.isFinite(r.y)) continue;
     const feature = asNonEmptyString(r.x) ?? "Feature";
+    const colorNum =
+      typeof r.color === "number"
+        ? r.color
+        : typeof r.color === "string" && r.color.trim() !== ""
+          ? Number(r.color)
+          : Number.NaN;
     const fVal =
       typeof r.size === "number" && Number.isFinite(r.size)
         ? r.size
-        : typeof r.y2 === "number" && Number.isFinite(r.y2)
-          ? r.y2
-          : null;
+        : Number.isFinite(colorNum)
+          ? colorNum
+          : typeof r.y2 === "number" && Number.isFinite(r.y2)
+            ? r.y2
+            : null;
     const sampleLabel = asNonEmptyString(r.label) ?? `Sample ${r.rowIndex + 1}`;
     parsed.push({
       feature,

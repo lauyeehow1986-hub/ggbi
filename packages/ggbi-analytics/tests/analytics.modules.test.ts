@@ -217,6 +217,17 @@ describe("@ggbi/analytics — SHAP", () => {
     const res2 = prepareShapData(rows, { baseValue: 0.35 });
     expect(res2.points.map((p) => p.jitterY)).toEqual(res.points.map((p) => p.jitterY));
   });
+
+  it("falls back to numeric color when size is null for feature value encoding", () => {
+    const rows: ShapInputRow<string>[] = [
+      { rowIndex: 0, x: "MedInc", y: 0.25, color: 1.5, label: "S1", selectionId: "c-0" },
+      { rowIndex: 1, x: "MedInc", y: -0.1, color: 8.5, label: "S2", selectionId: "c-1" },
+      { rowIndex: 2, x: "MedInc", y: 0.05, color: "5.0", label: "S3", selectionId: "c-2" }
+    ];
+    const res = prepareShapData(rows);
+    expect(res.points.map((p) => p.featureValue)).toEqual([1.5, 8.5, 5.0]);
+    expect(res.points.map((p) => p.normalizedValue)).toEqual([0, 1, 0.5]);
+  });
 });
 
 describe("@ggbi/analytics — Alluvial & Mosaic", () => {

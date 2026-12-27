@@ -13,7 +13,7 @@
       <a class="brand" href="#top" aria-label="ggBI Studio Home">
         <span class="brand-mark" aria-hidden="true">gg</span>
         <span class="brand-text">ggBI <strong>Studio</strong></span>
-        <span class="version-pill">v2.0.0</span>
+        <span class="version-pill">v2.0.1</span>
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="#gallery">Gallery</a>
@@ -41,13 +41,13 @@
             (Correlation, PCA/UMAP, SHAP, Alluvial/Mosaic, Hexbin/Contour, <code>d3-brush</code> lasso).
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">
-              Download v2.0.0 (.pbiviz)
+            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1" target="_blank" rel="noopener noreferrer">
+              Download v2.0.1 (.pbiviz)
             </a>
-            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1" target="_blank" rel="noopener noreferrer">
               Demo Workbook (.pbix)
             </a>
-            <a class="btn btn-ghost" href="#gallery">Explore 13 Live Charts →</a>
+            <a class="btn btn-ghost" href="#gallery">Explore 24 Live Charts →</a>
           </div>
           <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.10 · Zero R · Zero Python · Zero Network</p>
         </div>
@@ -78,7 +78,7 @@
           <span class="metric-label"><code>eslint-plugin-powerbi-visuals</code></span>
         </div>
         <div class="metric-card">
-          <span class="metric-val">11 / 11</span>
+          <span class="metric-val">22 / 22</span>
           <span class="metric-label">Live Power BI pages verified</span>
         </div>
         <div class="metric-card">
@@ -100,10 +100,13 @@
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter charts by category">
-            <button class="filter-btn active" type="button" data-filter="all">All (13)</button>
+            <button class="filter-btn active" type="button" data-filter="all">All (24)</button>
+            <button class="filter-btn" type="button" data-filter="clinical">Clinical</button>
+            <button class="filter-btn" type="button" data-filter="spc">SPC / QI</button>
+            <button class="filter-btn" type="button" data-filter="analytics">Analytics</button>
             <button class="filter-btn" type="button" data-filter="statistical">Statistical</button>
             <button class="filter-btn" type="button" data-filter="distributions">Distributions</button>
-            <button class="filter-btn" type="button" data-filter="canvas2d">Canvas2D High-Density</button>
+            <button class="filter-btn" type="button" data-filter="canvas2d">Canvas2D</button>
             <button class="filter-btn" type="button" data-filter="repel">ggrepel-ts</button>
           </div>
         </div>
@@ -190,6 +193,66 @@
                 <td><code>bland_altman</code></td>
                 <td>Bland-Altman: <code>Y</code>, <code>Y2</code>, <code>Repel Label</code> (<em><code>X</code> empty</em>) · Dumbbell: <code>X</code>, <code>Y</code>, <code>Y2</code>, <code>Color</code></td>
               </tr>
+              <tr>
+                <td>11</td>
+                <td><code>ggpubr</code> / <code>ggsignif</code> / <code>rstatix</code></td>
+                <td><code>significance_brackets</code></td>
+                <td><code>X</code> (Group), <code>Y</code> (Value), <code>Color</code>, <code>Facet Column</code> (Per-panel or Facet BH/Holm)</td>
+              </tr>
+              <tr>
+                <td>12</td>
+                <td>RECIST waterfall + swimmer (oncology)</td>
+                <td><code>oncology_waterfall_swimmer</code></td>
+                <td><code>Y</code> (% Change), <code>Y2</code> (Duration), <code>Color</code> (RECIST), <code>Repel Label</code> (Patient ID), <code>Facet Column</code> (Event glyph)</td>
+              </tr>
+              <tr>
+                <td>13</td>
+                <td><code>pROC</code> / Sun &amp; Xu (2014) Fast DeLong ROC &amp; PR</td>
+                <td><code>roc_delong</code></td>
+                <td><code>X</code> (Score), <code>Y</code> (Outcome <code>0/1</code>), <code>Color</code> (Model) · <em>bind row ID to <code>Tooltips</code></em></td>
+              </tr>
+              <tr>
+                <td>14</td>
+                <td><code>ComplexUpset</code> / Lex (2014) UpSet Plot</td>
+                <td><code>upset_plot</code></td>
+                <td><code>X</code> (Set), <code>Y</code> (Member <code>0/1</code>), <code>Repel Label</code> (Subject ID)</td>
+              </tr>
+              <tr>
+                <td>15</td>
+                <td><code>qicharts2</code> / <code>NHSRplotthedots</code> SPC Suite</td>
+                <td><code>spc_control_suite</code></td>
+                <td><code>X</code> (Period/Subgroup), <code>Y</code> (Value/Num), <code>Y2</code> (Denom), <code>Facet Column</code> (Phase)</td>
+              </tr>
+              <tr>
+                <td>16</td>
+                <td><code>ggcorrplot</code> clustered correlation matrix</td>
+                <td><code>corrplot_clustered</code></td>
+                <td><code>X</code> (Variable), <code>Y</code> (Value), <code>Color</code> (Obs ID)</td>
+              </tr>
+              <tr>
+                <td>17</td>
+                <td><code>ml-pca</code> / <code>umap-js</code> Biplot + 95% ellipses</td>
+                <td><code>pca_umap_biplot</code></td>
+                <td><code>X</code> (Feature), <code>Y</code> (Value), <code>Color</code> (Class), <code>Repel Label</code> (Sample ID)</td>
+              </tr>
+              <tr>
+                <td>18</td>
+                <td><code>shapviz</code> SHAP Beeswarm &amp; Waterfall</td>
+                <td><code>shap_beeswarm</code></td>
+                <td><code>X</code> (Feature), <code>Y</code> (SHAP), <code>Color</code>/<code>Size</code> (Feature value), <code>Repel Label</code> (Sample ID)</td>
+              </tr>
+              <tr>
+                <td>19</td>
+                <td><code>ggalluvial</code> / <code>ggmosaic</code> categorical flow &amp; mosaic</td>
+                <td><code>alluvial_mosaic</code></td>
+                <td><code>X</code> (Stage 1), <code>Y</code> (Count), <code>Color</code> (Stage 2), <code>Facet Column</code> (Stage 3 / Facet)</td>
+              </tr>
+              <tr>
+                <td>20</td>
+                <td><code>d3-hexbin</code> / <code>d3-contour</code> high-density 2D</td>
+                <td><code>hexbin_contour</code></td>
+                <td><code>X</code>, <code>Y</code>, <code>Y2</code> (optional category for tooltip)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -207,8 +270,8 @@
         <ol class="install-steps">
           <li>
             <strong>Download the visual:</strong> Grab
-            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.1.1.0.0.pbiviz</code> from
-            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">Release v1.1.0</a>.
+            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.2.0.1.0.pbiviz</code> from
+            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v2.0.1" target="_blank" rel="noopener noreferrer">Release v2.0.1</a>.
           </li>
           <li>
             <strong>Open Power BI Desktop</strong> and navigate to the <strong>Visualizations</strong> pane.
@@ -249,8 +312,12 @@
             <p>Pure TypeScript statistical computing: Spiegelhalter (2005) funnel + overdispersion <code>φ</code>, KDE (<code>nrd0</code>), OLS/LOESS, <code>ml-hclust</code> dendrograms, Kaplan-Meier (Greenwood CI + log-rank), DerSimonian-Laird Forest, and Bland-Altman.</p>
           </article>
           <article class="arch-card">
+            <h3><code>@ggbi/clinical</code>, <code>@ggbi/spc</code> &amp; <code>@ggbi/analytics</code></h3>
+            <p>Pure TypeScript statistical engines: Sun &amp; Xu Fast DeLong ROC, Welch/Mann-Whitney/Kruskal-Wallis + BH/Holm, UpSet bitmasks, XmR/Xbar-R/Xbar-S/Laney p'/u'/EWMA/CUSUM + 8 Nelson/Anhøj/NHS MDC, Ward correlation, PCA/UMAP, and SHAP.</p>
+          </article>
+          <article class="arch-card">
             <h3><code>visuals/ggbi-studio</code></h3>
-            <p>Power BI <code>IVisual</code> (API v5.10), 10 geom renderers, Hybrid SVG + Canvas2D, <code>FormattingSettingsModel</code>, <code>ISelectionManager</code>, modern tooltips, context menus, keyboard navigation, and Landing Page.</p>
+            <p>Power BI <code>IVisual</code> (API v5.10), all 20 geom renderers, Hybrid SVG + Canvas2D, <code>d3-brush</code> lasso, JSON <code>IBasicFilter</code> cross-filtering, <code>FormattingSettingsModel</code>, modern tooltips, context menus, keyboard navigation, and Landing Page.</p>
           </article>
         </div>
 
