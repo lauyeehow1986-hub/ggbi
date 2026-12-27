@@ -62,7 +62,7 @@ export function computeQuantiles(values: number[], probs: number[]): number[] {
 
 /**
  * Compute 1D Kernel Density Estimate using Silverman's nrd0 bandwidth rule
- * (matching the ggbi-mcp validate_statistical_oracle kde_nrd0 indexing).
+ * with R type-7 linear-interpolated quartiles (matching CRAN stats::bw.nrd0).
  */
 export function computeKde(values: number[], options: KdeOptions = {}): KdeResult {
   const sorted = filterFinite(values).sort((a, b) => a - b);
@@ -86,8 +86,7 @@ export function computeKde(values: number[], options: KdeOptions = {}): KdeResul
 
   const mean = sorted.reduce((a, b) => a + b, 0) / n;
   const sd = Math.sqrt(sorted.reduce((a, x) => a + (x - mean) ** 2, 0) / Math.max(n - 1, 1));
-  const q25 = sorted[Math.floor(0.25 * (n - 1))] ?? mean;
-  const q75 = sorted[Math.floor(0.75 * (n - 1))] ?? mean;
+  const [q25, q75] = computeQuantiles(sorted, [0.25, 0.75]);
   const iqr = q75 - q25;
   const lo = Math.min(sd, iqr / 1.34) || sd || 1;
   const bandwidth =

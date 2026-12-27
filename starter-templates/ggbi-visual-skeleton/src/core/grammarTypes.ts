@@ -11,10 +11,35 @@ export type GGPreset =
   | "violin_beeswarm"
   | "kaplan_meier"
   | "forest_plot"
-  | "bland_altman";
+  | "bland_altman"
+  | "significance_brackets"
+  | "oncology_waterfall_swimmer"
+  | "roc_delong"
+  | "upset_plot"
+  | "spc_control_suite"
+  | "corrplot_clustered"
+  | "pca_umap_biplot"
+  | "shap_beeswarm"
+  | "alluvial_mosaic"
+  | "hexbin_contour"
+  | "competing_risks_rmst"
+  | "calibration_dca"
+  | "dose_response_4pl"
+  | "process_capability"
+  | "multivariate_spc"
+  | "gage_rr_anova";
 
-export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
-export type GGPaletteName = "viridis" | "cividis" | "inferno" | "plasma" | "okabe_ito" | "rdbu";
+export type GGThemeName = "minimal" | "bw" | "classic" | "pubr" | "tufte" | "dark";
+export type GGPaletteName =
+  | "cividis"
+  | "viridis"
+  | "okabe_ito"
+  | "rdbu"
+  | "npg"
+  | "lancet"
+  | "nejm"
+  | "jama"
+  | "jco";
 
 export interface GGDataRow {
   rowIndex: number;
@@ -50,9 +75,11 @@ export interface GGSpec {
   theme: GGThemeName;
   palette: GGPaletteName;
   coordFlip: boolean;
+  showAccessibleTable: boolean;
+  grammarSpecJson: string;
   repel: GGRepelOptions;
-  smoothMethod: "none" | "ols" | "loess";
-  overdispersion: boolean;
-  clusterMethod: "ward" | "complete" | "average" | "none";
-  showRiskTable: boolean;
+  lsl?: number;
+  usl?: number;
+  target?: number;
+  nonNormalMode: "normal" | "box_cox" | "clements";
 }

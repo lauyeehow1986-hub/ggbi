@@ -378,6 +378,45 @@
           }
         }
       }
+    },
+    "repelConfig": {
+      "properties": {
+        "enabled": {
+          "type": {
+            "bool": true
+          }
+        },
+        "force": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "forcePull": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "boxPadding": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "pointPadding": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "maxOverlaps": {
+          "type": {
+            "numeric": true
+          }
+        },
+        "minSegmentLength": {
+          "type": {
+            "numeric": true
+          }
+        }
+      }
     }
   },
   "supportsHighlight": true,

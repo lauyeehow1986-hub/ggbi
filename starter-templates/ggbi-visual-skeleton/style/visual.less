@@ -1,0 +1,80 @@
+.ggbi-canvas-shell {
+  position: relative;
+  overflow: hidden;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+.ggbi-hybrid-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.ggbi-svg {
+  position: relative;
+  display: block;
+  user-select: none;
+}
+
+.ggbi-marks circle:focus,
+.ggbi-marks rect:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ggbi-axis-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ggbi-landing-page,
+.ggbi-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+  color: #334155;
+}
+
+.ggbi-landing-page h2 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.ggbi-landing-page p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ggbi-a11y-table-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-height: 40%;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #cbd5e1;
+}
+
+.ggbi-a11y-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.ggbi-a11y-table th,
+.ggbi-a11y-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}

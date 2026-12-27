@@ -42,10 +42,11 @@ import { generateCapabilitiesJson } from "./tools/capabilitiesGenerator.js";
 import { auditPowerBiVisualDirectory } from "./tools/certAuditor.js";
 import { analyzeRggplotMigration } from "./tools/migrationPlanner.js";
 import { scanPbipDirectory, generatePbirGgbiPatch } from "./tools/pbipScanner.js";
+import { validateV5VisualIntegrity } from "./tools/v5IntegrityChecker.js";
 
 const server = new McpServer({
   name: "ggbi-mcp-server",
-  version: "3.0.0"
+  version: "4.0.0"
 });
 
 // 1. ggrepel-ts simulator
@@ -306,6 +307,18 @@ server.tool(
   }
 );
 
+server.tool(
+  "validate_v5_visual_integrity",
+  "Verify v5 visual runtime integrity (20x20 PNG icon, zero broken ./clinicalOracle imports, and 26-preset sync across capabilities.json, settings.ts, and GGPreset types) on either monorepo or standalone visual directories.",
+  {
+    visualDir: z.string().min(1)
+  },
+  async ({ visualDir }) => {
+    const result = validateV5VisualIntegrity(visualDir);
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  }
+);
+
 server.resource(
   "ggbi-v4-roadmap",
   "ggbi://docs/roadmap-v4",
@@ -314,6 +327,18 @@ server.resource(
       uri: uri.href,
       mimeType: "text/markdown",
       text: "# ggBI v4 Enterprise Roadmap\n26 presets across Core, Regulated Clinical/Biostats (+GxP/CSA), Manufacturing SPC/Capability/MSPC/MSA, Fabric SemPy/Translytical/TMDL, and Enterprise PBIP R-Migration."
+    }]
+  })
+);
+
+server.resource(
+  "ggbi-v5-roadmap",
+  "ggbi://docs/roadmap-v5",
+  async (uri) => ({
+    contents: [{
+      uri: uri.href,
+      mimeType: "text/markdown",
+      text: "# ggBI v5 Build-to-Ship Roadmap\nFeature freeze at 26 presets, independent CRAN/NIST golden parity (< 1e-6), CDISC ARD ingestion, CI smoke gates, and pre-May 2027 AppSource + PBI Certification."
     }]
   })
 );

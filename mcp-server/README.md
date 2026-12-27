@@ -1,13 +1,13 @@
-# `ggbi-mcp-server` v3.0 (15-Tool TypeScript Stdio MCP Server)
+# `ggbi-mcp-server` v4.0 (16-Tool TypeScript Stdio MCP Server)
 
-Provides deterministic mathematical oracles across **all 26 presets**, `ggrepel-ts` layout benchmarks, PBIP/PBIR R-visual migration scanners, GxP/CSA SHA-256 traceability generators, Power BI `capabilities.json` generators, and Microsoft PBI Certification static auditors to **Antigravity IDE (Orchestrator Neon High)**.
+Provides deterministic mathematical oracles across **all 26 presets**, `ggrepel-ts` layout benchmarks, PBIP/PBIR R-visual migration scanners, GxP/CSA SHA-256 traceability generators, Power BI `capabilities.json` generators, v5 visual integrity verification, and Microsoft PBI Certification static auditors to **Antigravity IDE (Orchestrator Neon High)**.
 
 ## Setup
 ```bash
 npm install && npm run build
 ```
 
-## 15 Tools Exposed
+## 16 Tools Exposed
 1. `simulate_ggrepel_layout`
 2. `validate_statistical_oracle` (Spiegelhalter Funnel, KM, Bland-Altman, KDE `nrd0`)
 3. `validate_clinical_biostats_oracle` (Fast DeLong ROC + Youden, Welch t, Mann-Whitney, Kruskal-Wallis, BH/Holm)
@@ -23,3 +23,4 @@ npm install && npm run build
 13. `generate_pbir_ggbi_migration_patch`
 14. `generate_gxp_csa_traceability_report` (**NEW**: SHA-256 GxP/FDA CSA/EMA Rev.1 qualification manifest)
 15. `list_ggbi_presets` (all 26 presets)
+16. `validate_v5_visual_integrity` (**NEW**: monorepo-aware + standalone check for 20×20 PNG icon, zero broken `./clinicalOracle` imports, and 26-preset sync across `capabilities.json`, `settings.ts`, and `GGPreset` types)

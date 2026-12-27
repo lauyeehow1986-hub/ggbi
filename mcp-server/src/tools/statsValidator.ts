@@ -152,8 +152,16 @@ export function computeKdeNrd0(values: number[], gridSize = 64) {
   const n = sorted.length;
   const mean = sorted.reduce((a, b) => a + b, 0) / Math.max(n, 1);
   const sd = Math.sqrt(sorted.reduce((a, x) => a + (x - mean) ** 2, 0) / Math.max(n - 1, 1));
-  const q25 = sorted[Math.floor(0.25 * (n - 1))] ?? mean;
-  const q75 = sorted[Math.floor(0.75 * (n - 1))] ?? mean;
+  const quantileType7 = (p: number) => {
+    if (n === 0) return mean;
+    const idx = p * (n - 1);
+    const loIdx = Math.floor(idx);
+    const hiIdx = Math.ceil(idx);
+    const frac = idx - loIdx;
+    return sorted[loIdx] + (sorted[hiIdx] - sorted[loIdx]) * frac;
+  };
+  const q25 = quantileType7(0.25);
+  const q75 = quantileType7(0.75);
   const iqr = q75 - q25;
   const lo = Math.min(sd, iqr / 1.34) || sd || 1;
   const bandwidth = 0.9 * lo * Math.pow(Math.max(n, 1), -0.2);

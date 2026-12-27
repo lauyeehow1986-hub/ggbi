@@ -2,7 +2,7 @@
  * Workstream B — Normal & Non-Normal Process Capability Oracle (NIST 6.1.6 / ISO 7870)
  */
 
-import { normalCdf } from "./clinicalOracle.js";
+import { normalCdf } from "../clinical/clinicalStats";
 
 const D2_2 = 1.1283791670955126;
 

@@ -1,14 +1,15 @@
 {
   "name": "ggbi",
   "displayName": "ggBI Power BI Visual Kit",
-  "description": "TypeScript MCP server v3.0 (ggbi-mcp, 15 tools) for ggBI Studio v4 (26 presets: Core 10 + Clinical v3/v4 + SPC/Capability/MSPC/Gage R&R + General Analytics), ggrepel-ts benchmarking, statistical/clinical/SPC/capability/MSPC/Gage R&R oracles, Power BI capabilities scaffolding, PBIP/PBIR R-visual migration patching, GxP/CSA traceability reporting, and Microsoft certification auditing.",
-  "version": "3.0.0",
+  "description": "TypeScript MCP server v4.0 (ggbi-mcp, 16 tools) for ggBI Studio (26 presets: Core 10 + Clinical v3/v4 + SPC/Capability/MSPC/Gage R&R + General Analytics), v5 visual integrity gate, ggrepel-ts benchmarking, statistical/clinical/SPC/capability/MSPC/Gage R&R oracles, Power BI capabilities scaffolding, PBIP/PBIR R-visual migration patching, GxP/CSA traceability reporting, and Microsoft certification auditing.",
+  "version": "4.0.0",
   "suggestedPrompts": [
     "List all 26 ggBI Power BI chart presets and their data roles",
     "Validate Aalen-Johansen CIF, RMST, Calibration+DCA, and 4PL Hill via validate_clinical_v4_oracle",
     "Validate Cp/Cpk/Ppk/Cpm, Box-Cox, Hotelling T2 MYT, and Gage R&R via ggbi-mcp v3.0 oracles",
     "Scan sample-fixtures/sample-pbip-report for retiring R/Python visuals and emit ggBI migration patches",
     "Generate a GxP/CSA traceability report via generate_gxp_csa_traceability_report",
+    "Run validate_v5_visual_integrity on visuals/ggbi-studio and starter-templates/ggbi-visual-skeleton",
     "Audit visuals/ggbi-studio for Microsoft Power BI certification blockers"
   ]
 }

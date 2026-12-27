@@ -1,0 +1,11 @@
+# ggBI v5 Build-to-Ship Roadmap (14-Week Plan to Pre-May 2027 Certification)
+
+**Directive:** Freeze feature scope at the 26 defined presets. Fix all v4 starter defects immediately, ship a live `.pbiviz` vertical slice in Week 2–3, independently validate against CRAN & NIST, and complete Microsoft AppSource + PBI Certification ahead of the **May 2027** R and Python visuals retirement.
+
+| Window | Phase | Deliverables & Hard Exit Gates |
+|---|---|---|
+| **Week 1** | **Phase 5.0: Defect Remediation & Monorepo Lock** | Broken `./clinicalOracle` imports fixed; `capabilities.json`, `settings.ts`, `grammarTypes.ts`, and `licensingStub.ts` synced 1:1 across all 26 presets; 20×20 `assets/icon.png` + `style/visual.less` added; `pnpm-workspace.yaml` & `tsconfig.base.json` locked; MCP `validate_v5_visual_integrity` -> 0 issues |
+| **Weeks 2–3** | **Phase 5.1: Vertical Slice #1 (First Live `.pbiviz`)** | Live `src/visual.ts` + `src/dataMapper.ts` + `scatterRepelRenderer.ts` + `anchorPresetRouter.ts` running via `pbiviz start` in Power BI Service Developer Visual across 5 Anchor Presets (`scatter_repel`, `funnel_spiegelhalter`, `spc_control_suite`, `roc_delong`, `kaplan_meier`); profiled in Performance Analyzer (1 row, 2 rows, 10k rows, bad data) |
+| **Weeks 4–6** | **Phase 5.2: Independent CRAN/NIST Parity & CI** | Frozen R CRAN & NIST golden fixtures (`< 1e-6` Vitest parity); Vitest coverage ratchet (`ci/coverage-threshold.json`); Karma/Jasmine `VisualBuilderBase` tests; `@modelcontextprotocol/inspector` CLI smoke CI; pinned Linux Docker Playwright `toHaveScreenshot()` |
+| **Weeks 7–10** | **Phase 5.3: Complete 26 Presets + Retina Canvas2D + CDISC ARD** | Finish Wave 2 (Presets 6–15, 21–23) & Wave 3 (Presets 16–20, 24–26); Retina Canvas2D >3,000 marks; CDISC ARD (`cards`/`cardx`) ingestion; PBIP/PBIR migration CLI verified on 5-visual fixture |
+| **Weeks 11–14** | **Phase 5.4: Two-Step AppSource + PBI Certification** | Pass `eslint-plugin-powerbi-visuals`, `npm audit --audit-level=moderate`, `pbiviz package --certification-audit`, Chrome/Edge/Firefox matrix, WCAG 2.2 AA; publish AppSource listing first with offline `.pbix` + test plans, then submit clean single-visual lowercase `certification` branch for up-to-4-week Microsoft PBI Certification |

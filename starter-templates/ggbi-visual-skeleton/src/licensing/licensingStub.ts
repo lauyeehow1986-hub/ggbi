@@ -1,7 +1,7 @@
 /**
  * Microsoft Power BI Transactable Licensing API (IVisualLicenseManager, API v4.7+)
- * Gates Track 1-3 Pro presets while keeping Core 10 Community presets permanently open
- * and gracefully handling offline/unsupported environments (PDF/PPT export, Publish to web).
+ * Core 1-10 Community presets remain permanently unlocked; Pro presets (11-26)
+ * enforce Active/Warning plan state with graceful fallback in offline/export environments.
  */
 import powerbi from "powerbi-visuals-api";
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
@@ -16,7 +16,13 @@ export const PRO_PRESETS = new Set<string>([
   "pca_umap_biplot",
   "shap_beeswarm",
   "alluvial_mosaic",
-  "hexbin_contour"
+  "hexbin_contour",
+  "competing_risks_rmst",
+  "calibration_dca",
+  "dose_response_4pl",
+  "process_capability",
+  "multivariate_spc",
+  "gage_rr_anova"
 ]);
 
 export interface LicenseStatus {

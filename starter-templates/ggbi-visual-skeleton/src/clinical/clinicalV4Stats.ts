@@ -6,7 +6,7 @@
  * 4. 4PL Hill Dose-Response Curve Fitter (damped Levenberg-Marquardt)
  */
 
-import { normalCdf } from "./clinicalOracle.js";
+import { normalCdf } from "./clinicalStats";
 
 export interface CompetingRiskRecord {
   time: number;

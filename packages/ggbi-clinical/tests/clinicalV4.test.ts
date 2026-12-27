@@ -10,6 +10,7 @@ import {
   fitDoseResponse5PL,
   detectCdiscAdamColumns,
   invertCnsrToEvent,
+  pivotCdiscArdRows,
   type CompetingRiskRecord,
   type SurvivalArmRecord,
   type AalenJohansenCifResult,
@@ -482,5 +483,54 @@ describe("@ggbi/clinical 5PL dose-response & CDISC ADaM auto-binder", () => {
     expect(invertCnsrToEvent(0)).toBe(1);
     expect(invertCnsrToEvent(1)).toBe(0);
     expect(invertCnsrToEvent(2)).toBe(0);
+  });
+
+  it("detects CDISC ARD (cards/cardx) columns and pivots long-format stats", () => {
+    const ardForest = detectCdiscAdamColumns([
+      "ARD.CONTEXT",
+      "ARD.VARIABLE",
+      "ARD.GROUP1",
+      "ARD.GROUP1_LEVEL",
+      "ARD.STAT_NAME",
+      "ARD.STAT",
+      "ARD.CONF.LOW"
+    ]);
+    expect(ardForest.detectedDomain).toBe("ARD");
+    expect(ardForest.suggestedPreset).toBe("forest_plot");
+    expect(ardForest.matchedColumns).toEqual({
+      x: "ARD.VARIABLE",
+      y: "ARD.STAT",
+      label: "ARD.STAT_NAME",
+      color: "ARD.GROUP1_LEVEL",
+      facetRow: "ARD.CONTEXT"
+    });
+
+    const ardBasic = detectCdiscAdamColumns(["STAT_NAME", "STAT", "VARIABLE"]);
+    expect(ardBasic.detectedDomain).toBe("ARD");
+    expect(ardBasic.suggestedPreset).toBe("scatter_repel");
+    expect(ardBasic.matchedColumns).toEqual({
+      x: "VARIABLE",
+      y: "STAT",
+      label: "STAT_NAME"
+    });
+
+    const pivoted = pivotCdiscArdRows([
+      { context: "regression", variable: "TRT01A", group1: "ARM", group1Level: "Active", statName: "estimate", stat: -0.42 },
+      { context: "regression", variable: "TRT01A", group1: "ARM", group1Level: "Active", statName: "conf.low", stat: "-0.71" },
+      { context: "regression", variable: "TRT01A", group1: "ARM", group1Level: "Active", statName: "conf.high", stat: -0.13 },
+      { context: "regression", variable: "TRT01A", group1: "ARM", group1Level: "Active", statName: "p.value", stat: 0.0045 },
+      { context: "regression", variable: "TRT01A", group1: "ARM", group1Level: "Active", statName: "label", stat: "Active vs Placebo" },
+      { context: "regression", variable: "AGE", group1: "ARM", group1Level: "Active", statName: "mean", stat: 61.3 },
+      { context: "regression", variable: "AGE", group1: "ARM", group1Level: "Active", statName: "empty", stat: null }
+    ]);
+
+    expect(pivoted).toHaveLength(2);
+    expect(pivoted[0].estimate).toBe(-0.42);
+    expect(pivoted[0].ciLower).toBe(-0.71);
+    expect(pivoted[0].ciUpper).toBe(-0.13);
+    expect(pivoted[0].pValue).toBe(0.0045);
+    expect(pivoted[0].stats["label"]).toBe("Active vs Placebo");
+    expect(pivoted[1].estimate).toBe(61.3);
+    expect(pivoted[1].stats["empty"]).toBeUndefined();
   });
 });

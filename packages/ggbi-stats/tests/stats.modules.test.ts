@@ -246,8 +246,8 @@ describe("@ggbi/stats KDE, quantiles, and boxplot", () => {
     // Compute exact expected bandwidth matching statsValidator formula
     const mean = sample.reduce((a, b) => a + b, 0) / sample.length;
     const sd = Math.sqrt(sample.reduce((a, x) => a + (x - mean) ** 2, 0) / (sample.length - 1));
-    const sorted = [...sample].sort((a, b) => a - b);
-    const iqr = sorted[Math.floor(0.75 * (sorted.length - 1))] - sorted[Math.floor(0.25 * (sorted.length - 1))];
+    const [q25, q75] = computeQuantiles(sample, [0.25, 0.75]);
+    const iqr = q75 - q25;
     const expectedH = 0.9 * Math.min(sd, iqr / 1.34) * Math.pow(sample.length, -0.2);
 
     expect(res.n).toBe(sample.length);

@@ -1,7 +1,7 @@
 {
   "name": "ggbi-mcp-server",
-  "version": "3.0.0",
-  "description": "Model Context Protocol server v3.0 (15 Tools) for ggBI v4: Core 10 + Clinical v3/v4 + SPC/Capability/MSPC/Gage R&R + PBIP R-Migration + GxP/CSA Dossier",
+  "version": "4.0.0",
+  "description": "Model Context Protocol server v4.0 (16 Tools) for ggBI v4/v5: Core 10 + Clinical v3/v4 + SPC/Capability/MSPC/Gage R&R + PBIP R-Migration + GxP/CSA Dossier + v5 Visual Integrity Gate",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

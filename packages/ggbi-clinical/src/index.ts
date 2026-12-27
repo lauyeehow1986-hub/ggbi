@@ -82,5 +82,8 @@ export {
 export {
   detectCdiscAdamColumns,
   invertCnsrToEvent,
-  type CdiscDetectionResult
+  pivotCdiscArdRows,
+  type CdiscDetectionResult,
+  type CdiscArdInputRow,
+  type CdiscArdPivotedRow
 } from "./cdiscAdamMapper.js";

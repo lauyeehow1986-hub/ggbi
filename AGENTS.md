@@ -15,11 +15,12 @@ Full rules live in [ggbi-powerbi-certification-guardrails.md](.agents/rules/ggbi
 
 ## Key Docs & Skills
 - Architecture: [ARCHITECTURE_PLAN.md](ARCHITECTURE_PLAN.md)
-- Roadmaps: [ROADMAP_NEXT_PHASE_V3.md](ROADMAP_NEXT_PHASE_V3.md) (v3, 20 presets), [ROADMAP_V4_ENTERPRISE_REGULATED.md](ROADMAP_V4_ENTERPRISE_REGULATED.md) (v4, 26 presets + GxP/CSA + Fabric)
-- Master Prompts: [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH.md) (Core 10), [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md) (v3 Full 20-Preset Suite), [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V4.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V4.md) (v4 Full 26-Preset Regulated Suite)
+- Roadmaps: [ROADMAP_NEXT_PHASE_V3.md](ROADMAP_NEXT_PHASE_V3.md) (v3, 20 presets), [ROADMAP_V4_ENTERPRISE_REGULATED.md](ROADMAP_V4_ENTERPRISE_REGULATED.md) (v4, 26 presets + GxP/CSA + Fabric), [ROADMAP_V5_BUILD_TO_SHIP.md](ROADMAP_V5_BUILD_TO_SHIP.md) (v5, feature-freeze, CRAN/NIST parity & pre-May 2027 certification)
+- Master Prompts: [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH.md) (Core 10), [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V3.md) (v3 Full 20-Preset Suite), [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V4.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V4.md) (v4 Full 26-Preset Regulated Suite), [MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V5.md](MASTER_PROMPT_ANTIGRAVITY_NEON_HIGH_V5.md) (v5 Build-to-Ship & Pre-May 2027 Certification)
+- Verification & Coverage: [tests/golden-r-parity/](tests/golden-r-parity/) (independent CRAN R + NIST golden parity fixtures), [ci/coverage-threshold.json](ci/coverage-threshold.json)
 - Rollout Strategy: [STRATEGY_RECOMMENDATION.md](STRATEGY_RECOMMENDATION.md)
 - Regulated Qualification & Fabric Companions: [gxp-csa-dossier/](gxp-csa-dossier/), [fabric-companions/](fabric-companions/), [sample-fixtures/sample-pbip-report/](sample-fixtures/sample-pbip-report/)
-- Workspace Skills (9):
+- Workspace Skills (10):
   - `.agents/skills/ggbi-powerbi-ts-orchestrator/`
   - `.agents/skills/ggbi-clinical-biostats-pack/`
   - `.agents/skills/ggbi-clinical-v4-regulatory/`
@@ -29,4 +30,5 @@ Full rules live in [ggbi-powerbi-certification-guardrails.md](.agents/rules/ggbi
   - `.agents/skills/ggbi-fabric-enterprise-hardening/`
   - `.agents/skills/ggbi-repel-benchmark-lab/`
   - `.agents/skills/ggbi-pbiviz-certifier/`
-- MCP Server: `ggbi-mcp` v3.0 (15 tools; configured via `.agents/plugins/ggbi/mcp_config.json` and `antigravity.mcp.json`)
+  - `.agents/skills/ggbi-v5-build-to-ship/`
+- MCP Server: `ggbi-mcp` v4.0 (16 tools; configured via `.agents/plugins/ggbi/mcp_config.json` and `antigravity.mcp.json`)

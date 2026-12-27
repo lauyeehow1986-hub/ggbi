@@ -35,11 +35,15 @@ jobs:
       - name: Lint Power BI visual (eslint-plugin-powerbi-visuals)
         run: npm run lint
 
-      - name: Verify mcp-server (install, audit, build)
+      - name: Verify mcp-server (install, audit, build, smoke)
         run: |
           npm --prefix mcp-server ci
           npm --prefix mcp-server audit --audit-level=moderate
           npm --prefix mcp-server run build
+          node scripts/smoke-test-mcp.mjs
+
+      - name: Verify kit integrity (icons, 26-preset sync, manifests)
+        run: python3 scripts/verify_kit.py
 
       - name: Run Vitest suite
         run: npm test
