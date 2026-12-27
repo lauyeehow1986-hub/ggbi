@@ -1,7 +1,7 @@
 {
-  "generatedUtc": "2026-12-27T12:03:17.195412+00:00",
+  "generatedUtc": "2026-12-27T14:42:42.605132+00:00",
   "product": "ggBI Studio v4",
-  "aggregateSourceSha256": "4933ecd1c35379fc894d51b455e2aed104e9b064353f2c1537f3e4622075b53a",
+  "aggregateSourceSha256": "459247d2db9864e07a31727ae5a44faec1c1c175804658e45802d34164e382d1",
   "fileCount": 59,
   "files": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "file": "package.json",
-      "sha256": "0afd21b7b7df8306b727581fd75ff8195d8aa7a3c1f4b8d34e2ac8ef717d17ad",
+      "sha256": "830829b5fcca7e6ad7c457b8a321eb9d1d33ff94285da182ed1f2d012e48e91e",
       "bytes": 1782
     },
     {
       "file": "pbiviz.json",
-      "sha256": "0504e5d992ccd241b2ded3c9b8f7cd9a625c14461cd2d17c6097ddbbd8b9fe52",
+      "sha256": "ca5ee0df4e80b40e59dd5c4b1da826e9b3d37c027dd3e5c4acfc72dcc0900d63",
       "bytes": 937
     },
     {
