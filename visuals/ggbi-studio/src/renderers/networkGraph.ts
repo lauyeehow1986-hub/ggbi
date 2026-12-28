@@ -210,7 +210,13 @@ export function renderNetworkGraph<TSelectionId>(
     ? `C=${graph.communityCount} · d=${graph.density.toFixed(2)}`
     : `${layout === "circular" ? "Circular" : "Force"} · ${graph.communityCount} Communities · Density ${graph.density.toFixed(2)} · ${graph.nodes.length} Nodes`;
   const badgeFontSize = isCompact ? 9 : 10.5;
-  const badgeW = Math.min(panelRect.width - 12, Math.max(92, badgeText.length * badgeFontSize * 0.58 + 16));
+  const maxBadgeW = Math.max(92, panelRect.width - 12);
+  const fullBadgeW = Math.max(92, badgeText.length * badgeFontSize * 0.58 + 20);
+  const badgeW = Math.min(maxBadgeW, fullBadgeW);
+  const renderedBadgeText =
+    fullBadgeW <= maxBadgeW
+      ? badgeText
+      : truncateLabel(badgeText, Math.max(12, Math.floor((badgeW - 20) / (badgeFontSize * 0.58))));
   const badgeG = elSvg("g", { class: "ggbi-network-summary" });
   badgeG.appendChild(
     elSvg("rect", {
@@ -235,7 +241,7 @@ export function renderNetworkGraph<TSelectionId>(
         "font-size": badgeFontSize,
         "font-weight": "600"
       },
-      truncateLabel(badgeText, Math.max(12, Math.floor((badgeW - 16) / (badgeFontSize * 0.58))))
+      renderedBadgeText
     )
   );
   panelGroup.appendChild(badgeG);

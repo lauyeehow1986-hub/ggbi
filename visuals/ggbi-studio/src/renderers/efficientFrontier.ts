@@ -164,10 +164,27 @@ export function renderEfficientFrontier<TSelectionId>(
     );
   }
 
+  const hasReturnSeries = assetInputs.some((a) => Array.isArray(a.returns) && a.returns.length >= 2);
+  let maxAbsMeanReturn = 0;
+  if (hasReturnSeries) {
+    for (const a of assetInputs) {
+      if (Array.isArray(a.returns) && a.returns.length >= 2) {
+        const mean = a.returns.reduce((acc, v) => acc + v, 0) / a.returns.length;
+        if (Math.abs(mean) > maxAbsMeanReturn) {
+          maxAbsMeanReturn = Math.abs(mean);
+        }
+      }
+    }
+  }
+  const autoScaledMonthlyRf =
+    hasReturnSeries && maxAbsMeanReturn < 0.025 && riskFreeRate >= 0.02 && riskFreeRate <= 0.15;
+  const effectiveRiskFreeRate = autoScaledMonthlyRf ? riskFreeRate / 12 : riskFreeRate;
+  const rfShortLabel = autoScaledMonthlyRf ? "Rf (mo)" : "Rf";
+
   let result;
   try {
     result = computeEfficientFrontier(assetInputs, {
-      riskFreeRate,
+      riskFreeRate: effectiveRiskFreeRate,
       nPoints: 36
     });
   } catch {
@@ -184,9 +201,9 @@ export function renderEfficientFrontier<TSelectionId>(
     );
   }
 
-  const hasCustomYFormat = Boolean(columnFormats?.y && columnFormats.y.trim() !== "");
+  const hasPercentYFormat = Boolean(columnFormats?.y && columnFormats.y.includes("%"));
   const formatRate = (v: number): string =>
-    hasCustomYFormat ? formatPbiValue(v, columnFormats?.y) : `${formatNum(v * 100, 1)}%`;
+    hasPercentYFormat ? formatPbiValue(v, columnFormats?.y) : `${formatNum(v * 100, 1)}%`;
 
   const allVols: number[] = [
     ...result.assets.map((a) => a.volatility),
@@ -467,10 +484,16 @@ export function renderEfficientFrontier<TSelectionId>(
 
   // Summary badge (Sharpe & Rf)
   const badgeText = isCompact
-    ? `SR ${formatNum(maxS.sharpe, 2)} | Rf ${formatRate(result.riskFreeRate)}`
-    : `Max Sharpe: ${formatNum(maxS.sharpe, 2)}  •  Rf: ${formatRate(result.riskFreeRate)}  •  ◆ MinVar  ★ Tangency  ┄ CAL`;
+    ? `SR ${formatNum(maxS.sharpe, 2)} | ${rfShortLabel} ${formatRate(result.riskFreeRate)}`
+    : `Max Sharpe: ${formatNum(maxS.sharpe, 2)}  •  ${rfShortLabel}: ${formatRate(result.riskFreeRate)}  •  ◆ MinVar  ★ Tangency  ┄ CAL`;
   const badgeFontSize = isCompact ? 8 : 9.5;
-  const badgeW = Math.min(panelRect.width - 8, badgeText.length * badgeFontSize * 0.56 + 14);
+  const maxBadgeW = Math.max(80, panelRect.width - 12);
+  const fullBadgeW = badgeText.length * badgeFontSize * 0.56 + 18;
+  const badgeW = Math.min(maxBadgeW, fullBadgeW);
+  const renderedBadge =
+    fullBadgeW <= maxBadgeW
+      ? badgeText
+      : truncateLabel(badgeText, Math.max(10, Math.floor((badgeW - 14) / (badgeFontSize * 0.56))));
   const badgeH = isCompact ? 16 : 19;
   const badgeX = safeNum(panelRect.x + 6);
   const badgeY = safeNum(panelRect.y + 6);
@@ -500,7 +523,7 @@ export function renderEfficientFrontier<TSelectionId>(
         "font-size": badgeFontSize,
         "font-weight": "600"
       },
-      truncateLabel(badgeText, Math.max(10, Math.floor((badgeW - 10) / (badgeFontSize * 0.56))))
+      renderedBadge
     )
   );
   panelGroup.appendChild(badgeGroup);

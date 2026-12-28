@@ -105,6 +105,85 @@ export function renderIbcsVarianceBridge<TSelectionId>(
     );
   }
 
+  const startIdx = items.findIndex((it) => it.kind === "start");
+  const endIdx = items.findIndex((it) => it.kind === "end");
+  const needsCanonicalReorder =
+    (startIdx > 0) || (endIdx >= 0 && endIdx < items.length - 1);
+
+  if (needsCanonicalReorder) {
+    const paired = items.map((item, idx) => ({ item, row: stepRows[idx] }));
+    const starts = paired.filter((p) => p.item.kind === "start");
+    const subtotals = paired
+      .filter((p) => p.item.kind === "subtotal")
+      .sort((a, b) => (a.item.value ?? 0) - (b.item.value ?? 0));
+    const ends = paired.filter((p) => p.item.kind === "end");
+    let remainingDeltas = paired.filter(
+      (p) => p.item.kind !== "start" && p.item.kind !== "subtotal" && p.item.kind !== "end"
+    );
+
+    const ordered: typeof paired = [...starts];
+    let running = starts.reduce((acc, s) => acc + (s.item.value ?? 0), 0);
+
+    const findDeltaSubset = (
+      pool: typeof paired,
+      target: number
+    ): number[] | null => {
+      if (pool.length === 0 || pool.length > 14) {
+        return null;
+      }
+      const n = pool.length;
+      const vals = pool.map((p) => p.item.value ?? 0);
+      const chosen: number[] = [];
+      const dfs = (idx: number, sum: number): boolean => {
+        if (Math.abs(sum - target) < 1e-6 && chosen.length > 0) {
+          return true;
+        }
+        if (idx >= n) {
+          return false;
+        }
+        chosen.push(idx);
+        if (dfs(idx + 1, sum + vals[idx])) {
+          return true;
+        }
+        chosen.pop();
+        return dfs(idx + 1, sum);
+      };
+      return dfs(0, 0) ? chosen : null;
+    };
+
+    for (const sub of subtotals) {
+      if (sub.item.value !== null && sub.item.value !== undefined) {
+        const subsetIdx = findDeltaSubset(remainingDeltas, sub.item.value - running);
+        if (subsetIdx) {
+          const picked = new Set(subsetIdx);
+          for (const i of subsetIdx) {
+            ordered.push(remainingDeltas[i]);
+            running += remainingDeltas[i].item.value ?? 0;
+          }
+          remainingDeltas = remainingDeltas.filter((_, i) => !picked.has(i));
+          ordered.push(sub);
+          running = sub.item.value;
+          continue;
+        }
+      }
+      // Fallback: flush remaining deltas before subtotal if exact match not found
+      ordered.push(...remainingDeltas);
+      remainingDeltas = [];
+      ordered.push(sub);
+      if (sub.item.value !== null && sub.item.value !== undefined) {
+        running = sub.item.value;
+      }
+    }
+
+    ordered.push(...remainingDeltas, ...ends);
+    items.length = 0;
+    stepRows.length = 0;
+    for (const entry of ordered) {
+      items.push(entry.item);
+      stepRows.push(entry.row);
+    }
+  }
+
   const result = computeIbcsBridge(items);
   if (result.steps.length === 0) {
     return drawEmpty(ctx as PanelRenderContext<unknown>, "No valid bridge steps to display");

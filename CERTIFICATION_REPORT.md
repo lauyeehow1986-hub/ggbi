@@ -8,16 +8,29 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `5.0.0.0` |
+| Version | `5.0.1.0` |
 | Power BI Visuals API | `5.11.0` *(dev dependency `~5.11.2`, 0 mismatch warnings)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
 | Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 46 presets unlocked, zero IAP popups) |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.5.0.0.0.pbiviz` (**253,347 bytes**) |
-| SHA-256 | `A9FB666F98ED39644718D0706BA6136143DBE7555ACEF8DB535948D9AF4109AC` |
-| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`84` files, aggregate SHA-256 `7fe7e4ce78a77d0e1f92b218c55657b8779270e9cd33c7c77d20f915b48dd81b`) |
-| Live Power BI Verification | **`29 / 29` pages verified** on `v4.x` (`datasets/ggBI_StressTest.pbix`); `v5.0.0` 20 new presets verified via 205 new unit + jsdom renderer tests |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.5.0.1.0.pbiviz` (**254,018 bytes**) |
+| SHA-256 | `A4C123A9D0E9F9FD298F016B25CDF120F3D3F4FF7E59EB2056B5F4C1C2EC9615` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`85` files, aggregate SHA-256 `58e8512ebed64dc283fa1f6cdc31f702205a2ddf37352b0253782b24d8860ac9`) |
+| Live Power BI Verification | **`49 / 49` pages verified** (`datasets/ggBI_StressTest.pbix`, 47 tables, all 20 new v5 presets + 3 secondary modes + live click/tooltip + all 10 `v5.0.1` fixes re-verified live) |
 | Scope | Full **46-Preset Enterprise Suite across 8 Domains** (Core 10 + Clinical v3/v4 + SPC/Quality v3/v4 + Analytics + Finance v5 + Omics v5 + Reliability v5 + Network/Causal/TS/Geo v5; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+
+---
+
+## `v5.0.1.0` Live Power BI Desktop Stress-Test & Patch Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Live CUA Stress Test (Pages 30–49) | Power BI Desktop `cua-driver` (`v5.0.0.0` → `v5.0.1.0`) | **PASS** (`49 / 49` pages + 3 secondary modes + click/tooltip) |
+| 10 Live Defects Caught & Fixed | P0 `formatNum` integer zero-stripping, zero-epsilon `-7.1e-15`, `efficient_frontier` `%` format & monthly Rf, `ibcs_variance_bridge` canonical auto-ordering, `drawdown_var` Max DD halo, `loss_triangle` legend gap, `oncoprint_matrix` top label headroom, `gantt_cpm` critical bar halo, `network_graph` badge truncation, `polar_wind_rose` legend width | **PASS** (all 8 patched pages re-imported & re-verified visually) |
+| Build, Typecheck & ESLint | `npm run build:packages` + `npm run typecheck` + `npm run lint` (`--max-warnings=0`) | **PASS** (12 workspaces, 0 errors, 0 warnings) |
+| Regression & Oracle Tests | `v501.regressions.test.ts` (`4/4`) + `migrator` (`4/4`) + `clinical.oracle` (`15/15`) + `analytics` (`14/14`) + `repel.smoke` (`3/3`) | **PASS** (`472` total repo tests; 0 overlaps on all full-viewport repel benchmarks) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`58` files scanned, `0` blocking findings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `254,018` bytes) |
 
 ---
 

@@ -342,6 +342,226 @@
       desc: "Full 6-pack measurement system analysis (%Components of Variation, R Chart, X̄ Chart, By Part P01–P10, By Operator OpA–OpC, Part×Operator Interaction) with AIAG verdict banner (✓ ACCEPTABLE | ndc=28 | %SV=5%).",
       wells: "X=part · Y=measurement · Y2=rep_id · Color=operator",
       rcode: "SixSigma::ss.rr(var = measurement, part = part, appr = operator, data = gage_rr)"
+    },
+    {
+      id: "v5_efficient_frontier",
+      title: "Efficient Frontier & Sharpe CAL",
+      dataset: "v5_efficient_frontier · 6 assets × 60m",
+      img: "assets/screenshots/v5_p30_efficient_frontier.png",
+      categories: ["finance", "statistical", "repel"],
+      tags: ["Markowitz", "Tangency CAL", "Auto Rf (mo)"],
+      desc: "Pure TypeScript Markowitz portfolio frontier with MinVar diamond, Tangency star (Max Sharpe 0.21), upward Capital Allocation Line, auto-scaled monthly risk-free rate (Rf (mo): 0.3%), and ggrepel-ts asset labels.",
+      wells: "X=month_idx · Y=monthly_return · Color=asset",
+      rcode: "PortfolioAnalytics::create.EfficientFrontier(returns, match.col = 'StdDev')"
+    },
+    {
+      id: "v5_drawdown_var",
+      title: "Drawdown Underwater & VaR / CVaR",
+      dataset: "v5_drawdown_var · 252 trading days",
+      img: "assets/screenshots/v5_p31_drawdown_var.png",
+      categories: ["finance", "statistical", "distributions"],
+      tags: ["Historical VaR", "Cornish-Fisher", "CVaR / Sortino"],
+      desc: "Dual-panel market risk view combining return histogram with orange CVaR tail, VaR 95% (-2.1%), Cornish-Fisher VaR, CVaR (-2.9%), Sortino (0.59), Calmar (0.38), and haloed Max DD (-26.2%) underwater curve.",
+      wells: "X=day_idx · Y=daily_return",
+      rcode: "PerformanceAnalytics::chart.Drawdown(R); PerformanceAnalytics::VaR(R, method = 'historical')"
+    },
+    {
+      id: "v5_loss_triangle",
+      title: "Actuarial Loss Triangle (Chain-Ladder)",
+      dataset: "v5_loss_triangle · 6 origin years",
+      img: "assets/screenshots/v5_p32_loss_triangle.png",
+      categories: ["finance", "statistical"],
+      tags: ["Chain-Ladder", "IBNR", "Mack SE"],
+      desc: "Completed viridis actuarial claims triangle distinguishing solid Observed cells from dashed italic Projected (CL) cells with link ratios, Ultimate, IBNR (1,240), Mack SE (108), and Total row (5,526).",
+      wells: "X=dev_lag · Y=cum_paid · Color=origin_year",
+      rcode: "ChainLadder::MackChainLadder(triangle)"
+    },
+    {
+      id: "v5_ibcs_variance_bridge",
+      title: "IBCS Variance Bridge",
+      dataset: "v5_ibcs_bridge · 8 P&L steps",
+      img: "assets/screenshots/v5_p33_ibcs_variance_bridge.png",
+      categories: ["finance"],
+      tags: ["IBCS", "Auto Bridge Order", "Reconciled"],
+      desc: "Automatically restores canonical start → deltas → subtotal → end ordering even when Power BI sorts text labels alphabetically: FY25 Revenue (120) → FY26 Gross (141.5) → OpEx (-11.5) → FY26 Net (130), ✓ Reconciled.",
+      wells: "X=step_label · Y=amount · Color=step_kind",
+      rcode: "waterfalls::waterfall(values = amount, labels = step_label)"
+    },
+    {
+      id: "v5_yield_curve_nss",
+      title: "Yield Curve (Nelson-Siegel-Svensson)",
+      dataset: "v5_yield_curve_nss · 1M–30Y curve",
+      img: "assets/screenshots/v5_p34_yield_curve_nss.png",
+      categories: ["finance", "statistical"],
+      tags: ["NSS Fit", "Inversion Alert", "Spread Toggle"],
+      desc: "Pure TypeScript Nelson-Siegel-Svensson term-structure fit (R²=0.9941, RMSE=0.034) with automatic tenor sorting, 2Y/10Y vertical markers, ⚠ INVERTED badge, and Term Spreads (bp) toggle.",
+      wells: "X=tenor · Y=yield_pct",
+      rcode: "YieldCurve::Svensson(rate = yield_pct, maturity = tenor_yrs)"
+    },
+    {
+      id: "v5_manhattan_qq",
+      title: "GWAS Manhattan & Q-Q Plot (Canvas2D)",
+      dataset: "v5_manhattan_qq · 3,235 SNPs",
+      img: "assets/screenshots/v5_p35_manhattan_qq.png",
+      categories: ["omics", "canvas2d", "repel", "statistical"],
+      tags: ["Canvas2D", "Q-Q λGC=1.078", "ggrepel-ts"],
+      desc: "3,235 SNPs across chr1–22 & chrX rendered via Hybrid Canvas2D with alternating chromosome stripes, GW (5e-8) & Sug (1e-5) thresholds, Q-Q inset (λGC=1.078), and zero-overlap APOE, TCF7L2 & BRCA2 labels.",
+      wells: "X=pos · Y=p_value · Color=chr · Repel Label=snp_id",
+      rcode: "qqman::manhattan(gwas, chr = 'CHR', bp = 'BP', p = 'P', snp = 'SNP')"
+    },
+    {
+      id: "v5_oncoprint_matrix",
+      title: "OncoPrint Mutation Matrix",
+      dataset: "v5_oncoprint_matrix · 10 genes × 28 samples",
+      img: "assets/screenshots/v5_p36_oncoprint_matrix.png",
+      categories: ["omics"],
+      tags: ["Multi-Alteration", "Burden Barplot", "Frequency Sort"],
+      desc: "Somatic alteration matrix sorted by frequency (TP53 70%..MYC 19%) supporting semicolon-delimited multi-alteration split tiles, top sample-load stacked barplot, right gene-frequency bars, and crisp legend.",
+      wells: "X=sample_id · Color=alteration · Repel Label=gene",
+      rcode: "ComplexHeatmap::oncoPrint(mat)"
+    },
+    {
+      id: "v5_gsea_ma_plot",
+      title: "GSEA Running-Score & Barcode",
+      dataset: "v5_gsea_ranked · 120 ranked genes",
+      img: "assets/screenshots/v5_p37_gsea_ma_plot.png",
+      categories: ["omics", "statistical"],
+      tags: ["ES +0.836", "Leading Edge", "Barcode Strip"],
+      desc: "Subramanian Gene Set Enrichment Analysis running-score curve (ES: +0.836, Hits: 29/120, LE: 21) with shaded leading-edge region, hit barcode strip, and ranked metric area plot below.",
+      wells: "X=gene · Y=rank_metric · Color=is_hit",
+      rcode: "enrichplot::gseaplot2(gsea_res, geneSetID = 1)"
+    },
+    {
+      id: "v5_chord_circos",
+      title: "Offline Chord / Circos Diagram",
+      dataset: "v5_chord_circos · 18 directed flows",
+      img: "assets/screenshots/v5_p38_chord_circos.png",
+      categories: ["omics", "network"],
+      tags: ["Circos Ribbons", "6 Regions", "Zero Overlap"],
+      desc: "Zero-dependency circular flow diagram pairing outer arcs (ANZ, APAC, EMEA, LATAM, MEA, NA) with smooth translucent cubic-Bézier ribbons and crisp non-overlapping labels.",
+      wells: "X=source_region · Y=flow_value · Color=target_region",
+      rcode: "circlize::chordDiagram(flows_df)"
+    },
+    {
+      id: "v5_weibull_reliability",
+      title: "Weibull Reliability & B10 / B50",
+      dataset: "v5_weibull_reliability · 45 units (6 censored)",
+      img: "assets/screenshots/v5_p39_weibull_reliability.png",
+      categories: ["reliability", "statistical"],
+      tags: ["β=2.7 Wear-Out", "Right-Censored", "95% CI"],
+      desc: "Weibull probability plot on ln-ln axes fitting β=2.7, η=1,165.5 (Wear-Out, R²=0.951), B10=506.2, B50=1,017.4, MTTF=1,036.4, n=39/45 failures with 6 right-censored bottom tick marks and 95% confidence band.",
+      wells: "X=hours_to_fail · Y2=failed_flag (0/1) · Repel Label=unit_id",
+      rcode: "WeibullR::wblr.fit(x = fail_times, s = censored_times)"
+    },
+    {
+      id: "v5_lorenz_pareto",
+      title: "Pareto 80/20 & Lorenz / Gini",
+      dataset: "v5_lorenz_pareto · 12 defect types",
+      img: "assets/screenshots/v5_p40_lorenz_pareto.png",
+      categories: ["reliability", "spc"],
+      tags: ["ABC Dual-Encoded", "80% Cutoff", "Gini Toggle"],
+      desc: "Accessible Pareto 80/20 chart dual-encoding Class A (solid ≤80%), B (hatched 80–95%), and C (dotted >95%) with cumulative % curve and Format Pane toggle for Lorenz Curve & Gini (0.602).",
+      wells: "X=defect_category · Y=defect_count",
+      rcode: "qcc::pareto.chart(defect_counts); ineq::Lc(defect_counts)"
+    },
+    {
+      id: "v5_ternary_diagram",
+      title: "Ternary Phase Diagram",
+      dataset: "v5_ternary_phase · 40 soil samples",
+      img: "assets/screenshots/v5_p41_ternary_diagram.png",
+      categories: ["reliability", "statistical"],
+      tags: ["Simplex Grid", "3 Components", "Soil Texture"],
+      desc: "Equilateral 3-component simplex plot (sand_pct, silt_pct, clay_pct) with internal percentage gridlines clearly separating Clay, Loam, and Sandy clusters.",
+      wells: "X=sand_pct · Y=silt_pct · Y2=clay_pct · Color=soil_class · Repel Label=sample_id",
+      rcode: "ggtern::ggtern(soil, aes(sand_pct, clay_pct, silt_pct, color = soil_class)) + geom_point()"
+    },
+    {
+      id: "v5_gantt_cpm",
+      title: "Critical-Path Gantt (CPM)",
+      dataset: "v5_gantt_cpm · 10 tasks (6 critical)",
+      img: "assets/screenshots/v5_p42_gantt_cpm.png",
+      categories: ["reliability"],
+      tags: ["CPM Path", "Slack Whiskers", "Milestone"],
+      desc: "Forward/backward-pass Critical Path Method scheduler (Total: 36 · Critical: 6) highlighting hatched orange critical bars with haloed duration tags, dependency connectors, slack whiskers, and diamond Launch milestone.",
+      wells: "X=task_id · Y=duration_days · Color=workstream · Tooltips=depends_on",
+      rcode: "projmgr::gantt(tasks_with_dependencies)"
+    },
+    {
+      id: "v5_polar_wind_rose",
+      title: "Polar / Wind Rose (Rayleigh)",
+      dataset: "v5_polar_wind_rose · 180 directional obs",
+      img: "assets/screenshots/v5_p43_polar_wind_rose.png",
+      categories: ["reliability", "distributions", "statistical"],
+      tags: ["Rayleigh Test", "Mean Vector θ̄", "3 Speed Bands"],
+      desc: "12-bin directional wind rose stacked across Light (<8kt), Moderate (8–15kt), and Strong (>15kt) bands with Rayleigh uniformity test (p<0.0001, Directional) and resultant mean vector (θ̄=44.2°, R̄=0.524).",
+      wells: "X=angle_deg · Y=wind_knots · Color=speed_band · Repel Label=obs_id",
+      rcode: "openair::windRose(met, ws = 'wind_knots', wd = 'angle_deg')"
+    },
+    {
+      id: "v5_network_graph",
+      title: "Force-Directed Network Graph",
+      dataset: "v5_network_graph · 26 nodes · 32 edges",
+      img: "assets/screenshots/v5_p44_network_graph.png",
+      categories: ["network"],
+      tags: ["Louvain 5C", "Shape+Color", "Betweenness"],
+      desc: "Seeded deterministic force-directed graph detecting 5 Louvain communities (Density 0.10, 26 Nodes) dual-encoded by both shape and color with centrality-scaled hubs (API, Auth, Orders, Fraud, Gateway).",
+      wells: "X=source_node · Y=edge_weight · Color=target_node",
+      rcode: "ggraph::ggraph(igraph_net, layout = 'fr') + geom_edge_link() + geom_node_point()"
+    },
+    {
+      id: "v5_causal_dag",
+      title: "Causal DAG (Sugiyama Layout)",
+      dataset: "v5_causal_dag · 10 signed paths",
+      img: "assets/screenshots/v5_p45_causal_dag.png",
+      categories: ["network", "statistical"],
+      tags: ["[E]/[C]/[K]/[O]", "Path Coefs", "Layered DAG"],
+      desc: "Directed acyclic causal graph using layered Sugiyama layout with dual-encoded shapes/borders for Exposure [E], Confounder [C] (dashed), Collider [K] (hexagon), and Outcome [O] plus haloed signed path coefficients.",
+      wells: "X=from_node · Y=path_coef · Color=to_node",
+      rcode: "ggdag::ggdag(dagitty_model) + ggdag::theme_dag()"
+    },
+    {
+      id: "v5_marimekko_mekko",
+      title: "Marimekko (Variable-Width Mekko)",
+      dataset: "v5_marimekko · 4 regions × 4 segments",
+      img: "assets/screenshots/v5_p46_marimekko_mekko.png",
+      categories: ["network", "analytics"],
+      tags: ["2D Mosaic", "Auto-Contrast", "Share Labels"],
+      desc: "Variable-width Mekko chart encoding total regional size by column width (North America 34%, APAC 29%, EMEA 27%, LATAM 10%) and segment mix by stacked height with WCAG auto-contrast labels.",
+      wells: "X=region · Y=revenue_m · Color=segment",
+      rcode: "ggmosaic::ggplot(df) + geom_mosaic(aes(x = product(segment, region), weight = revenue_m))"
+    },
+    {
+      id: "v5_stl_acf_timeseries",
+      title: "STL Decomposition & ACF / PACF",
+      dataset: "v5_stl_acf · 48 monthly obs",
+      img: "assets/screenshots/v5_p47_stl_acf_timeseries.png",
+      categories: ["network", "statistical"],
+      tags: ["STL Period=12", "Trend 99%", "ACF/PACF Toggle"],
+      desc: "4-panel LOESS seasonal-trend decomposition (Observed, Trend=99%, Seasonal=97%, Remainder) over 2023-01 to 2026-12 with Format Pane toggle to Levinson-Durbin ACF & PACF highlighting the lag-12 spike.",
+      wells: "X=month_label · Y=demand_idx",
+      rcode: "feasts::STL(demand_idx ~ season(window = 'periodic'))"
+    },
+    {
+      id: "v5_cohort_retention",
+      title: "Cohort Retention Matrix",
+      dataset: "v5_cohort_retention · 6 cohorts (n=7,310)",
+      img: "assets/screenshots/v5_p48_cohort_retention.png",
+      categories: ["network", "analytics"],
+      tags: ["Retention %", "Weighted Avg", "Auto-Contrast"],
+      desc: "Triangular viridis cohort retention heatmap (2026-01 to 2026-06) with automatic foreground contrast switching, colorbar, and weighted Avg summary row (100% | 77.1% | 62.5% | 52.6% | 46.1% | 41.0%).",
+      wells: "X=rel_month · Y=active_users · Color=cohort_month",
+      rcode: "ggplot(cohorts, aes(rel_month, cohort_month, fill = retention_pct)) + geom_tile()"
+    },
+    {
+      id: "v5_hex_tile_cartogram",
+      title: "Offline Hex-Tile Cartogram (Singapore)",
+      dataset: "v5_hex_sg · 28/28 planning areas",
+      img: "assets/screenshots/v5_p49_hex_tile_cartogram.png",
+      categories: ["network", "analytics"],
+      tags: ["Zero Map API", "SG 28/28", "Interactive"],
+      desc: "100% offline hex-tile cartogram auto-matching all 28 Singapore URA Planning Areas (zero network/Bing/Azure Maps) with viridis fill, auto-contrast labels, live tooltips, and click-to-cross-filter selection.",
+      wells: "X=area_name · Y=index_score",
+      rcode: "geofacet::facet_geo(~area_name) # offline pure-TS equivalent"
     }
   ];
 

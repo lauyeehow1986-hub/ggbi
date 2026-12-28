@@ -3,20 +3,20 @@
 **Pure TypeScript Grammar-of-Graphics & `ggrepel-ts` Power BI Custom Visual Suite**  
 Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — zero R, zero Python, zero network calls (`privileges: []`).
 
-[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.0)
+[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009E73.svg)](LICENSE)
-[![Power BI API](https://img.shields.io/badge/Power%20BI%20API-v5.10-F2C811?logo=powerbi&logoColor=000)](visuals/ggbi-studio/pbiviz.json)
+[![Power BI API](https://img.shields.io/badge/Power%20BI%20API-v5.11-F2C811?logo=powerbi&logoColor=000)](visuals/ggbi-studio/pbiviz.json)
 [![Privileges](https://img.shields.io/badge/privileges-%5B%5D%20Zero%20Network-10b981)](CERTIFICATION_REPORT.md)
 [![npm audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-10b981)](CERTIFICATION_REPORT.md)
 [![Live Showcase](https://img.shields.io/badge/GitHub%20Pages-Live%20Showcase-0f172a)](https://lauyeehow1986-hub.github.io/ggbi/)
 
 ---
 
-## Downloads (Release `v5.0.0` — 46-Preset Suite Across 8 Domains)
+## Downloads (Release `v5.0.1` — 46-Preset Suite Live-Verified Across 49 Power BI Pages)
 
-- **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/) *(31 live Power BI Desktop screenshots · [Privacy Policy](https://lauyeehow1986-hub.github.io/ggbi/privacy.html) · [EULA](https://lauyeehow1986-hub.github.io/ggbi/eula.html))*
-- **Power BI Custom Visual (`.pbiviz` v5.0.0.0):** [Download `ggBIStudio...5.0.0.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.0) *(253,347 B — SHA-256 `A9FB666F98ED39644718D0706BA6136143DBE7555ACEF8DB535948D9AF4109AC`; 100% Free MIT Community Edition; **46 presets across 8 domains**: Core 10 + Clinical v3/v4 + SPC/Quality v3/v4 + Analytics + **Finance/Risk (`@ggbi/finance`) + Genomics/Omics (`@ggbi/omics`) + Reliability/Ops (`@ggbi/reliability`) + Network/Causal/TS/Geo (`@ggbi/network`)**; `apiVersion: 5.11.0`; `hostCapabilities.allowInteractions` & contextual Format Pane; 6 locales; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
-- **29-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.0) *(baseline 26 presets + 27 open-source/synthetic non-PHI tables preloaded)*
+- **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/) *(51 live Power BI Desktop screenshots · [Privacy Policy](https://lauyeehow1986-hub.github.io/ggbi/privacy.html) · [EULA](https://lauyeehow1986-hub.github.io/ggbi/eula.html))*
+- **Power BI Custom Visual (`.pbiviz` v5.0.1.0):** [Download `ggBIStudio...5.0.1.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.1) *(254,018 B — SHA-256 `A4C123A9D0E9F9FD298F016B25CDF120F3D3F4FF7E59EB2056B5F4C1C2EC9615`; 100% Free MIT Community Edition; **46 presets across 8 domains** — all live-verified in Power BI Desktop with 10 real stress-test fixes; `apiVersion: 5.11.0`; `hostCapabilities.allowInteractions` & contextual Format Pane; 6 locales; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
+- **49-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.1) *(all 46 presets + 47 open-source/synthetic non-PHI tables preloaded)*
 - **AppSource Submission Guide:** [APPSOURCE_SUBMISSION_GUIDE.md](APPSOURCE_SUBMISSION_GUIDE.md) *(with `appsource-assets/logo-300x300.png` & 5× `1366×768` PNG screenshots)*
 
 ---
@@ -77,7 +77,7 @@ Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_T
 
 ## 5-Step Install in Power BI Desktop
 
-1. Download `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.5.0.0.0.pbiviz` from the [v5.0.0 Release](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.0).
+1. Download `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.5.0.1.0.pbiviz` from the [v5.0.1 Release](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.1).
 2. Open **Power BI Desktop**.
 3. In the **Visualizations** pane, select **`...`** → **Import a visual from a file** → confirm **Import**.
 4. Drag fields into `X`, `Y`, `Y2`, `Color`, `Size`, `Repel Label`, `Label Priority`, `Facet Row`, `Facet Column`, and `Tooltips`.

@@ -239,7 +239,7 @@ export function renderOncoprintMatrix<TSelectionId>(
         "text",
         {
           x: safeNum(matrixX - 6),
-          y: safeNum(panelRect.y + 9),
+          y: safeNum(panelRect.y + 11),
           fill: theme.textMuted,
           "font-family": theme.fontFamily,
           "font-size": 8,

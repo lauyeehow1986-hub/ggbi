@@ -394,7 +394,9 @@ export function renderPolarWindRose<TSelectionId>(
   const hasNamedGroups = rose.groups.length > 1 || (rose.groups.length === 1 && rose.groups[0] !== "default");
   if (!isCompact && hasNamedGroups && rose.groups.length <= 8) {
     const leg = elSvg("g", { class: "ggbi-polar-legend" });
-    const legX = safeNum(panelRect.x + panelRect.width - 104);
+    const maxGroupLen = Math.max(...rose.groups.map((g) => g.length));
+    const legW = Math.min(panelRect.width * 0.35, Math.max(118, Math.min(24, maxGroupLen) * 5.6 + 22));
+    const legX = safeNum(panelRect.x + panelRect.width - legW);
     const legY0 = safeNum(panelRect.y + 12);
     rose.groups.forEach((g, idx) => {
       const ly = safeNum(legY0 + idx * 14);
@@ -420,7 +422,7 @@ export function renderPolarWindRose<TSelectionId>(
             "font-family": theme.fontFamily,
             "font-size": 9
           },
-          truncateLabel(g, 13)
+          truncateLabel(g, 24)
         )
       );
     });

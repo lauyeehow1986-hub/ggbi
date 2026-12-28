@@ -135,3 +135,47 @@ Imported **`ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.0.0.0.pbiviz`** (`171,3
 5. **Gage R&R Part Ticks (`gageRrAnova.ts`):** Updated Panels 4 & 6 to display all part ticks when `parts.length <= 12` (showing `P01..P10` instead of slicing at 8).
 
 *(All 5 fixes passed `build:packages`, `typecheck`, `eslint src --max-warnings=0`, `59/59` `ggbi-studio` Vitest tests, MCP `audit_powerbi_certification` `0` findings, `pbiviz package --certification-audit` `0` errors / `"No external requests found in the visual."`, and visual re-inspection across Pages 23–29 in Power BI Desktop.)*
+
+---
+
+## `v5.0.0 → v5.0.1` Live Power BI Desktop Stress Test (Pages 30–49 — 20 New Presets + 3 Secondary Modes)
+
+All **20 new `ggBI Studio v5.0.0` presets (Presets 27–46)** across **4 new domains** (`Finance & Risk`, `Genomics & Omics`, `Reliability & Operations`, `Network / Causal / TS / Geo`) were loaded via `datasets/load_v5_tables.tmdl` (`Tables (47)` total) and live-tested inside Power BI Desktop using `cua-driver`, followed by **10 real-world bug/polish fixes** released in **`v5.0.1.0`** (`254,018` B, SHA-256 `A4C123A9D0E9F9FD298F016B25CDF120F3D3F4FF7E59EB2056B5F4C1C2EC9615`).
+
+### 20-Preset Live Verification Matrix
+| Page | # | Preset | Dataset | Field Wells | Result (`v5.0.1.0`) |
+|---|---|---|---|---|---|
+| 30 | 27 | `efficient_frontier` | `v5_efficient_frontier` (360 rows) | `X=month_idx`, `Y=monthly_return`, `Color=asset` | **PASS** *(fixed `%` ticks & monthly `Rf (mo): 0.3%`, upward CAL, `Max Sharpe: 0.21`)* |
+| 31 | 28 | `drawdown_var` | `v5_drawdown_var` (252 rows) | `X=day_idx`, `Y=daily_return` | **PASS** *(fixed white halo on `Max DD -26.2%`; `VaR -2.1%`, `CVaR -2.9%`, `Sortino: 0.59`, `Calmar: 0.38`)* |
+| 32 | 29 | `loss_triangle` | `v5_loss_triangle` (21 rows) | `X=dev_lag`, `Y=cum_paid`, `Color=origin_year` | **PASS** *(fixed P0 integer zero-stripping: `680` & `710`; extra legend gap; Total `5,526 / 1,240 / 108`)* |
+| 33 | 30 | `ibcs_variance_bridge` | `v5_ibcs_bridge` (8 rows) | `X=step_label`, `Y=amount`, `Color=step_kind` | **PASS** *(fixed canonical auto-reorder & `-7.1e-15` tick; `120 → 141.5 → 130`, `✓ Reconciled`)* |
+| 34 | 31 | `yield_curve_nss` | `v5_yield_curve_nss` (11 tenors) | `X=tenor`, `Y=yield_pct` | **PASS** *(`⚠ INVERTED`, `NSS R²=0.9941`, `RMSE=0.034`; `spread` mode verified: `10Y-2Y -38bp`)* |
+| 35 | 32 | `manhattan_qq` | `v5_manhattan_qq` (3,235 SNPs) | `X=pos`, `Y=p_value`, `Color=chr`, `Repel=snp_id` | **PASS** *(Hybrid Canvas2D > 2,500, Q-Q inset `λGC=1.078`, `APOE`/`TCF7L2`/`BRCA2` zero overlap)* |
+| 36 | 33 | `oncoprint_matrix` | `v5_oncoprint_matrix` (10×28) | `X=sample_id`, `Color=alteration`, `Repel=gene` | **PASS** *(fixed `"7"` top burden axis clipping; multi-alteration split cells `TP53 70%..MYC 19%`)* |
+| 37 | 34 | `gsea_ma_plot` | `v5_gsea_ranked` (120 genes) | `X=gene`, `Y=rank_metric`, `Color=is_hit` | **PASS** *(`ES: +0.836 • Hits: 29/120 • LE: 21`, barcode + rank metric)* |
+| 38 | 35 | `chord_circos` | `v5_chord_circos` (18 flows) | `X=source_region`, `Y=flow_value`, `Color=target_region` | **PASS** *(6 crisp arcs, translucent directional ribbons, zero overlap)* |
+| 39 | 36 | `weibull_reliability` | `v5_weibull_reliability` (45 units) | `X=hours_to_fail`, `Y2=failed_flag`, `Repel=unit_id` | **PASS** *(`β=2.7 η=1,165.5 Wear-Out`, `B10=506.2`, `B50=1,017.4`, `n=39/45`, 6 censored ticks)* |
+| 40 | 37 | `lorenz_pareto` | `v5_lorenz_pareto` (12 categories) | `X=defect_category`, `Y=defect_count` | **PASS** *(dual-encoded A/B/C Pareto 80%; `lorenz` mode verified: `Gini=0.602`, `Area B=0.199`)* |
+| 41 | 38 | `ternary_diagram` | `v5_ternary_phase` (40 samples) | `X=sand_pct`, `Y=silt_pct`, `Y2=clay_pct`, `Color=soil_class` | **PASS** *(3 distinct clusters Clay/Loam/Sandy on equilateral simplex)* |
+| 42 | 39 | `gantt_cpm` | `v5_gantt_cpm` (10 tasks) | `X=task_id`, `Y=duration_days`, `Color=workstream`, `Tooltips=depends_on` | **PASS** *(fixed haloed critical bar labels `5*..12*`; `Total: 36 • Critical: 6`, Launch milestone)* |
+| 43 | 40 | `polar_wind_rose` | `v5_polar_wind_rose` (180 obs) | `X=angle_deg`, `Y=wind_knots`, `Color=speed_band`, `Repel=obs_id` | **PASS** *(fixed legend truncation; `Mean θ̄=44.2° R̄=0.524`, `Rayleigh p<0.0001`)* |
+| 44 | 41 | `network_graph` | `v5_network_graph` (32 edges) | `X=source_node`, `Y=edge_weight`, `Color=target_node` | **PASS** *(fixed badge truncation: full `Force · 5 Communities · Density 0.10 · 26 Nodes`)* |
+| 45 | 42 | `causal_dag` | `v5_causal_dag` (10 paths) | `X=from_node`, `Y=path_coef`, `Color=to_node` | **PASS** *(dual-encoded `[E]/[C]/[K]/[O]` shapes & borders, haloed path coefficients)* |
+| 46 | 43 | `marimekko_mekko` | `v5_marimekko` (4×4) | `X=region`, `Y=revenue_m`, `Color=segment` | **PASS** *(variable-width regions, auto-contrast labels)* |
+| 47 | 44 | `stl_acf_timeseries` | `v5_stl_acf` (48 months) | `X=month_label`, `Y=demand_idx` | **PASS** *(`Period=12 • Trend=99% • Seasonal=97%`; `acf_pacf` mode verified: lag-12 spike highlighted)* |
+| 48 | 45 | `cohort_retention` | `v5_cohort_retention` (6 cohorts) | `X=rel_month`, `Y=active_users`, `Color=cohort_month` | **PASS** *(viridis triangle, weighted `Avg (n=7,310)` row)* |
+| 49 | 46 | `hex_tile_cartogram` | `v5_hex_sg` (28 areas) | `X=area_name`, `Y=index_score` | **PASS** *(`Singapore Areas • 28/28 matched`; click `ORC` + tooltip `Orchard (ORC): 91.4` verified)* |
+
+### 10 Real Defects Caught Live & Verified Fixed in `v5.0.1.0`
+1. **P0 — `svgHelpers.ts` `formatNum` integer zero-stripping**: `value.toFixed(maxDecimals).replace(/\.?0+$/, "")` stripped trailing zeros from integers when `maxDecimals === 0` (`680 → 68`, `710 → 71` in `loss_triangle`). Fixed to strip trailing zeros only when `maxDecimals > 0`.
+2. **P1 — `svgHelpers.ts` `formatNum` zero-epsilon ticks**: `-7.1e-15` rendered on zero baselines. Fixed with `abs < 1e-10 → "0"`.
+3. **P1 — `efficientFrontier.ts` format string & monthly Rf**: Raw non-`%` Power BI numeric format strings bypassed `%` formatting (showing `-1.7e-1...`), and default annual `Rf=3%` exceeded monthly returns (~`0.8%/mo`). Fixed to delegate to `formatPbiValue` only when the format contains `%`, and auto-scale annual Rf to monthly (`Rf (mo): 0.3%`) on monthly series.
+4. **P1 — `ibcsVarianceBridge.ts` Power BI alphabetical sort**: Text `step_label` columns arrive sorted alphabetically, scrambling bridge order. Fixed with canonical reordering + exact subset-sum matching for `start → deltas → subtotal → deltas → end` while preserving already-ordered inputs.
+5. **Polish — `drawdownVar.ts`**: Added crisp white stroke halo around `Max DD -26.2%` label.
+6. **Polish — `lossTriangle.ts`**: Added extra vertical breathing room below `Observed / Projected (CL)` legend.
+7. **Polish — `oncoprintMatrix.ts`**: Added top headroom so max sample-load tick `"7"` does not clip.
+8. **Polish — `ganttCpm.ts`**: Added crisp white stroke halo + bold dark text on hatched critical bars (`5*`, `8*`, `12*`, `6*`, `5*`).
+9. **Polish — `networkGraph.ts`**: Fixed floating-point badge width rounding that truncated `"26 Nodes"` to `"26 Nod..."`.
+10. **Polish — `polarWindRose.ts`**: Widened top-right legend (`truncateLabel(g, 24)`) so `Light (<8kt)`, `Moderate (8-15kt)`, and `Strong (>15kt)` render in full.
+
+*(Regression tests added in `visuals/ggbi-studio/tests/v501.regressions.test.ts`; all 8 patched pages re-imported via `5.0.1.0.pbiviz` and re-verified live inside Power BI Desktop.)*

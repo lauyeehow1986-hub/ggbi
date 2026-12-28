@@ -140,8 +140,8 @@ export function renderLossTriangle<TSelectionId>(
   const matrixW = Math.max(24, panelRect.width - originColW - totalSummaryW);
   const cellW = matrixW / nDev;
 
-  const legendH = isCompact ? 12 : 18;
-  const headerH = isCompact ? 14 : 20;
+  const legendH = isCompact ? 14 : 24;
+  const headerH = isCompact ? 15 : 22;
   const showTotalRow = panelRect.height >= 90;
   const showLinkRow = !isCompact && panelRect.height >= 180;
   const footerRows = (showTotalRow ? 1 : 0) + (showLinkRow ? 1 : 0);

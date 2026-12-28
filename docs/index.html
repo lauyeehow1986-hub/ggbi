@@ -13,7 +13,7 @@
       <a class="brand" href="#top" aria-label="ggBI Studio Home">
         <span class="brand-mark" aria-hidden="true">gg</span>
         <span class="brand-text">ggBI <strong>Studio</strong></span>
-        <span class="version-pill">v5.0.0</span>
+        <span class="version-pill">v5.0.1</span>
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="#gallery">Gallery</a>
@@ -34,24 +34,28 @@
           <h1>Publication-grade <code>ggplot2</code> visuals in Power BI — 100% pure TypeScript.</h1>
           <p class="hero-copy">
             <strong>ggBI Studio</strong> replaces static 72-DPI R visuals with native, interactive
-            Power BI custom visuals featuring <strong>26 publication-grade presets</strong>: Core 10
-            (<code>ggrepel-ts</code>, Spiegelhalter funnel, clustered heatmaps, KM, forest, Bland-Altman),
+            Power BI custom visuals featuring <strong>46 publication-grade presets across 8 domains</strong>:
+            Core 10 (<code>ggrepel-ts</code>, Spiegelhalter funnel, clustered heatmaps, KM, forest, Bland-Altman),
             Clinical v3/v4 (Fast DeLong ROC, RECIST Waterfall+Swimmer, UpSet, Aalen-Johansen CIF/RMST,
-            TRIPOD+AI Calibration+DCA, 4PL/5PL Hill Dose-Response, CDISC ADaM), SPC &amp; Quality v3/v4
-            (Laney p'/u', EWMA, CUSUM, 8 Nelson/Anhøj/NHS MDC, Process Capability ISO 7870, Hotelling T²/MEWMA,
-            Crossed Gage R&amp;R 6-Pack), and Analytics (Correlation, PCA/UMAP, SHAP, Alluvial/Mosaic, Hexbin/Contour,
-            WCAG 2.2 AA accessible table, 6 locales, GxP/CSA dossier, and Fabric companions).
+            Calibration+DCA, 4PL/5PL Hill Dose-Response, CDISC ADaM), SPC &amp; Quality v3/v4 (Laney p'/u',
+            EWMA, CUSUM, 8 Nelson/Anhøj/NHS MDC, Capability ISO 7870, Hotelling T²/MEWMA, Gage R&amp;R 6-Pack),
+            Analytics (Correlation, PCA/UMAP, SHAP, Alluvial/Mosaic, Hexbin/Contour),
+            <strong>Finance &amp; Risk v5</strong> (Efficient Frontier, Drawdown/VaR, Chain-Ladder Loss Triangle,
+            IBCS Bridge, NSS Yield Curve), <strong>Genomics &amp; Omics v5</strong> (Manhattan/Q-Q Canvas2D,
+            OncoPrint, GSEA/MA, Chord/Circos), <strong>Reliability &amp; Ops v5</strong> (Weibull B10/B50,
+            Lorenz/Pareto, Ternary, Critical-Path Gantt, Polar Wind Rose), and <strong>Network, Causal, TS &amp; Geo v5</strong>
+            (Louvain Force Graph, Causal DAG, Marimekko, STL/ACF/PACF, Cohort Retention, Singapore Hex Cartogram).
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.0" target="_blank" rel="noopener noreferrer">
-              Download v5.0.0 (.pbiviz)
+            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.1" target="_blank" rel="noopener noreferrer">
+              Download v5.0.1 (.pbiviz)
             </a>
-            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.0" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v5.0.1" target="_blank" rel="noopener noreferrer">
               Demo Workbook (.pbix)
             </a>
-            <a class="btn btn-ghost" href="#gallery">Explore 31 Live Charts →</a>
+            <a class="btn btn-ghost" href="#gallery">Explore 51 Live Charts →</a>
           </div>
-          <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.10 · Zero R · Zero Python · Zero Network</p>
+          <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.11 · Zero R · Zero Python · Zero Network</p>
         </div>
 
         <figure class="hero-preview">
@@ -80,7 +84,7 @@
           <span class="metric-label"><code>eslint-plugin-powerbi-visuals</code></span>
         </div>
         <div class="metric-card">
-          <span class="metric-val">29 / 29</span>
+          <span class="metric-val">49 / 49</span>
           <span class="metric-label">Live Power BI pages verified</span>
         </div>
         <div class="metric-card">
@@ -102,7 +106,11 @@
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter charts by category">
-            <button class="filter-btn active" type="button" data-filter="all">All (31)</button>
+            <button class="filter-btn active" type="button" data-filter="all">All (51)</button>
+            <button class="filter-btn" type="button" data-filter="finance">Finance</button>
+            <button class="filter-btn" type="button" data-filter="omics">Omics</button>
+            <button class="filter-btn" type="button" data-filter="reliability">Reliability</button>
+            <button class="filter-btn" type="button" data-filter="network">Network &amp; Geo</button>
             <button class="filter-btn" type="button" data-filter="clinical">Clinical</button>
             <button class="filter-btn" type="button" data-filter="spc">SPC / QI</button>
             <button class="filter-btn" type="button" data-filter="analytics">Analytics</button>

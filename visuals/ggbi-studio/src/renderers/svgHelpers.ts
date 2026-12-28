@@ -68,7 +68,7 @@ export function formatNum(value: number | null | undefined, maxDecimals = 2): st
     return "—";
   }
   const abs = Math.abs(value);
-  if (abs === 0) {
+  if (abs === 0 || abs < 1e-10) {
     return "0";
   }
   if (abs >= 1e6 || (abs > 0 && abs < 1e-3)) {
@@ -80,7 +80,8 @@ export function formatNum(value: number | null | undefined, maxDecimals = 2): st
   if (Number.isInteger(value)) {
     return String(value);
   }
-  return value.toFixed(maxDecimals).replace(/\.?0+$/, "");
+  const fixed = value.toFixed(maxDecimals);
+  return maxDecimals > 0 ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
 /**
