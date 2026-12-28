@@ -44,7 +44,21 @@ export type GGPreset =
   | "marimekko_mekko"
   | "stl_acf_timeseries"
   | "cohort_retention"
-  | "hex_tile_cartogram";
+  | "hex_tile_cartogram"
+  | "confusion_lift_gain"
+  | "pdp_ice_plot"
+  | "drift_psi_monitor"
+  | "ab_sequential_test"
+  | "consort_flowchart"
+  | "pkpd_vpc_spider"
+  | "heor_ce_plane_ceac"
+  | "candlestick_bollinger"
+  | "bullet_vintage_credit"
+  | "process_mining_dfg"
+  | "ishikawa_oee_rul"
+  | "phylo_tree_ggtree"
+  | "scrna_dotplot"
+  | "calendar_horizon_pyramid";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -178,6 +192,9 @@ export interface GGClinicalV4Config {
   calibrationBins: number;
   doseResponseModel: "4pl" | "5pl";
   doseMolarScale: number;
+  pkpdMode?: "vpc" | "spider";
+  heorMode?: "ce_plane" | "ceac";
+  heorWtp?: number;
 }
 
 export const DEFAULT_GG_CLINICAL_V4_CONFIG: GGClinicalV4Config = {
@@ -187,7 +204,10 @@ export const DEFAULT_GG_CLINICAL_V4_CONFIG: GGClinicalV4Config = {
   calibrationDcaMode: "both",
   calibrationBins: 10,
   doseResponseModel: "4pl",
-  doseMolarScale: 1e-6
+  doseMolarScale: 1e-6,
+  pkpdMode: "vpc",
+  heorMode: "ce_plane",
+  heorWtp: 50000
 };
 
 export interface GGQualityV4Config {
@@ -221,13 +241,19 @@ export interface GGFinanceV5Config {
   varConfidence: number;
   bridgeShowPct: boolean;
   nssMode: "curve" | "spread";
+  bollingerWindow?: number;
+  bollingerK?: number;
+  bulletVintageMode?: "bullet" | "vintage";
 }
 
 export const DEFAULT_GG_FINANCE_V5_CONFIG: GGFinanceV5Config = {
   riskFreeRate: 0.03,
   varConfidence: 0.95,
   bridgeShowPct: true,
-  nssMode: "curve"
+  nssMode: "curve",
+  bollingerWindow: 20,
+  bollingerK: 2,
+  bulletVintageMode: "bullet"
 };
 
 export interface GGOmicsV5Config {
@@ -235,13 +261,15 @@ export interface GGOmicsV5Config {
   gwasSuggestiveP: number;
   showQqInset: boolean;
   gseaMode: "gsea" | "ma";
+  phyloLayout?: "rectangular" | "radial";
 }
 
 export const DEFAULT_GG_OMICS_V5_CONFIG: GGOmicsV5Config = {
   gwasGenomeWideP: 5e-8,
   gwasSuggestiveP: 1e-5,
   showQqInset: true,
-  gseaMode: "gsea"
+  gseaMode: "gsea",
+  phyloLayout: "rectangular"
 };
 
 export interface GGReliabilityV5Config {
@@ -249,27 +277,87 @@ export interface GGReliabilityV5Config {
   paretoThresholdPct: number;
   weibullConfidence: number;
   polarBins: number;
+  ishikawaRulMode?: "ishikawa" | "oee" | "rul";
+  rulThreshold?: number | null;
 }
 
 export const DEFAULT_GG_RELIABILITY_V5_CONFIG: GGReliabilityV5Config = {
   paretoMode: "pareto",
   paretoThresholdPct: 80,
   weibullConfidence: 0.95,
-  polarBins: 12
+  polarBins: 12,
+  ishikawaRulMode: "oee",
+  rulThreshold: null
 };
 
 export interface GGNetworkV5Config {
   networkLayout: "force" | "circular";
   stlMode: "stl" | "acf_pacf";
   stlPeriod: number;
-  hexMapPreset: "auto" | "us_states" | "sg_areas" | "world_regions";
+  hexMapPreset:
+    | "auto"
+    | "us_states"
+    | "sg_areas"
+    | "eu_27"
+    | "uk_regions"
+    | "asean_10"
+    | "world_iso"
+    | "world_regions";
+  policyMode?: "calendar" | "horizon" | "pyramid";
+  horizonBands?: number;
 }
 
 export const DEFAULT_GG_NETWORK_V5_CONFIG: GGNetworkV5Config = {
   networkLayout: "force",
   stlMode: "stl",
   stlPeriod: 12,
-  hexMapPreset: "auto"
+  hexMapPreset: "auto",
+  policyMode: "calendar",
+  horizonBands: 3
+};
+
+export interface GGMlopsV6Config {
+  evalMode: "confusion" | "lift" | "gain";
+  iceCentered: boolean;
+  psiWarnThreshold: number;
+  psiAlertThreshold: number;
+  abAlpha: number;
+}
+
+export const DEFAULT_GG_MLOPS_V6_CONFIG: GGMlopsV6Config = {
+  evalMode: "confusion",
+  iceCentered: false,
+  psiWarnThreshold: 0.1,
+  psiAlertThreshold: 0.25,
+  abAlpha: 0.05
+};
+
+export type GGLegendPosition = "auto" | "top" | "right" | "bottom" | "hidden";
+
+export interface GGStylingConfig {
+  customXTitle: string;
+  customYTitle: string;
+  yMin: number | null;
+  yMax: number | null;
+  refLineY: number | null;
+  refLineYLabel: string;
+  refLineX: number | null;
+  refLineXLabel: string;
+  fontScale: number;
+  legendPosition: GGLegendPosition;
+}
+
+export const DEFAULT_GG_STYLING_CONFIG: GGStylingConfig = {
+  customXTitle: "",
+  customYTitle: "",
+  yMin: null,
+  yMax: null,
+  refLineY: null,
+  refLineYLabel: "",
+  refLineX: null,
+  refLineXLabel: "",
+  fontScale: 1,
+  legendPosition: "auto"
 };
 
 export interface GGAccessibilityConfig {
@@ -303,6 +391,8 @@ export interface GGSpec {
   omicsV5?: GGOmicsV5Config;
   reliabilityV5?: GGReliabilityV5Config;
   networkV5?: GGNetworkV5Config;
+  mlopsV6?: GGMlopsV6Config;
+  styling?: GGStylingConfig;
   accessibility?: GGAccessibilityConfig;
 }
 
@@ -352,6 +442,8 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   omicsV5: DEFAULT_GG_OMICS_V5_CONFIG,
   reliabilityV5: DEFAULT_GG_RELIABILITY_V5_CONFIG,
   networkV5: DEFAULT_GG_NETWORK_V5_CONFIG,
+  mlopsV6: DEFAULT_GG_MLOPS_V6_CONFIG,
+  styling: DEFAULT_GG_STYLING_CONFIG,
   accessibility: DEFAULT_GG_ACCESSIBILITY_CONFIG
 };
 

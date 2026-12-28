@@ -49,3 +49,20 @@ export {
   type ChordRibbon,
   type ChordLayoutResult
 } from "./chordCircos.js";
+
+export {
+  computePhyloTree,
+  type PhyloLayout,
+  type PhyloEdgeInput,
+  type PhyloTreeOptions,
+  type PhyloNode,
+  type PhyloLink,
+  type PhyloTreeResult
+} from "./phyloTree.js";
+
+export {
+  computeScrnaDotplot,
+  type ScrnaDotplotRowInput,
+  type ScrnaDotplotCell,
+  type ScrnaDotplotResult
+} from "./scrnaDotplot.js";

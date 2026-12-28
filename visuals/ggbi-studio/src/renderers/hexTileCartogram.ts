@@ -12,6 +12,10 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 const PRESET_DISPLAY_NAMES: Record<HexPreset, string> = {
   us_states: "US States",
   sg_areas: "Singapore Areas",
+  eu_27: "EU-27 Member States",
+  uk_regions: "UK ITL1 Regions",
+  asean_10: "ASEAN-10 Countries",
+  world_iso: "World ISO-2/3",
   world_regions: "World Regions",
   custom: "Custom Grid"
 };

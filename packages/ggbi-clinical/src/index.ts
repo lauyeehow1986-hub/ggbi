@@ -87,3 +87,42 @@ export {
   type CdiscArdInputRow,
   type CdiscArdPivotedRow
 } from "./cdiscAdamMapper.js";
+
+export {
+  computeConsortFlow,
+  type ConsortStageType,
+  type ConsortStageInput,
+  type ConsortNode,
+  type ConsortEdge,
+  type ConsortFlowResult
+} from "./consortFlow.js";
+
+export {
+  computePkpdVpc,
+  computeOncologySpider,
+  type PkpdVpcInputRow,
+  type PkpdVpcBin,
+  type PkpdVpcGroupSummary,
+  type PkpdVpcResult,
+  type SpiderInputRow,
+  type SpiderResponse,
+  type SpiderPoint,
+  type SpiderTrajectory,
+  type SpiderSummary,
+  type OncologySpiderResult
+} from "./pkpdVpcSpider.js";
+
+export {
+  HEOR_CHI2_2DF_95,
+  computeNmb,
+  classifyHeorQuadrant,
+  computeHeorCeac,
+  type HeorQuadrant,
+  type HeorCeacInputRow,
+  type HeorCeacOptions,
+  type HeorCeacPoint,
+  type HeorCovariance2D,
+  type HeorConfidenceEllipse,
+  type HeorCeacCurvePoint,
+  type HeorCeacResult
+} from "./heorCeac.js";

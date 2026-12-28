@@ -1,8 +1,10 @@
 import { computeAcfPacf, computeStlDecomposition } from "@ggbi/network";
 import type { GGDataRow } from "@ggbi/core";
+import { attachHorizontalBrush } from "./brushHelper";
 import {
   attachMarkInteractivity,
   buildLinePath,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -596,6 +598,32 @@ export function renderStlAcfTimeseries<TSelectionId>(
 
     panelGroup.appendChild(subG);
   }
+
+  // Custom reference lines on the Observed (top) sub-panel
+  const obsVals = stl.points.map((pt) => pt.observed);
+  const [obsMin, obsMax] = extentOf(obsVals, 0.1);
+  const obsSpan = Math.max(1e-9, obsMax - obsMin);
+  const obsRect = { x: chartX, y: panelRect.y + headerH, width: chartW, height: subH };
+  drawCustomReferenceLines(
+    panelGroup,
+    obsRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => scaleX(v),
+      yScale: (v) => safeNum(obsRect.y + (1 - (v - obsMin) / obsSpan) * obsRect.height, obsRect.y + obsRect.height * 0.5)
+    },
+    highContrast
+  );
+
+  // Horizontal brush over observed time window
+  attachHorizontalBrush(
+    panelGroup,
+    obsRect,
+    stl.points.map((_, i) => ({ x: scaleX(i), selectionId: validRows[i].row.selectionId })),
+    callbacks,
+    spec.analytics?.enableBrushLasso !== false
+  );
 
   return { renderMode: "svg", markCount, visibleLabelCount };
 }

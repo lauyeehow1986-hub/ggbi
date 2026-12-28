@@ -16,6 +16,7 @@ import {
   buildNumericTicks,
   buildRowTooltip,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   estimateTextWidth,
   extentOf,
@@ -58,7 +59,19 @@ export function renderScatterRepel<TSelectionId>(
   const yValues = valid.map((d) => (flip ? d.xVal : d.yVal));
 
   const xDomain = extentOf(xValues, 0.06);
-  const yDomain = extentOf(yValues, 0.06);
+  const autoYDomain = extentOf(yValues, 0.06);
+  const yDomain: [number, number] = [
+    typeof spec.styling?.yMin === "number" && Number.isFinite(spec.styling.yMin)
+      ? spec.styling.yMin
+      : autoYDomain[0],
+    typeof spec.styling?.yMax === "number" && Number.isFinite(spec.styling.yMax)
+      ? spec.styling.yMax
+      : autoYDomain[1]
+  ];
+  if (yDomain[1] <= yDomain[0]) {
+    yDomain[0] = autoYDomain[0];
+    yDomain[1] = autoYDomain[1];
+  }
   const xScale = createLinearScale(xDomain, [panelRect.x, panelRect.x + panelRect.width]);
   const yScale = createLinearScale(yDomain, [panelRect.y + panelRect.height, panelRect.y]);
 
@@ -260,6 +273,18 @@ export function renderScatterRepel<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => xScale.scale(v),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
+
   if (annotationText && panelRect.width >= 140) {
     panelGroup.appendChild(
       elSvg(
@@ -304,8 +329,10 @@ export function renderScatterRepel<TSelectionId>(
     radius: p.r
   }));
 
-  // Discrete color legend in top-right corner when categorical Color is bound
+  // Discrete color legend respecting spec.styling.legendPosition
+  const legendPos = spec.styling?.legendPosition ?? "auto";
   if (
+    legendPos !== "hidden" &&
     !colorScale.isContinuous &&
     colorScale.categories.length >= 2 &&
     colorScale.categories.length <= 10 &&
@@ -329,8 +356,14 @@ export function renderScatterRepel<TSelectionId>(
     const titleH = hasTitle ? 14 : 0;
     const legW = Math.min(panelRect.width * 0.4, maxItemW + padX * 2);
     const legH = padY * 2 + titleH + catDisplays.length * rowH;
-    const legX = panelRect.x + panelRect.width - legW - 6;
-    const legY = panelRect.y + 6;
+    const legX =
+      legendPos === "top"
+        ? panelRect.x + 6
+        : panelRect.x + panelRect.width - legW - 6;
+    const legY =
+      legendPos === "bottom"
+        ? Math.max(panelRect.y + 6, panelRect.y + panelRect.height - legH - 6)
+        : panelRect.y + 6;
 
     const legGroup = elSvg("g", { class: "ggbi-legend" });
     legGroup.appendChild(

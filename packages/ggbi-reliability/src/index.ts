@@ -54,3 +54,37 @@ export {
   type PolarRoseBin,
   type PolarRoseResult
 } from "./polarRose.js";
+
+export {
+  computeProcessMiningDfg,
+  computeProcessMiningDfgFromEdges,
+  type EventLogRow,
+  type ProcessMiningEdgeInput,
+  type ProcessMiningNode,
+  type ProcessMiningEdge,
+  type ProcessMiningVariant,
+  type ProcessMiningDfgResult
+} from "./processMiningDfg.js";
+
+export {
+  ISHIKAWA_CANONICAL_6M,
+  computeIshikawaDiagram,
+  computeOeeBreakdown,
+  computeRulTrajectory,
+  type IshikawaCauseInput,
+  type IshikawaCauseResult,
+  type IshikawaRibResult,
+  type IshikawaDiagramResult,
+  type OeeClassification,
+  type OeeRowInput,
+  type OeeItemResult,
+  type OeeSummary,
+  type OeeBreakdownResult,
+  type RulStatus,
+  type RulTrend,
+  type RulRowInput,
+  type RulOptions,
+  type RulPointResult,
+  type RulAssetResult,
+  type RulTrajectoryResult
+} from "./ishikawaRul.js";

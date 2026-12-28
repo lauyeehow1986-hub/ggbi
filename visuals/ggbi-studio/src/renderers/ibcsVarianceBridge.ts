@@ -9,6 +9,7 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -374,6 +375,15 @@ export function renderIbcsVarianceBridge<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
 
   // Reconciliation & Net Delta summary badge
   const netStr = `${result.totalDelta >= 0 ? "+" : ""}${formatVal(result.totalDelta)}`;

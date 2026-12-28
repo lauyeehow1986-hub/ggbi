@@ -1,16 +1,23 @@
 import { reAdjustFacetBrackets, type GroupSignificanceSummary } from "@ggbi/clinical";
 import { computeFacetLayout, resolveTheme, type GGSpec } from "@ggbi/core";
+import { renderAbSequentialTest } from "./abSequentialTest";
 import { renderAlluvialMosaic } from "./alluvialMosaic";
 import { renderBlandAltman } from "./blandAltman";
+import { renderBulletVintageCredit } from "./bulletVintageCredit";
+import { renderCalendarHorizonPyramid } from "./calendarHorizonPyramid";
 import { renderCalibrationDca } from "./calibrationDca";
+import { renderCandlestickBollinger } from "./candlestickBollinger";
 import { mountCanvasLayer } from "./canvasLayer";
 import { renderCausalDag } from "./causalDag";
 import { renderChordCircos } from "./chordCircos";
 import { renderCohortRetention } from "./cohortRetention";
 import { renderCompetingRisksRmst } from "./competingRisksRmst";
+import { renderConfusionLiftGain } from "./confusionLiftGain";
+import { renderConsortFlowchart } from "./consortFlowchart";
 import { renderCorrplotClustered } from "./corrplotClustered";
 import { renderDoseResponse4pl } from "./doseResponse4pl";
 import { renderDrawdownVar } from "./drawdownVar";
+import { renderDriftPsiMonitor } from "./driftPsiMonitor";
 import { renderEfficientFrontier } from "./efficientFrontier";
 import { renderForestPlot } from "./forestPlot";
 import { renderFunnelConversion } from "./funnelConversion";
@@ -19,9 +26,11 @@ import { renderGageRrAnova } from "./gageRrAnova";
 import { renderGanttCpm } from "./ganttCpm";
 import { renderGseaMaPlot } from "./gseaMaPlot";
 import { renderHeatmapClustered } from "./heatmapClustered";
+import { renderHeorCePlaneCeac } from "./heorCePlaneCeac";
 import { renderHexbinContour } from "./hexbinContour";
 import { renderHexTileCartogram } from "./hexTileCartogram";
 import { renderIbcsVarianceBridge } from "./ibcsVarianceBridge";
+import { renderIshikawaOeeRul } from "./ishikawaOeeRul";
 import { renderKaplanMeier } from "./kaplanMeier";
 import { renderLorenzPareto } from "./lorenzPareto";
 import { renderLossTriangle } from "./lossTriangle";
@@ -32,12 +41,17 @@ import { renderNetworkGraph } from "./networkGraph";
 import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
 import { renderOncoprintMatrix } from "./oncoprintMatrix";
 import { renderPcaUmapBiplot } from "./pcaUmapBiplot";
+import { renderPdpIcePlot } from "./pdpIcePlot";
+import { renderPhyloTreeGgtree } from "./phyloTreeGgtree";
+import { renderPkpdVpcSpider } from "./pkpdVpcSpider";
 import { renderPolarWindRose } from "./polarWindRose";
 import { renderProcessCapability } from "./processCapability";
+import { renderProcessMiningDfg } from "./processMiningDfg";
 import { renderRaincloud } from "./raincloud";
 import { renderRidgeline } from "./ridgeline";
 import { renderRocDelong } from "./rocDelong";
 import { renderScatterRepel } from "./scatterRepel";
+import { renderScrnaDotplot } from "./scrnaDotplot";
 import { renderShapBeeswarm } from "./shapBeeswarm";
 import {
   buildGroupSummaryFromRows,
@@ -174,6 +188,34 @@ function dispatchPreset<TSelectionId>(
       return renderCohortRetention(ctx);
     case "hex_tile_cartogram":
       return renderHexTileCartogram(ctx);
+    case "confusion_lift_gain":
+      return renderConfusionLiftGain(ctx);
+    case "pdp_ice_plot":
+      return renderPdpIcePlot(ctx);
+    case "drift_psi_monitor":
+      return renderDriftPsiMonitor(ctx);
+    case "ab_sequential_test":
+      return renderAbSequentialTest(ctx);
+    case "consort_flowchart":
+      return renderConsortFlowchart(ctx);
+    case "pkpd_vpc_spider":
+      return renderPkpdVpcSpider(ctx);
+    case "heor_ce_plane_ceac":
+      return renderHeorCePlaneCeac(ctx);
+    case "candlestick_bollinger":
+      return renderCandlestickBollinger(ctx);
+    case "bullet_vintage_credit":
+      return renderBulletVintageCredit(ctx);
+    case "process_mining_dfg":
+      return renderProcessMiningDfg(ctx);
+    case "ishikawa_oee_rul":
+      return renderIshikawaOeeRul(ctx);
+    case "phylo_tree_ggtree":
+      return renderPhyloTreeGgtree(ctx);
+    case "scrna_dotplot":
+      return renderScrnaDotplot(ctx);
+    case "calendar_horizon_pyramid":
+      return renderCalendarHorizonPyramid(ctx);
   }
 }
 
@@ -195,7 +237,18 @@ export function renderChart<TSelectionId = unknown>(
     height: Math.max(100, safeNum(input.viewport.height, 400))
   };
   const canvasThreshold = input.canvasThreshold ?? 2500;
-  const theme = resolveTheme(spec.theme, highContrast);
+  const theme = resolveTheme(spec.theme, highContrast, spec.styling?.fontScale ?? 1);
+  const resolvedColumnLabels: GGColumnLabels = {
+    ...columnLabels,
+    x:
+      spec.styling?.customXTitle && spec.styling.customXTitle.trim() !== ""
+        ? spec.styling.customXTitle.trim()
+        : columnLabels.x,
+    y:
+      spec.styling?.customYTitle && spec.styling.customYTitle.trim() !== ""
+        ? spec.styling.customYTitle.trim()
+        : columnLabels.y
+  };
 
   // Safe DOM clear (never innerHTML)
   while (container.firstChild) {
@@ -213,12 +266,9 @@ export function renderChart<TSelectionId = unknown>(
     (spec.preset === "alluvial_mosaic" && spec.analytics?.categoricalMode !== "mosaic") ||
     spec.preset === "competing_risks_rmst" ||
     spec.preset === "calibration_dca" ||
-    spec.preset === "dose_response_4pl" ||
-    spec.preset === "process_capability" ||
     spec.preset === "multivariate_spc" ||
     spec.preset === "gage_rr_anova" ||
     spec.preset === "efficient_frontier" ||
-    spec.preset === "drawdown_var" ||
     spec.preset === "loss_triangle" ||
     spec.preset === "manhattan_qq" ||
     spec.preset === "oncoprint_matrix" ||
@@ -227,9 +277,13 @@ export function renderChart<TSelectionId = unknown>(
     spec.preset === "gantt_cpm" ||
     spec.preset === "network_graph" ||
     spec.preset === "causal_dag" ||
-    spec.preset === "stl_acf_timeseries" ||
     spec.preset === "cohort_retention" ||
-    spec.preset === "hex_tile_cartogram";
+    spec.preset === "hex_tile_cartogram" ||
+    spec.preset === "consort_flowchart" ||
+    spec.preset === "process_mining_dfg" ||
+    spec.preset === "phylo_tree_ggtree" ||
+    spec.preset === "scrna_dotplot" ||
+    spec.preset === "confusion_lift_gain";
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode
@@ -460,7 +514,7 @@ export function renderChart<TSelectionId = unknown>(
       rows: panel.rows,
       spec,
       theme,
-      columnLabels,
+      columnLabels: resolvedColumnLabels,
       columnFormats,
       highContrast,
       canvasThreshold,

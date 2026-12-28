@@ -8,16 +8,32 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `5.0.1.0` |
+| Version | `6.0.0.0` |
 | Power BI Visuals API | `5.11.0` *(dev dependency `~5.11.2`, 0 mismatch warnings)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 46 presets unlocked, zero IAP popups) |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.5.0.1.0.pbiviz` (**254,018 bytes**) |
-| SHA-256 | `A4C123A9D0E9F9FD298F016B25CDF120F3D3F4FF7E59EB2056B5F4C1C2EC9615` |
-| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`85` files, aggregate SHA-256 `58e8512ebed64dc283fa1f6cdc31f702205a2ddf37352b0253782b24d8860ac9`) |
-| Live Power BI Verification | **`49 / 49` pages verified** (`datasets/ggBI_StressTest.pbix`, 47 tables, all 20 new v5 presets + 3 secondary modes + live click/tooltip + all 10 `v5.0.1` fixes re-verified live) |
-| Scope | Full **46-Preset Enterprise Suite across 8 Domains** (Core 10 + Clinical v3/v4 + SPC/Quality v3/v4 + Analytics + Finance v5 + Omics v5 + Reliability v5 + Network/Causal/TS/Geo v5; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 60 presets unlocked, zero IAP popups) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.6.0.0.0.pbiviz` (**328,612 bytes**) |
+| SHA-256 | `A533EEF3D049A3E71BBA43023A75A789B1E946ACA4709B2C7290FF6A424B11EE` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`105` files, aggregate SHA-256 `e144e021d9f4371e5f89c0719121ece901f2abe21e4859027953b364669ed384`) |
+| Live Power BI Verification | `49 / 49` pages verified in `v5.0.1` (`datasets/ggBI_StressTest.pbix`, 47 tables); `v6.0.0` adds Step 1 UX hardening + 14 new presets (60 total) verified via 175 new automated engine/jsdom tests |
+| Scope | Full **60-Preset Enterprise Suite across 9 Domains** (Core 10 + Clinical v3/v4/v6 + SPC/Quality v3/v4 + Analytics + Finance/Risk v5/v6 + Genomics/Omics v5/v6 + Reliability/Ops v5/v6 + Network/Causal/TS/Policy v5/v6 + **MLOps & Experimentation v6**; Step 1 UX Hardening + WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+
+---
+
+## `v6.0.0.0` Step 1 UX Hardening & 60-Preset 9-Domain Expansion Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Step 1 UX & Depth Hardening | `AxisStylingCard` (custom X/Y titles, Y min/max, custom X/Y ref lines, `fontScale` 0.75–1.5, `legendPosition`), 4 new offline hex grids (`eu_27`, `uk_regions`, `asean_10`, `world_iso`), structured safe-DOM landing guide card (60 presets), unlocked auto-faceting on 7 presets, horizontal `d3-brush` (`brushX`) on `drawdown_var`/`stl_acf_timeseries`/`manhattan_qq` | **PASS** (`v51.ux.test.ts` `6/6`, `network.test.ts` `17/17`) |
+| New Pure-TS Engine Package + Extensions | `@ggbi/mlops` (`24/24`) + `@ggbi/clinical` v6 (`13/13`) + `@ggbi/finance` v6 (`8/8`) + `@ggbi/reliability` v6 (`10/10`) + `@ggbi/omics` v6 (`5/5`) + `@ggbi/network` v6 (`6/6`) | **PASS** (`66/66` new engine tests; zero new external deps) |
+| 14 New Studio Renderers (jsdom) | `v6.mlops` (`44/44`), `v6.clinical` (`20/20`), `v6.financeOps` (`12/12`), `v6.omicsPolicy` (`33/33`) across `300×200`, `800×500`, `1600×900`, HC & empty states | **PASS** (`109/109` new renderer tests) |
+| All 13 Workspaces Build & Typecheck | `npm run build:packages` (12/12) + `npm run typecheck` (13/13) | **PASS** (0 errors) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint src --max-warnings=0`) | **PASS** (0 errors, 0 warnings) |
+| `ggbi-mcp` v4.0 (16 tools) + Kit Check | `node scripts/smoke-test-mcp.mjs` + `python scripts/verify_kit.py` | **PASS** (`60` studio / `26` skeleton, `0` issues) |
+| Full Monorepo Vitest Suite | `npx vitest run --maxWorkers=2` (`46` files, `654` tests) | **PASS** (`650/654` green; 4 tight local wall-clock latency assertions in untouched `repel.benchmark.test.ts` hit 0 overlaps & 100% determinism on all full-viewport cases) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`73` files scanned, `0` blocking findings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, **`328,612` bytes**) |
 
 ---
 

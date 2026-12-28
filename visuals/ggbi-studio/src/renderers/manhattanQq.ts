@@ -9,6 +9,7 @@ import {
   type ManhattanHitClass,
   type ManhattanVariantInput
 } from "@ggbi/omics";
+import { attachHorizontalBrush } from "./brushHelper";
 import {
   attachCanvasPointHitOverlay,
   drawCanvasPoints,
@@ -511,6 +512,16 @@ export function renderManhattanQq<TSelectionId>(
     }
   }
   panelGroup.appendChild(marksGroup);
+
+  if (!useCanvas) {
+    attachHorizontalBrush(
+      panelGroup,
+      mainRect,
+      plotted.map((item) => ({ x: item.px, selectionId: item.row.selectionId })),
+      callbacks,
+      spec.analytics?.enableBrushLasso !== false
+    );
+  }
 
   // Repelled labels for top significant / explicitly labeled variants
   const labeledCandidates = plotted

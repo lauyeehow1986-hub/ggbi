@@ -277,14 +277,34 @@ function parseHexIsDark(color: string, fallback: boolean): boolean {
  * Resolve a named theme into immutable rendering tokens.
  * When `highContrast.isHighContrast === true`, every color token is overridden
  * with the supplied Power BI High Contrast palette.
+ * `fontScale` scales all fontSize* tokens and is clamped to [0.75, 1.5].
  */
 export function resolveTheme(
   name: GGThemeName,
-  highContrast?: HighContrastPalette
+  highContrast?: HighContrastPalette,
+  fontScale = 1
 ): GGThemeTokens {
   const base = THEMES[name] ?? THEMES.minimal;
+  const clampedScale = Number.isFinite(fontScale)
+    ? Math.max(0.75, Math.min(1.5, fontScale))
+    : 1;
+  const scaleFont = (sz: number): number => Math.round(sz * clampedScale * 100) / 100;
+  const scaledBase: GGThemeTokens =
+    clampedScale === 1
+      ? { ...base }
+      : {
+          ...base,
+          fontSizeBase: scaleFont(base.fontSizeBase),
+          fontSizeTitle: scaleFont(base.fontSizeTitle),
+          fontSizeSubtitle: scaleFont(base.fontSizeSubtitle),
+          fontSizeAxisTitle: scaleFont(base.fontSizeAxisTitle),
+          fontSizeAxisTick: scaleFont(base.fontSizeAxisTick),
+          fontSizeStrip: scaleFont(base.fontSizeStrip),
+          fontSizeLabel: scaleFont(base.fontSizeLabel)
+        };
+
   if (!highContrast?.isHighContrast) {
-    return { ...base };
+    return scaledBase;
   }
 
   const bg = highContrast.background;
@@ -295,8 +315,8 @@ export function resolveTheme(
   const accent = highContrast.hyperlink ?? highContrast.tableAccent ?? fg;
 
   return {
-    ...base,
-    isDark: parseHexIsDark(bg, base.isDark),
+    ...scaledBase,
+    isDark: parseHexIsDark(bg, scaledBase.isDark),
     isHighContrast: true,
     background: bg,
     panelBackground: bg,

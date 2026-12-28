@@ -1,10 +1,19 @@
-export type HexPreset = "us_states" | "sg_areas" | "world_regions" | "custom";
+export type HexPreset =
+  | "us_states"
+  | "sg_areas"
+  | "eu_27"
+  | "uk_regions"
+  | "asean_10"
+  | "world_iso"
+  | "world_regions"
+  | "custom";
 
 export interface HexGridTile {
   q: number;
   r: number;
   code: string;
   name: string;
+  aliases?: readonly string[];
 }
 
 export interface HexCartogramRecord {
@@ -165,6 +174,143 @@ export const SG_AREAS_HEX: readonly HexGridTile[] = [
 ];
 
 /**
+ * 27 European Union member states offline axial hex grid.
+ */
+export const EU_27_HEX: readonly HexGridTile[] = [
+  offsetToAxial(3, 0, "SE", "Sweden"),
+  offsetToAxial(4, 0, "FI", "Finland"),
+
+  offsetToAxial(2, 1, "DK", "Denmark"),
+  offsetToAxial(4, 1, "EE", "Estonia"),
+
+  offsetToAxial(0, 2, "IE", "Ireland"),
+  offsetToAxial(2, 2, "NL", "Netherlands"),
+  offsetToAxial(3, 2, "DE", "Germany"),
+  offsetToAxial(4, 2, "PL", "Poland"),
+  offsetToAxial(5, 2, "LV", "Latvia"),
+
+  offsetToAxial(1, 3, "BE", "Belgium"),
+  offsetToAxial(2, 3, "LU", "Luxembourg"),
+  offsetToAxial(3, 3, "CZ", "Czechia"),
+  offsetToAxial(4, 3, "SK", "Slovakia"),
+  offsetToAxial(5, 3, "LT", "Lithuania"),
+
+  offsetToAxial(1, 4, "FR", "France"),
+  offsetToAxial(2, 4, "AT", "Austria"),
+  offsetToAxial(3, 4, "HU", "Hungary"),
+  offsetToAxial(4, 4, "RO", "Romania"),
+
+  offsetToAxial(0, 5, "PT", "Portugal"),
+  offsetToAxial(1, 5, "ES", "Spain"),
+  offsetToAxial(2, 5, "SI", "Slovenia"),
+  offsetToAxial(3, 5, "HR", "Croatia"),
+  offsetToAxial(4, 5, "BG", "Bulgaria"),
+
+  offsetToAxial(2, 6, "IT", "Italy"),
+  offsetToAxial(4, 6, "GR", "Greece"),
+  offsetToAxial(5, 6, "CY", "Cyprus"),
+
+  offsetToAxial(2, 7, "MT", "Malta")
+];
+
+/**
+ * 12 UK ITL1 regions offline axial hex grid.
+ */
+export const UK_REGIONS_HEX: readonly HexGridTile[] = [
+  offsetToAxial(1, 0, "SC", "Scotland"),
+
+  offsetToAxial(0, 1, "NI", "Northern Ireland"),
+  offsetToAxial(1, 1, "NE", "North East"),
+
+  offsetToAxial(1, 2, "NW", "North West"),
+  offsetToAxial(2, 2, "YH", "Yorkshire and The Humber"),
+
+  offsetToAxial(0, 3, "WA", "Wales"),
+  offsetToAxial(1, 3, "WM", "West Midlands"),
+  offsetToAxial(2, 3, "EM", "East Midlands"),
+  offsetToAxial(3, 3, "EE", "East of England"),
+
+  offsetToAxial(1, 4, "SW", "South West"),
+  offsetToAxial(2, 4, "LDN", "London"),
+  offsetToAxial(3, 4, "SE", "South East")
+];
+
+/**
+ * 10 ASEAN member countries offline axial hex grid.
+ */
+export const ASEAN_10_HEX: readonly HexGridTile[] = [
+  offsetToAxial(0, 0, "MM", "Myanmar"),
+  offsetToAxial(1, 0, "LA", "Laos"),
+  offsetToAxial(2, 0, "VN", "Vietnam"),
+
+  offsetToAxial(1, 1, "TH", "Thailand"),
+  offsetToAxial(2, 1, "KH", "Cambodia"),
+  offsetToAxial(4, 1, "PH", "Philippines"),
+
+  offsetToAxial(1, 2, "MY", "Malaysia"),
+  offsetToAxial(3, 2, "BN", "Brunei"),
+
+  offsetToAxial(2, 3, "SG", "Singapore"),
+  offsetToAxial(3, 3, "ID", "Indonesia")
+];
+
+/**
+ * 45 major world countries offline axial hex grid (ISO-2 code, ISO-3 alias, and full name).
+ */
+export const WORLD_ISO_HEX: readonly HexGridTile[] = [
+  { ...offsetToAxial(1, 0, "CA", "Canada"), aliases: ["CAN"] },
+  { ...offsetToAxial(4, 0, "IS", "Iceland"), aliases: ["ISL"] },
+  { ...offsetToAxial(5, 0, "NO", "Norway"), aliases: ["NOR"] },
+  { ...offsetToAxial(6, 0, "SE", "Sweden"), aliases: ["SWE"] },
+  { ...offsetToAxial(7, 0, "FI", "Finland"), aliases: ["FIN"] },
+  { ...offsetToAxial(8, 0, "RU", "Russia"), aliases: ["RUS"] },
+
+  { ...offsetToAxial(1, 1, "US", "United States"), aliases: ["USA"] },
+  { ...offsetToAxial(4, 1, "IE", "Ireland"), aliases: ["IRL"] },
+  { ...offsetToAxial(5, 1, "GB", "United Kingdom"), aliases: ["GBR", "UK"] },
+  { ...offsetToAxial(6, 1, "NL", "Netherlands"), aliases: ["NLD"] },
+  { ...offsetToAxial(7, 1, "DE", "Germany"), aliases: ["DEU"] },
+  { ...offsetToAxial(8, 1, "PL", "Poland"), aliases: ["POL"] },
+  { ...offsetToAxial(9, 1, "UA", "Ukraine"), aliases: ["UKR"] },
+  { ...offsetToAxial(10, 1, "CN", "China"), aliases: ["CHN"] },
+  { ...offsetToAxial(11, 1, "KR", "South Korea"), aliases: ["KOR"] },
+  { ...offsetToAxial(12, 1, "JP", "Japan"), aliases: ["JPN"] },
+
+  { ...offsetToAxial(1, 2, "MX", "Mexico"), aliases: ["MEX"] },
+  { ...offsetToAxial(5, 2, "FR", "France"), aliases: ["FRA"] },
+  { ...offsetToAxial(6, 2, "CH", "Switzerland"), aliases: ["CHE"] },
+  { ...offsetToAxial(7, 2, "AT", "Austria"), aliases: ["AUT"] },
+  { ...offsetToAxial(8, 2, "TR", "Turkey"), aliases: ["TUR", "Turkiye"] },
+  { ...offsetToAxial(9, 2, "PK", "Pakistan"), aliases: ["PAK"] },
+  { ...offsetToAxial(10, 2, "IN", "India"), aliases: ["IND"] },
+  { ...offsetToAxial(11, 2, "VN", "Vietnam"), aliases: ["VNM"] },
+  { ...offsetToAxial(12, 2, "PH", "Philippines"), aliases: ["PHL"] },
+
+  { ...offsetToAxial(2, 3, "CO", "Colombia"), aliases: ["COL"] },
+  { ...offsetToAxial(4, 3, "PT", "Portugal"), aliases: ["PRT"] },
+  { ...offsetToAxial(5, 3, "ES", "Spain"), aliases: ["ESP"] },
+  { ...offsetToAxial(6, 3, "IT", "Italy"), aliases: ["ITA"] },
+  { ...offsetToAxial(7, 3, "EG", "Egypt"), aliases: ["EGY"] },
+  { ...offsetToAxial(8, 3, "SA", "Saudi Arabia"), aliases: ["SAU"] },
+  { ...offsetToAxial(9, 3, "AE", "United Arab Emirates"), aliases: ["ARE", "UAE"] },
+  { ...offsetToAxial(10, 3, "TH", "Thailand"), aliases: ["THA"] },
+  { ...offsetToAxial(11, 3, "MY", "Malaysia"), aliases: ["MYS"] },
+
+  { ...offsetToAxial(2, 4, "PE", "Peru"), aliases: ["PER"] },
+  { ...offsetToAxial(3, 4, "BR", "Brazil"), aliases: ["BRA"] },
+  { ...offsetToAxial(6, 4, "NG", "Nigeria"), aliases: ["NGA"] },
+  { ...offsetToAxial(7, 4, "KE", "Kenya"), aliases: ["KEN"] },
+  { ...offsetToAxial(11, 4, "SG", "Singapore"), aliases: ["SGP"] },
+  { ...offsetToAxial(12, 4, "ID", "Indonesia"), aliases: ["IDN"] },
+
+  { ...offsetToAxial(2, 5, "CL", "Chile"), aliases: ["CHL"] },
+  { ...offsetToAxial(3, 5, "AR", "Argentina"), aliases: ["ARG"] },
+  { ...offsetToAxial(7, 5, "ZA", "South Africa"), aliases: ["ZAF"] },
+  { ...offsetToAxial(11, 5, "AU", "Australia"), aliases: ["AUS"] },
+  { ...offsetToAxial(12, 5, "NZ", "New Zealand"), aliases: ["NZL"] }
+];
+
+/**
  * 30 major countries/regions ISO-3 offline axial hex grid.
  */
 export const WORLD_REGIONS_HEX: readonly HexGridTile[] = [
@@ -223,6 +369,11 @@ function buildPresetLookup(grid: readonly HexGridTile[]): Map<string, HexGridTil
     const tile = grid[i];
     map.set(normalizeKey(tile.code), tile);
     map.set(normalizeKey(tile.name), tile);
+    if (tile.aliases) {
+      for (let a = 0; a < tile.aliases.length; a++) {
+        map.set(normalizeKey(tile.aliases[a]), tile);
+      }
+    }
   }
   return map;
 }
@@ -230,12 +381,20 @@ function buildPresetLookup(grid: readonly HexGridTile[]): Map<string, HexGridTil
 const PRESET_GRIDS: Record<Exclude<HexPreset, "custom">, readonly HexGridTile[]> = {
   us_states: US_STATES_HEX,
   sg_areas: SG_AREAS_HEX,
+  eu_27: EU_27_HEX,
+  uk_regions: UK_REGIONS_HEX,
+  asean_10: ASEAN_10_HEX,
+  world_iso: WORLD_ISO_HEX,
   world_regions: WORLD_REGIONS_HEX
 };
 
 const PRESET_LOOKUPS: Record<Exclude<HexPreset, "custom">, Map<string, HexGridTile>> = {
   us_states: buildPresetLookup(US_STATES_HEX),
   sg_areas: buildPresetLookup(SG_AREAS_HEX),
+  eu_27: buildPresetLookup(EU_27_HEX),
+  uk_regions: buildPresetLookup(UK_REGIONS_HEX),
+  asean_10: buildPresetLookup(ASEAN_10_HEX),
+  world_iso: buildPresetLookup(WORLD_ISO_HEX),
   world_regions: buildPresetLookup(WORLD_REGIONS_HEX)
 };
 
@@ -245,10 +404,15 @@ function detectPreset(records: readonly HexCartogramRecord[]): HexPreset {
     .filter((k) => k.length > 0);
   if (keys.length === 0) return "custom";
 
+  // Ordered by specificity so tighter regional grids (US/SG/ASEAN/UK/EU) win ties over world_iso
   const candidates: Array<Exclude<HexPreset, "custom">> = [
     "us_states",
     "sg_areas",
-    "world_regions"
+    "asean_10",
+    "uk_regions",
+    "eu_27",
+    "world_regions",
+    "world_iso"
   ];
 
   let bestPreset: HexPreset = "custom";
@@ -271,7 +435,10 @@ function detectPreset(records: readonly HexCartogramRecord[]): HexPreset {
     }
   }
 
-  return bestMatches > 0 ? bestPreset : "custom";
+  if (bestMatches >= 2 || (bestMatches === 1 && keys.length === 1)) {
+    return bestPreset;
+  }
+  return "custom";
 }
 
 function buildCustomGrid(records: readonly HexCartogramRecord[]): HexGridTile[] {

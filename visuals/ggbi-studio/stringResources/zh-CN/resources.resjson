@@ -16,5 +16,7 @@
   "Visual_Finance_V5": "金融与风险 (v5)",
   "Visual_Omics_V5": "基因组与组学 (v5)",
   "Visual_Reliability_V5": "可靠性与运维 (v5)",
-  "Visual_Network_V5": "网络、因果与时间序列 (v5)"
+  "Visual_Network_V5": "网络、因果与时间序列 (v5)",
+  "Visual_Axis_Styling": "坐标轴与参考线",
+  "Visual_Mlops_V6": "MLOps 与实验 (v6)"
 }

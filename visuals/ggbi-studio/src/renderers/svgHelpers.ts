@@ -2,6 +2,7 @@ import type {
   GGDataRow,
   GGPaletteName,
   GGPanelRect,
+  GGStylingConfig,
   GGThemeTokens,
   HighContrastPalette
 } from "@ggbi/core";
@@ -850,4 +851,132 @@ export function getHighContrastSeriesColor(
     }
   }
   return raw;
+}
+
+export interface CustomRefLineScales {
+  xScale?: (value: number) => number;
+  yScale?: (value: number) => number;
+  yMin?: number;
+  yMax?: number;
+  xMin?: number;
+  xMax?: number;
+}
+
+/**
+ * Draw optional user-configured horizontal (refLineY) and/or vertical (refLineX)
+ * reference lines with optional text labels inside a panel.
+ * Respects High Contrast mode and stays 100% CSP-safe.
+ */
+export function drawCustomReferenceLines(
+  parent: SVGGElement,
+  rect: GGPanelRect,
+  theme: GGThemeTokens,
+  styling: GGStylingConfig | undefined,
+  scales: CustomRefLineScales,
+  highContrast?: HighContrastPalette
+): number {
+  if (!styling) {
+    return 0;
+  }
+  const hasY = typeof styling.refLineY === "number" && Number.isFinite(styling.refLineY) && typeof scales.yScale === "function";
+  const hasX = typeof styling.refLineX === "number" && Number.isFinite(styling.refLineX) && typeof scales.xScale === "function";
+  if (!hasY && !hasX) {
+    return 0;
+  }
+
+  const lineColor = highContrast?.isHighContrast
+    ? (highContrast.hyperlink ?? highContrast.foreground)
+    : theme.isDark
+      ? "#FBBF24"
+      : "#B45309";
+  const fontSize = Math.max(8, Math.min(11, theme.fontSizeLabel));
+  const group = elSvg("g", { class: "ggbi-custom-ref-lines" });
+  let count = 0;
+
+  if (hasY && scales.yScale) {
+    const yVal = styling.refLineY as number;
+    const py = scales.yScale(yVal);
+    if (Number.isFinite(py) && py >= rect.y - 1 && py <= rect.y + rect.height + 1) {
+      group.appendChild(
+        elSvg("line", {
+          class: "ggbi-custom-ref-y",
+          x1: safeNum(rect.x),
+          y1: safeNum(py),
+          x2: safeNum(rect.x + rect.width),
+          y2: safeNum(py),
+          stroke: lineColor,
+          "stroke-width": 1.4,
+          "stroke-dasharray": "6,3"
+        })
+      );
+      const labelText = styling.refLineYLabel?.trim() || `Y = ${formatNum(yVal, 2)}`;
+      const ly = py - 4 < rect.y + fontSize ? py + fontSize + 2 : py - 4;
+      group.appendChild(
+        elSvg(
+          "text",
+          {
+            class: "ggbi-custom-ref-y-label",
+            x: safeNum(rect.x + rect.width - 4),
+            y: safeNum(ly),
+            fill: lineColor,
+            stroke: theme.panelBackground,
+            "stroke-width": 2.5,
+            "paint-order": "stroke",
+            "font-family": theme.fontFamily,
+            "font-size": fontSize,
+            "font-weight": "600",
+            "text-anchor": "end"
+          },
+          truncateLabel(labelText, Math.max(8, Math.floor((rect.width * 0.6) / (fontSize * 0.56))))
+        )
+      );
+      count++;
+    }
+  }
+
+  if (hasX && scales.xScale) {
+    const xVal = styling.refLineX as number;
+    const px = scales.xScale(xVal);
+    if (Number.isFinite(px) && px >= rect.x - 1 && px <= rect.x + rect.width + 1) {
+      group.appendChild(
+        elSvg("line", {
+          class: "ggbi-custom-ref-x",
+          x1: safeNum(px),
+          y1: safeNum(rect.y),
+          x2: safeNum(px),
+          y2: safeNum(rect.y + rect.height),
+          stroke: lineColor,
+          "stroke-width": 1.4,
+          "stroke-dasharray": "6,3"
+        })
+      );
+      const labelText = styling.refLineXLabel?.trim() || `X = ${formatNum(xVal, 2)}`;
+      const alignEnd = px > rect.x + rect.width * 0.72;
+      group.appendChild(
+        elSvg(
+          "text",
+          {
+            class: "ggbi-custom-ref-x-label",
+            x: safeNum(alignEnd ? px - 4 : px + 4),
+            y: safeNum(rect.y + fontSize + 3),
+            fill: lineColor,
+            stroke: theme.panelBackground,
+            "stroke-width": 2.5,
+            "paint-order": "stroke",
+            "font-family": theme.fontFamily,
+            "font-size": fontSize,
+            "font-weight": "600",
+            "text-anchor": alignEnd ? "end" : "start"
+          },
+          truncateLabel(labelText, Math.max(8, Math.floor((rect.width * 0.5) / (fontSize * 0.56))))
+        )
+      );
+      count++;
+    }
+  }
+
+  if (count > 0) {
+    parent.appendChild(group);
+  }
+  return count;
 }

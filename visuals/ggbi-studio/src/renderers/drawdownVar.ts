@@ -5,12 +5,14 @@ import {
   type GGPanelRect
 } from "@ggbi/core";
 import { computeDrawdownAndVar, type DrawdownInputPoint } from "@ggbi/finance";
+import { attachHorizontalBrush } from "./brushHelper";
 import {
   attachMarkInteractivity,
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -520,6 +522,29 @@ export function renderDrawdownVar<TSelectionId>(
   }
 
   panelGroup.appendChild(botClipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    botRect,
+    theme,
+    spec.styling,
+    {
+      yScale: (v) => dyScale.scale(v),
+      xScale: (v) => dxScale.scale(v)
+    },
+    highContrast
+  );
+
+  attachHorizontalBrush(
+    panelGroup,
+    botRect,
+    result.series.map((pt) => ({
+      x: dxScale.scale(pt.index),
+      selectionId: (ordered[Math.max(0, Math.min(ordered.length - 1, pt.index))]?.row ?? ordered[0].row).selectionId
+    })),
+    callbacks,
+    spec.analytics?.enableBrushLasso !== false
+  );
 
   return { renderMode: "svg", markCount, visibleLabelCount: troughPt ? 1 : 0 };
 }

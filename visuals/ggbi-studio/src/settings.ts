@@ -5,17 +5,21 @@ import {
   DEFAULT_GG_CLINICAL_CONFIG,
   DEFAULT_GG_CLINICAL_V4_CONFIG,
   DEFAULT_GG_FINANCE_V5_CONFIG,
+  DEFAULT_GG_MLOPS_V6_CONFIG,
   DEFAULT_GG_NETWORK_V5_CONFIG,
   DEFAULT_GG_OMICS_V5_CONFIG,
   DEFAULT_GG_QUALITY_V4_CONFIG,
   DEFAULT_GG_RELIABILITY_V5_CONFIG,
   DEFAULT_GG_SPC_CONFIG,
   DEFAULT_GG_SPEC,
+  DEFAULT_GG_STYLING_CONFIG,
   type GGAnalyticsConfig,
   type GGClinicalConfig,
   type GGClinicalV4Config,
   type GGFacetConfig,
   type GGFinanceV5Config,
+  type GGLegendPosition,
+  type GGMlopsV6Config,
   type GGNetworkV5Config,
   type GGOmicsV5Config,
   type GGPaletteName,
@@ -26,6 +30,7 @@ import {
   type GGSpcImprovementDirection,
   type GGSpcRuleSet,
   type GGSpec,
+  type GGStylingConfig,
   type GGThemeName
 } from "@ggbi/core";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
@@ -84,7 +89,21 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "marimekko_mekko",
   "stl_acf_timeseries",
   "cohort_retention",
-  "hex_tile_cartogram"
+  "hex_tile_cartogram",
+  "confusion_lift_gain",
+  "pdp_ice_plot",
+  "drift_psi_monitor",
+  "ab_sequential_test",
+  "consort_flowchart",
+  "pkpd_vpc_spider",
+  "heor_ce_plane_ceac",
+  "candlestick_bollinger",
+  "bullet_vintage_credit",
+  "process_mining_dfg",
+  "ishikawa_oee_rul",
+  "phylo_tree_ggtree",
+  "scrna_dotplot",
+  "calendar_horizon_pyramid"
 ]);
 
 const VALID_NSS_MODES: ReadonlySet<GGFinanceV5Config["nssMode"]> = new Set(["curve", "spread"]);
@@ -102,7 +121,51 @@ const VALID_HEX_PRESETS: ReadonlySet<GGNetworkV5Config["hexMapPreset"]> = new Se
   "auto",
   "us_states",
   "sg_areas",
+  "eu_27",
+  "uk_regions",
+  "asean_10",
+  "world_iso",
   "world_regions"
+]);
+
+const VALID_LEGEND_POSITIONS: ReadonlySet<GGLegendPosition> = new Set<GGLegendPosition>([
+  "auto",
+  "top",
+  "right",
+  "bottom",
+  "hidden"
+]);
+
+const VALID_PKPD_MODES: ReadonlySet<NonNullable<GGClinicalV4Config["pkpdMode"]>> = new Set([
+  "vpc",
+  "spider"
+]);
+const VALID_HEOR_MODES: ReadonlySet<NonNullable<GGClinicalV4Config["heorMode"]>> = new Set([
+  "ce_plane",
+  "ceac"
+]);
+const VALID_BULLET_VINTAGE_MODES: ReadonlySet<NonNullable<GGFinanceV5Config["bulletVintageMode"]>> = new Set([
+  "bullet",
+  "vintage"
+]);
+const VALID_PHYLO_LAYOUTS: ReadonlySet<NonNullable<GGOmicsV5Config["phyloLayout"]>> = new Set([
+  "rectangular",
+  "radial"
+]);
+const VALID_ISHIKAWA_RUL_MODES: ReadonlySet<NonNullable<GGReliabilityV5Config["ishikawaRulMode"]>> = new Set([
+  "ishikawa",
+  "oee",
+  "rul"
+]);
+const VALID_POLICY_MODES: ReadonlySet<NonNullable<GGNetworkV5Config["policyMode"]>> = new Set([
+  "calendar",
+  "horizon",
+  "pyramid"
+]);
+const VALID_MLOPS_EVAL_MODES: ReadonlySet<GGMlopsV6Config["evalMode"]> = new Set([
+  "confusion",
+  "lift",
+  "gain"
 ]);
 
 const VALID_COMPETING_MODES: ReadonlySet<GGClinicalV4Config["competingRiskMode"]> = new Set([
@@ -316,7 +379,21 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "marimekko_mekko", displayName: "43. [Network v5] Marimekko (Variable-Width Mekko)" },
       { value: "stl_acf_timeseries", displayName: "44. [Time Series v5] STL Decomposition & ACF/PACF" },
       { value: "cohort_retention", displayName: "45. [Time Series v5] Cohort Retention Matrix" },
-      { value: "hex_tile_cartogram", displayName: "46. [Geo v5] Offline Hex-Tile Cartogram" }
+      { value: "hex_tile_cartogram", displayName: "46. [Geo v5] Offline Hex-Tile Cartogram" },
+      { value: "confusion_lift_gain", displayName: "47. [MLOps v6] Confusion Matrix, Gain & Lift / KS" },
+      { value: "pdp_ice_plot", displayName: "48. [MLOps v6] Partial Dependence (PDP) & ICE" },
+      { value: "drift_psi_monitor", displayName: "49. [MLOps v6] Data Drift (PSI & KS Monitor)" },
+      { value: "ab_sequential_test", displayName: "50. [MLOps v6] Sequential A/B Test (Alpha-Spending)" },
+      { value: "consort_flowchart", displayName: "51. [Clinical v6] CONSORT Trial Flow Diagram" },
+      { value: "pkpd_vpc_spider", displayName: "52. [Clinical v6] PK/PD VPC & Oncology Spider" },
+      { value: "heor_ce_plane_ceac", displayName: "53. [Clinical v6] HEOR CE Plane & CEAC" },
+      { value: "candlestick_bollinger", displayName: "54. [Finance v6] Candlestick, Bollinger & RSI" },
+      { value: "bullet_vintage_credit", displayName: "55. [Finance v6] Bullet Chart & Credit Vintage" },
+      { value: "process_mining_dfg", displayName: "56. [Ops v6] Process Mining DFG (Variants)" },
+      { value: "ishikawa_oee_rul", displayName: "57. [Ops v6] Ishikawa 6M, OEE & RUL" },
+      { value: "phylo_tree_ggtree", displayName: "58. [Omics v6] Phylogenetic Tree (ggtree)" },
+      { value: "scrna_dotplot", displayName: "59. [Omics v6] scRNA-seq Marker DotPlot" },
+      { value: "calendar_horizon_pyramid", displayName: "60. [Policy v6] Calendar, Horizon & Pyramid" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -853,6 +930,32 @@ export class ClinicalV4ConfigCard extends FormattingSettingsCard {
     value: DEFAULT_GG_CLINICAL_V4_CONFIG.doseMolarScale
   });
 
+  pkpdMode = new formattingSettings.ItemDropdown({
+    name: "pkpdMode",
+    displayName: "PK/PD & Spider Mode",
+    items: [
+      { value: "vpc", displayName: "PK/PD VPC (p5/p50/p95)" },
+      { value: "spider", displayName: "Oncology Spider (RECIST)" }
+    ],
+    value: { value: "vpc", displayName: "PK/PD VPC (p5/p50/p95)" }
+  });
+
+  heorMode = new formattingSettings.ItemDropdown({
+    name: "heorMode",
+    displayName: "HEOR Mode",
+    items: [
+      { value: "ce_plane", displayName: "Cost-Effectiveness Plane" },
+      { value: "ceac", displayName: "CEAC Acceptability Curve" }
+    ],
+    value: { value: "ce_plane", displayName: "Cost-Effectiveness Plane" }
+  });
+
+  heorWtp = new formattingSettings.NumUpDown({
+    name: "heorWtp",
+    displayName: "HEOR WTP Threshold",
+    value: DEFAULT_GG_CLINICAL_V4_CONFIG.heorWtp ?? 50000
+  });
+
   name = "clinicalV4";
   displayName = "Clinical v4 & Regulated";
   slices: Array<FormattingSettingsSlice> = [
@@ -862,7 +965,10 @@ export class ClinicalV4ConfigCard extends FormattingSettingsCard {
     this.calibrationDcaMode,
     this.calibrationBins,
     this.doseResponseModel,
-    this.doseMolarScale
+    this.doseMolarScale,
+    this.pkpdMode,
+    this.heorMode,
+    this.heorWtp
   ];
 }
 
@@ -988,6 +1094,25 @@ export class FinanceV5ConfigCard extends FormattingSettingsCard {
     ],
     value: { value: "curve", displayName: "Yield Curve (NSS Fit)" }
   });
+  bollingerWindow = new formattingSettings.NumUpDown({
+    name: "bollingerWindow",
+    displayName: "Bollinger Window",
+    value: DEFAULT_GG_FINANCE_V5_CONFIG.bollingerWindow ?? 20
+  });
+  bollingerK = new formattingSettings.NumUpDown({
+    name: "bollingerK",
+    displayName: "Bollinger Std Dev (k)",
+    value: DEFAULT_GG_FINANCE_V5_CONFIG.bollingerK ?? 2
+  });
+  bulletVintageMode = new formattingSettings.ItemDropdown({
+    name: "bulletVintageMode",
+    displayName: "Bullet / Vintage Mode",
+    items: [
+      { value: "bullet", displayName: "IBCS Bullet Chart" },
+      { value: "vintage", displayName: "Credit Vintage Curves" }
+    ],
+    value: { value: "bullet", displayName: "IBCS Bullet Chart" }
+  });
 
   name = "financeV5";
   displayName = "Finance & Risk (v5)";
@@ -995,7 +1120,10 @@ export class FinanceV5ConfigCard extends FormattingSettingsCard {
     this.riskFreeRate,
     this.varConfidence,
     this.bridgeShowPct,
-    this.nssMode
+    this.nssMode,
+    this.bollingerWindow,
+    this.bollingerK,
+    this.bulletVintageMode
   ];
 }
 
@@ -1024,6 +1152,15 @@ export class OmicsV5ConfigCard extends FormattingSettingsCard {
     ],
     value: { value: "gsea", displayName: "GSEA Running ES" }
   });
+  phyloLayout = new formattingSettings.ItemDropdown({
+    name: "phyloLayout",
+    displayName: "Phylogenetic Tree Layout",
+    items: [
+      { value: "rectangular", displayName: "Rectangular Cladogram" },
+      { value: "radial", displayName: "Radial / Circular Tree" }
+    ],
+    value: { value: "rectangular", displayName: "Rectangular Cladogram" }
+  });
 
   name = "omicsV5";
   displayName = "Genomics & Omics (v5)";
@@ -1031,7 +1168,8 @@ export class OmicsV5ConfigCard extends FormattingSettingsCard {
     this.gwasGenomeWideP,
     this.gwasSuggestiveP,
     this.showQqInset,
-    this.gseaMode
+    this.gseaMode,
+    this.phyloLayout
   ];
 }
 
@@ -1060,6 +1198,21 @@ export class ReliabilityV5ConfigCard extends FormattingSettingsCard {
     displayName: "Polar Rose Bins",
     value: DEFAULT_GG_RELIABILITY_V5_CONFIG.polarBins
   });
+  ishikawaRulMode = new formattingSettings.ItemDropdown({
+    name: "ishikawaRulMode",
+    displayName: "Ishikawa / OEE / RUL Mode",
+    items: [
+      { value: "oee", displayName: "OEE Loss Waterfall" },
+      { value: "ishikawa", displayName: "Ishikawa 6M Fishbone" },
+      { value: "rul", displayName: "Remaining Useful Life (RUL)" }
+    ],
+    value: { value: "oee", displayName: "OEE Loss Waterfall" }
+  });
+  rulThreshold = new formattingSettings.NumUpDown({
+    name: "rulThreshold",
+    displayName: "RUL Failure Threshold",
+    value: undefined as unknown as number
+  });
 
   name = "reliabilityV5";
   displayName = "Reliability & Operations (v5)";
@@ -1067,7 +1220,9 @@ export class ReliabilityV5ConfigCard extends FormattingSettingsCard {
     this.paretoMode,
     this.paretoThresholdPct,
     this.weibullConfidence,
-    this.polarBins
+    this.polarBins,
+    this.ishikawaRulMode,
+    this.rulThreshold
   ];
 }
 
@@ -1102,9 +1257,28 @@ export class NetworkV5ConfigCard extends FormattingSettingsCard {
       { value: "auto", displayName: "Auto-Detect" },
       { value: "us_states", displayName: "US States (51)" },
       { value: "sg_areas", displayName: "Singapore Planning Areas (28)" },
+      { value: "eu_27", displayName: "EU-27 Member States (27)" },
+      { value: "uk_regions", displayName: "UK ITL1 Regions (12)" },
+      { value: "asean_10", displayName: "ASEAN-10 Countries (10)" },
+      { value: "world_iso", displayName: "World ISO-2/3 (45)" },
       { value: "world_regions", displayName: "World Regions (30)" }
     ],
     value: { value: "auto", displayName: "Auto-Detect" }
+  });
+  policyMode = new formattingSettings.ItemDropdown({
+    name: "policyMode",
+    displayName: "Calendar / Horizon / Pyramid",
+    items: [
+      { value: "calendar", displayName: "Calendar Heatmap" },
+      { value: "horizon", displayName: "Horizon Band Chart" },
+      { value: "pyramid", displayName: "Population Pyramid" }
+    ],
+    value: { value: "calendar", displayName: "Calendar Heatmap" }
+  });
+  horizonBands = new formattingSettings.NumUpDown({
+    name: "horizonBands",
+    displayName: "Horizon Bands",
+    value: DEFAULT_GG_NETWORK_V5_CONFIG.horizonBands ?? 3
   });
 
   name = "networkV5";
@@ -1113,12 +1287,137 @@ export class NetworkV5ConfigCard extends FormattingSettingsCard {
     this.networkLayout,
     this.stlMode,
     this.stlPeriod,
-    this.hexMapPreset
+    this.hexMapPreset,
+    this.policyMode,
+    this.horizonBands
+  ];
+}
+
+export class MlopsV6ConfigCard extends FormattingSettingsCard {
+  evalMode = new formattingSettings.ItemDropdown({
+    name: "evalMode",
+    displayName: "Evaluation Mode",
+    items: [
+      { value: "confusion", displayName: "Confusion Matrix" },
+      { value: "gain", displayName: "Cumulative Gain & KS" },
+      { value: "lift", displayName: "Decile Lift Chart" }
+    ],
+    value: { value: "confusion", displayName: "Confusion Matrix" }
+  });
+  iceCentered = new formattingSettings.ToggleSwitch({
+    name: "iceCentered",
+    displayName: "Centered ICE (c-ICE)",
+    value: DEFAULT_GG_MLOPS_V6_CONFIG.iceCentered
+  });
+  psiWarnThreshold = new formattingSettings.NumUpDown({
+    name: "psiWarnThreshold",
+    displayName: "PSI Warning Threshold",
+    value: DEFAULT_GG_MLOPS_V6_CONFIG.psiWarnThreshold
+  });
+  psiAlertThreshold = new formattingSettings.NumUpDown({
+    name: "psiAlertThreshold",
+    displayName: "PSI Alert Threshold",
+    value: DEFAULT_GG_MLOPS_V6_CONFIG.psiAlertThreshold
+  });
+  abAlpha = new formattingSettings.NumUpDown({
+    name: "abAlpha",
+    displayName: "Sequential Alpha (α)",
+    value: DEFAULT_GG_MLOPS_V6_CONFIG.abAlpha
+  });
+
+  name = "mlopsV6";
+  displayName = "MLOps & Experimentation (v6)";
+  slices: Array<FormattingSettingsSlice> = [
+    this.evalMode,
+    this.iceCentered,
+    this.psiWarnThreshold,
+    this.psiAlertThreshold,
+    this.abAlpha
+  ];
+}
+
+export class AxisStylingCard extends FormattingSettingsCard {
+  customXTitle = new formattingSettings.TextInput({
+    name: "customXTitle",
+    displayName: "Custom X Axis Title",
+    placeholder: "Use column name",
+    value: DEFAULT_GG_STYLING_CONFIG.customXTitle
+  });
+  customYTitle = new formattingSettings.TextInput({
+    name: "customYTitle",
+    displayName: "Custom Y Axis Title",
+    placeholder: "Use column name",
+    value: DEFAULT_GG_STYLING_CONFIG.customYTitle
+  });
+  yMin = new formattingSettings.NumUpDown({
+    name: "yMin",
+    displayName: "Y Axis Min (optional)",
+    value: DEFAULT_GG_STYLING_CONFIG.yMin as unknown as number
+  });
+  yMax = new formattingSettings.NumUpDown({
+    name: "yMax",
+    displayName: "Y Axis Max (optional)",
+    value: DEFAULT_GG_STYLING_CONFIG.yMax as unknown as number
+  });
+  refLineY = new formattingSettings.NumUpDown({
+    name: "refLineY",
+    displayName: "Horizontal Ref Line (Y)",
+    value: DEFAULT_GG_STYLING_CONFIG.refLineY as unknown as number
+  });
+  refLineYLabel = new formattingSettings.TextInput({
+    name: "refLineYLabel",
+    displayName: "Ref Line Y Label",
+    placeholder: "e.g. Target",
+    value: DEFAULT_GG_STYLING_CONFIG.refLineYLabel
+  });
+  refLineX = new formattingSettings.NumUpDown({
+    name: "refLineX",
+    displayName: "Vertical Ref Line (X)",
+    value: DEFAULT_GG_STYLING_CONFIG.refLineX as unknown as number
+  });
+  refLineXLabel = new formattingSettings.TextInput({
+    name: "refLineXLabel",
+    displayName: "Ref Line X Label",
+    placeholder: "e.g. Launch",
+    value: DEFAULT_GG_STYLING_CONFIG.refLineXLabel
+  });
+  fontScale = new formattingSettings.NumUpDown({
+    name: "fontScale",
+    displayName: "Font Scale (0.75–1.5)",
+    value: DEFAULT_GG_STYLING_CONFIG.fontScale
+  });
+  legendPosition = new formattingSettings.ItemDropdown({
+    name: "legendPosition",
+    displayName: "Legend Position",
+    items: [
+      { value: "auto", displayName: "Auto" },
+      { value: "top", displayName: "Top" },
+      { value: "right", displayName: "Right" },
+      { value: "bottom", displayName: "Bottom" },
+      { value: "hidden", displayName: "Hidden" }
+    ],
+    value: { value: "auto", displayName: "Auto" }
+  });
+
+  name = "axisStyling";
+  displayName = "Axis & Reference Lines";
+  slices: Array<FormattingSettingsSlice> = [
+    this.customXTitle,
+    this.customYTitle,
+    this.yMin,
+    this.yMax,
+    this.refLineY,
+    this.refLineYLabel,
+    this.refLineX,
+    this.refLineXLabel,
+    this.fontScale,
+    this.legendPosition
   ];
 }
 
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
+  axisStylingCard = new AxisStylingCard();
   repelConfigCard = new RepelConfigCard();
   statsConfigCard = new StatsConfigCard();
   facetConfigCard = new FacetConfigCard();
@@ -1131,11 +1430,13 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   omicsV5ConfigCard = new OmicsV5ConfigCard();
   reliabilityV5ConfigCard = new ReliabilityV5ConfigCard();
   networkV5ConfigCard = new NetworkV5ConfigCard();
+  mlopsV6ConfigCard = new MlopsV6ConfigCard();
   accessibilityConfigCard = new AccessibilityConfigCard();
   dataReductionCard = new DataReductionCard();
 
   cards = [
     this.chartConfigCard,
+    this.axisStylingCard,
     this.repelConfigCard,
     this.statsConfigCard,
     this.facetConfigCard,
@@ -1148,6 +1449,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.omicsV5ConfigCard,
     this.reliabilityV5ConfigCard,
     this.networkV5ConfigCard,
+    this.mlopsV6ConfigCard,
     this.accessibilityConfigCard,
     this.dataReductionCard
   ];
@@ -1189,7 +1491,10 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     const clinicalV4Presets = new Set<GGPreset>([
       "competing_risks_rmst",
       "calibration_dca",
-      "dose_response_4pl"
+      "dose_response_4pl",
+      "consort_flowchart",
+      "pkpd_vpc_spider",
+      "heor_ce_plane_ceac"
     ]);
     const spcPresets = new Set<GGPreset>(["spc_control_suite"]);
     const qualityV4Presets = new Set<GGPreset>([
@@ -1210,20 +1515,26 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "drawdown_var",
       "loss_triangle",
       "ibcs_variance_bridge",
-      "yield_curve_nss"
+      "yield_curve_nss",
+      "candlestick_bollinger",
+      "bullet_vintage_credit"
     ]);
     const omicsV5Presets = new Set<GGPreset>([
       "manhattan_qq",
       "oncoprint_matrix",
       "gsea_ma_plot",
-      "chord_circos"
+      "chord_circos",
+      "phylo_tree_ggtree",
+      "scrna_dotplot"
     ]);
     const reliabilityV5Presets = new Set<GGPreset>([
       "weibull_reliability",
       "lorenz_pareto",
       "ternary_diagram",
       "gantt_cpm",
-      "polar_wind_rose"
+      "polar_wind_rose",
+      "process_mining_dfg",
+      "ishikawa_oee_rul"
     ]);
     const networkV5Presets = new Set<GGPreset>([
       "network_graph",
@@ -1231,10 +1542,18 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "marimekko_mekko",
       "stl_acf_timeseries",
       "cohort_retention",
-      "hex_tile_cartogram"
+      "hex_tile_cartogram",
+      "calendar_horizon_pyramid"
+    ]);
+    const mlopsV6Presets = new Set<GGPreset>([
+      "confusion_lift_gain",
+      "pdp_ice_plot",
+      "drift_psi_monitor",
+      "ab_sequential_test"
     ]);
 
     this.chartConfigCard.visible = true;
+    this.axisStylingCard.visible = true;
     this.facetConfigCard.visible = true;
     this.accessibilityConfigCard.visible = true;
     this.dataReductionCard.visible = true;
@@ -1250,6 +1569,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.omicsV5ConfigCard.visible = omicsV5Presets.has(preset);
     this.reliabilityV5ConfigCard.visible = reliabilityV5Presets.has(preset);
     this.networkV5ConfigCard.visible = networkV5Presets.has(preset);
+    this.mlopsV6ConfigCard.visible = mlopsV6Presets.has(preset);
   }
 
   /**
@@ -1260,6 +1580,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       localizationManager,
       "Visual_Grammar_Theme",
       "Grammar & Theme"
+    );
+    this.axisStylingCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Axis_Styling",
+      "Axis & Reference Lines"
     );
     this.repelConfigCard.displayName = resolveLocalizedLabel(
       localizationManager,
@@ -1321,6 +1646,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "Visual_Network_V5",
       "Network, Causal & TS (v5)"
     );
+    this.mlopsV6ConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Mlops_V6",
+      "MLOps & Experimentation (v6)"
+    );
     this.accessibilityConfigCard.displayName = resolveLocalizedLabel(
       localizationManager,
       "Visual_Accessibility",
@@ -1348,9 +1678,13 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const omicsV5 = model.omicsV5ConfigCard;
   const reliabilityV5 = model.reliabilityV5ConfigCard;
   const networkV5 = model.networkV5ConfigCard;
+  const mlopsV6 = model.mlopsV6ConfigCard;
+  const axisStyling = model.axisStylingCard;
   const a11y = model.accessibilityConfigCard;
   const optNum = (v: unknown): number | null =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
+  const optStr = (v: unknown): string =>
+    typeof v === "string" ? v.trim() : "";
   const rawTarget = spc.targetValue.value;
   const targetValue =
     typeof rawTarget === "number" && Number.isFinite(rawTarget) ? rawTarget : null;
@@ -1457,6 +1791,22 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         DEFAULT_GG_CLINICAL_V4_CONFIG.doseMolarScale,
         1e-12,
         1
+      ),
+      pkpdMode: asEnum(
+        clinicalV4.pkpdMode.value?.value,
+        VALID_PKPD_MODES,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.pkpdMode ?? "vpc"
+      ),
+      heorMode: asEnum(
+        clinicalV4.heorMode.value?.value,
+        VALID_HEOR_MODES,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.heorMode ?? "ce_plane"
+      ),
+      heorWtp: clampNumber(
+        clinicalV4.heorWtp.value,
+        DEFAULT_GG_CLINICAL_V4_CONFIG.heorWtp ?? 50000,
+        0,
+        10_000_000
       )
     },
     spc: {
@@ -1575,6 +1925,23 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         financeV5.nssMode.value?.value,
         VALID_NSS_MODES,
         DEFAULT_GG_FINANCE_V5_CONFIG.nssMode
+      ),
+      bollingerWindow: clampInt(
+        financeV5.bollingerWindow.value,
+        DEFAULT_GG_FINANCE_V5_CONFIG.bollingerWindow ?? 20,
+        2,
+        120
+      ),
+      bollingerK: clampNumber(
+        financeV5.bollingerK.value,
+        DEFAULT_GG_FINANCE_V5_CONFIG.bollingerK ?? 2,
+        0.5,
+        5
+      ),
+      bulletVintageMode: asEnum(
+        financeV5.bulletVintageMode.value?.value,
+        VALID_BULLET_VINTAGE_MODES,
+        DEFAULT_GG_FINANCE_V5_CONFIG.bulletVintageMode ?? "bullet"
       )
     },
     omicsV5: {
@@ -1595,6 +1962,11 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         omicsV5.gseaMode.value?.value,
         VALID_GSEA_MODES,
         DEFAULT_GG_OMICS_V5_CONFIG.gseaMode
+      ),
+      phyloLayout: asEnum(
+        omicsV5.phyloLayout.value?.value,
+        VALID_PHYLO_LAYOUTS,
+        DEFAULT_GG_OMICS_V5_CONFIG.phyloLayout ?? "rectangular"
       )
     },
     reliabilityV5: {
@@ -1620,7 +1992,13 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         DEFAULT_GG_RELIABILITY_V5_CONFIG.polarBins,
         4,
         36
-      )
+      ),
+      ishikawaRulMode: asEnum(
+        reliabilityV5.ishikawaRulMode.value?.value,
+        VALID_ISHIKAWA_RUL_MODES,
+        DEFAULT_GG_RELIABILITY_V5_CONFIG.ishikawaRulMode ?? "oee"
+      ),
+      rulThreshold: optNum(reliabilityV5.rulThreshold.value)
     },
     networkV5: {
       networkLayout: asEnum(
@@ -1643,8 +2021,66 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         networkV5.hexMapPreset.value?.value,
         VALID_HEX_PRESETS,
         DEFAULT_GG_NETWORK_V5_CONFIG.hexMapPreset
+      ),
+      policyMode: asEnum(
+        networkV5.policyMode.value?.value,
+        VALID_POLICY_MODES,
+        DEFAULT_GG_NETWORK_V5_CONFIG.policyMode ?? "calendar"
+      ),
+      horizonBands: clampInt(
+        networkV5.horizonBands.value,
+        DEFAULT_GG_NETWORK_V5_CONFIG.horizonBands ?? 3,
+        1,
+        6
       )
     },
+    mlopsV6: {
+      evalMode: asEnum(
+        mlopsV6.evalMode.value?.value,
+        VALID_MLOPS_EVAL_MODES,
+        DEFAULT_GG_MLOPS_V6_CONFIG.evalMode
+      ),
+      iceCentered: Boolean(mlopsV6.iceCentered.value),
+      psiWarnThreshold: clampNumber(
+        mlopsV6.psiWarnThreshold.value,
+        DEFAULT_GG_MLOPS_V6_CONFIG.psiWarnThreshold,
+        0.01,
+        1.0
+      ),
+      psiAlertThreshold: clampNumber(
+        mlopsV6.psiAlertThreshold.value,
+        DEFAULT_GG_MLOPS_V6_CONFIG.psiAlertThreshold,
+        0.05,
+        2.0
+      ),
+      abAlpha: clampNumber(
+        mlopsV6.abAlpha.value,
+        DEFAULT_GG_MLOPS_V6_CONFIG.abAlpha,
+        0.001,
+        0.2
+      )
+    },
+    styling: {
+      customXTitle: optStr(axisStyling.customXTitle.value),
+      customYTitle: optStr(axisStyling.customYTitle.value),
+      yMin: optNum(axisStyling.yMin.value),
+      yMax: optNum(axisStyling.yMax.value),
+      refLineY: optNum(axisStyling.refLineY.value),
+      refLineYLabel: optStr(axisStyling.refLineYLabel.value),
+      refLineX: optNum(axisStyling.refLineX.value),
+      refLineXLabel: optStr(axisStyling.refLineXLabel.value),
+      fontScale: clampNumber(
+        axisStyling.fontScale.value,
+        DEFAULT_GG_STYLING_CONFIG.fontScale,
+        0.75,
+        1.5
+      ),
+      legendPosition: asEnum(
+        axisStyling.legendPosition.value?.value,
+        VALID_LEGEND_POSITIONS,
+        DEFAULT_GG_STYLING_CONFIG.legendPosition
+      )
+    } satisfies GGStylingConfig,
     accessibility: {
       showAccessibleTableToggle: Boolean(a11y.showAccessibleTableToggle.value),
       locale: DEFAULT_GG_ACCESSIBILITY_CONFIG.locale

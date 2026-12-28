@@ -299,9 +299,9 @@ describe("dataMapper", () => {
 });
 
 describe("settings", () => {
-  it("exposes all 15 formatting cards and clamps numeric/enum inputs safely", () => {
+  it("exposes all 17 formatting cards and clamps numeric/enum inputs safely", () => {
     const model = new VisualFormattingSettingsModel();
-    expect(model.cards).toHaveLength(15);
+    expect(model.cards).toHaveLength(17);
 
     model.repelConfigCard.force.value = -5;
     model.repelConfigCard.forcePull.value = Number.NaN;
@@ -570,7 +570,7 @@ describe("Visual integration", () => {
     visual.destroy();
   });
 
-  it("supports High Contrast mode and returns all 11 formatting cards", () => {
+  it("supports High Contrast mode and returns all visible formatting cards for scatter_repel", () => {
     const el = document.createElement("div");
     const { host, renderingFinished } = createMockHost({ isHighContrast: true });
     const visual = new Visual({ element: el, host: host as never });
@@ -585,6 +585,7 @@ describe("Visual integration", () => {
     const model = visual.getFormattingModel();
     expect(model.cards.map((c) => c.uid)).toEqual([
       "chartConfig-card",
+      "axisStyling-card",
       "repelConfig-card",
       "statsConfig-card",
       "facetConfig-card",

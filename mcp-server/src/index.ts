@@ -269,10 +269,10 @@ server.tool(
   async ({ visualDir, versionLabel }) => ({ content: [{ type: "text", text: JSON.stringify(generateGxpCsaTraceabilityReport(visualDir, versionLabel), null, 2) }] })
 );
 
-// 15. List all 46 ggBI v5 presets
+// 15. List all 60 ggBI v6 presets
 server.tool(
   "list_ggbi_presets",
-  "Return the full 46-preset catalog of ggBI v5 across Core (1-10), Clinical v3/v4 (11-14, 21-23), SPC/Quality v3/v4 (15, 24-26), Analytics (16-20), Finance/Risk (27-31), Genomics/Omics (32-35), Reliability/Ops (36-40), and Network/Causal/TS/Geo (41-46).",
+  "Return the full 60-preset catalog of ggBI v6 across 9 domains: Core (1-10), Clinical v3/v4/v6 (11-14, 21-23, 51-53), SPC/Quality v3/v4 (15, 24-26), Analytics (16-20), Finance/Risk v5/v6 (27-31, 54-55), Genomics/Omics v5/v6 (32-35, 58-59), Reliability/Ops v5/v6 (36-40, 56-57), Network/Causal/TS/Policy v5/v6 (41-46, 60), and MLOps v6 (47-50).",
   {},
   async () => {
     const catalog = [
@@ -321,7 +321,21 @@ server.tool(
       { num: 43, track: "Network v5", id: "marimekko_mekko", name: "Marimekko (Variable-Width Mekko)" },
       { num: 44, track: "Time Series v5", id: "stl_acf_timeseries", name: "STL Decomposition & ACF / PACF" },
       { num: 45, track: "Time Series v5", id: "cohort_retention", name: "Cohort Retention Matrix & Weighted Curve" },
-      { num: 46, track: "Geo v5", id: "hex_tile_cartogram", name: "Offline Hex-Tile Cartogram (US / SG / World)" }
+      { num: 46, track: "Geo v5", id: "hex_tile_cartogram", name: "Offline Hex-Tile Cartogram (US / SG / EU-27 / UK / ASEAN-10 / World ISO)" },
+      { num: 47, track: "MLOps v6", id: "confusion_lift_gain", name: "Confusion Matrix, Cumulative Gain/KS & Decile Lift" },
+      { num: 48, track: "MLOps v6", id: "pdp_ice_plot", name: "Partial Dependence (PDP) & ICE Curves" },
+      { num: 49, track: "MLOps v6", id: "drift_psi_monitor", name: "Data Drift Monitor (PSI & Two-Sample KS)" },
+      { num: 50, track: "MLOps v6", id: "ab_sequential_test", name: "Sequential A/B Test (Alpha-Spending Boundaries)" },
+      { num: 51, track: "Clinical v6", id: "consort_flowchart", name: "CONSORT Clinical Trial Flow Diagram" },
+      { num: 52, track: "Clinical v6", id: "pkpd_vpc_spider", name: "PK/PD VPC (p5/p50/p95 + AUC) & Oncology Spider" },
+      { num: 53, track: "Clinical v6", id: "heor_ce_plane_ceac", name: "HEOR Cost-Effectiveness Plane & CEAC" },
+      { num: 54, track: "Finance v6", id: "candlestick_bollinger", name: "Candlestick, Bollinger Bands, Volume & RSI-14" },
+      { num: 55, track: "Finance v6", id: "bullet_vintage_credit", name: "IBCS Bullet Chart & Credit Vintage Seasoning" },
+      { num: 56, track: "Ops v6", id: "process_mining_dfg", name: "Process Mining Directly-Follows Graph (DFG)" },
+      { num: 57, track: "Ops v6", id: "ishikawa_oee_rul", name: "Ishikawa 6M Fishbone, OEE Waterfall & RUL" },
+      { num: 58, track: "Omics v6", id: "phylo_tree_ggtree", name: "Phylogenetic Tree (Rectangular / Radial ggtree)" },
+      { num: 59, track: "Omics v6", id: "scrna_dotplot", name: "scRNA-seq Marker Gene DotPlot" },
+      { num: 60, track: "Policy v6", id: "calendar_horizon_pyramid", name: "Calendar Heatmap, Horizon Band & Population Pyramid" }
     ];
     return { content: [{ type: "text", text: JSON.stringify(catalog, null, 2) }] };
   }

@@ -49,8 +49,12 @@ export {
 } from "./cohortRetention.js";
 
 export {
+  ASEAN_10_HEX,
+  EU_27_HEX,
   SG_AREAS_HEX,
+  UK_REGIONS_HEX,
   US_STATES_HEX,
+  WORLD_ISO_HEX,
   WORLD_REGIONS_HEX,
   computeHexCartogram,
   type HexCartogramOptions,
@@ -61,3 +65,21 @@ export {
   type HexPreset,
   type HexVertex
 } from "./hexCartogram.js";
+
+export {
+  computeCalendarHeatmap,
+  computeHorizonChart,
+  computePopulationPyramid,
+  type CalendarHeatmapCell,
+  type CalendarHeatmapInput,
+  type CalendarHeatmapResult,
+  type CalendarYearSummary,
+  type HorizonBand,
+  type HorizonChartOptions,
+  type HorizonChartResult,
+  type HorizonRowInput,
+  type HorizonSeries,
+  type PopulationPyramidBand,
+  type PopulationPyramidInput,
+  type PopulationPyramidResult
+} from "./calendarHorizonPyramid.js";

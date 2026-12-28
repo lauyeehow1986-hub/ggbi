@@ -9,54 +9,84 @@ import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 const FILTER_ACTION_MERGE = 0 as powerbi.FilterAction;
 const FILTER_ACTION_REMOVE = 1 as powerbi.FilterAction;
 
-const PRESET_FIELD_HINTS: Record<GGPreset, string> = {
-  scatter_repel: "X (numeric), Y (numeric), optional Color, Size, Repel Label, Label Priority.",
-  funnel_spiegelhalter: "Y (numerator / events), Y2 (denominator / expected), optional Repel Label.",
-  funnel_conversion: "X (stage), Y (count), optional Color.",
-  heatmap_clustered: "X (column), Y (numeric value), Color or Repel Label (row).",
-  raincloud: "X (group), Y (numeric value), optional Color.",
-  ridgeline: "X (group), Y (numeric value), optional Color.",
-  violin_beeswarm: "X (group), Y (numeric value), optional Color.",
-  kaplan_meier: "X (time), Y (event 0/1), optional Color (stratum).",
-  forest_plot: "X or Repel Label (study), Y (effect size), Y2 (standard error).",
-  bland_altman: "Y (method A), Y2 (method B), optional X (category for dumbbell / slopegraph).",
-  significance_brackets: "X (group), Y (numeric value), optional Color, Facet Row/Col.",
-  oncology_waterfall_swimmer: "X (subject), Y (% change), optional Y2 (duration), Color (response).",
-  roc_delong: "X (score A), Y (binary outcome 0/1), optional Y2 (score B), Color (model).",
-  upset_plot: "X or Repel Label (item), Color (set name).",
-  spc_control_suite: "X (time / subgroup), Y (value / numerator), optional Y2 (denominator / subgroup size).",
-  corrplot_clustered: "X (variable), Y (numeric value), Repel Label (observation ID).",
-  pca_umap_biplot: "X (PC1 / UMAP1), Y (PC2 / UMAP2), optional Color (group), Repel Label.",
-  shap_beeswarm: "X (feature), Y (SHAP value), optional Color (feature value), Repel Label (row ID).",
-  alluvial_mosaic: "X (source / axis 1), Y (weight), Color (target / axis 2).",
-  hexbin_contour: "X (numeric), Y (numeric).",
-  competing_risks_rmst: "X (time), Y (status 0/1/2), optional Color (arm).",
-  calibration_dca: "X (predicted probability), Y (observed outcome 0/1), optional Color (model).",
-  dose_response_4pl: "X (dose / concentration), Y (response), optional Color (compound).",
-  process_capability: "Y (measurement), optional X (order / subgroup), configure LSL/USL in Format Pane.",
-  multivariate_spc: "X (observation / time), Y (value), Color (variable name).",
-  gage_rr_anova: "X (part), Y (measurement), Color (operator).",
-  efficient_frontier: "X (time), Y (return), Color or Repel Label (asset name).",
-  drawdown_var: "X (date / order), Y (return or equity price).",
-  loss_triangle: "X (development lag), Y (cumulative loss), Color or Repel Label (origin year).",
-  ibcs_variance_bridge: "X or Repel Label (step), Y (value), optional Color (start/delta/subtotal/end).",
-  yield_curve_nss: "X or Repel Label (tenor e.g. 3M, 2Y, 10Y, 30Y), Y (yield %).",
-  manhattan_qq: "X (position or chr:pos), Y (p-value), Color (chromosome), optional Repel Label (SNP/gene).",
-  oncoprint_matrix: "X (sample ID), Repel Label (gene), Color (alteration type(s) ; or , separated).",
-  gsea_ma_plot: "GSEA: X (gene), Y (ranking metric), Color (hit flag). MA: X (baseMean), Y (log2FC), Y2 (p-value).",
-  chord_circos: "X (source), Color or Repel Label (target), Y (weight).",
-  weibull_reliability: "X or Y (time to failure), Y2 (event 0/1, default 1).",
-  lorenz_pareto: "X (category / item), Y (value / count).",
-  ternary_diagram: "X (component A), Y (component B), Y2 (component C), optional Color / Label.",
-  gantt_cpm: "X or Repel Label (task ID), Y (duration), optional Color (group), Facet Col (dependsOn).",
-  polar_wind_rose: "X (angle in degrees 0..360), optional Y (magnitude), Color (group).",
-  network_graph: "X (source node), Color or Repel Label (target node), optional Y (weight).",
-  causal_dag: "X (source node), Color or Repel Label (target node), optional Y (path coefficient).",
-  marimekko_mekko: "X (column category), Color (segment), Y (value).",
-  stl_acf_timeseries: "X (time order / label), Y (numeric value).",
-  cohort_retention: "X (period), Color or Repel Label (cohort), Y (value).",
-  hex_tile_cartogram: "X or Repel Label (US state, SG area, ISO-3 country), Y (metric)."
+interface PresetGuideMeta {
+  domain: string;
+  title: string;
+  required: string[];
+  optional: string[];
+  tip: string;
+}
+
+const PRESET_GUIDE_META: Record<GGPreset, PresetGuideMeta> = {
+  scatter_repel: { domain: "Core", title: "Scatter / Volcano (ggrepel-ts)", required: ["X (numeric)", "Y (numeric)"], optional: ["Color", "Size", "Repel Label", "Label Priority"], tip: "Enable OLS/LOESS in Statistical Transforms or drag a 2D brush lasso." },
+  funnel_spiegelhalter: { domain: "Core", title: "Statistical Funnel (Spiegelhalter)", required: ["Y (events)", "Y2 (denominator)"], optional: ["Repel Label", "Color"], tip: "Toggle overdispersion adjustment for high-volume institutional counts." },
+  funnel_conversion: { domain: "Core", title: "Conversion Funnel", required: ["X (stage)", "Y (count)"], optional: ["Color"], tip: "Sorts stages sequentially to highlight step-to-step conversion drop-off." },
+  heatmap_clustered: { domain: "Core", title: "Clustered Heatmap", required: ["X (column)", "Y (value)", "Color / Label (row)"], optional: ["Facet Row", "Facet Col"], tip: "Switches to Retina Canvas2D automatically above 2,500 cells." },
+  raincloud: { domain: "Core", title: "Raincloud Plot", required: ["X (group)", "Y (numeric)"], optional: ["Color", "Facet Row/Col"], tip: "Combines half-KDE density, boxplot, and deterministic jittered points." },
+  ridgeline: { domain: "Core", title: "Ridgeline Plot (ggridges)", required: ["X (group)", "Y (numeric)"], optional: ["Color", "Facet Row/Col"], tip: "Displays overlapping Gaussian KDE ridges with median/quartile ticks." },
+  violin_beeswarm: { domain: "Core", title: "Violin + Beeswarm", required: ["X (group)", "Y (numeric)"], optional: ["Color", "Facet Row/Col"], tip: "Turn on clinical brackets under Clinical & Biostats for pairwise p-values." },
+  kaplan_meier: { domain: "Core", title: "Kaplan-Meier Survival", required: ["X (time)", "Y (event 0/1)"], optional: ["Color (arm)", "Facet Row/Col"], tip: "Shows Greenwood 95% CI, log-rank p-value, and synchronized At-Risk table." },
+  forest_plot: { domain: "Core", title: "Meta-Analysis Forest Plot", required: ["X / Label (study)", "Y (effect)", "Y2 (SE)"], optional: ["Color"], tip: "Computes both fixed-effect and DerSimonian-Laird random-effects pooled diamonds." },
+  bland_altman: { domain: "Core", title: "Bland-Altman / Slopegraph", required: ["Y (method A)", "Y2 (method B)"], optional: ["X (category)"], tip: "Bind a text category on X to switch into paired dumbbell/slopegraph view." },
+  significance_brackets: { domain: "Clinical", title: "Significance Brackets (ggsignif)", required: ["X (group)", "Y (numeric)"], optional: ["Color", "Facet Row/Col"], tip: "Choose Welch t, Wilcoxon, or Kruskal-Wallis with BH/Holm/Bonferroni adjustment." },
+  oncology_waterfall_swimmer: { domain: "Clinical", title: "Oncology Waterfall + Swimmer", required: ["X (subject)", "Y (% change)"], optional: ["Y2 (duration)", "Color (response)"], tip: "Includes RECIST -30% PR and +20% PD reference thresholds." },
+  roc_delong: { domain: "Clinical", title: "ROC / PR Curve (Fast DeLong)", required: ["X (score A)", "Y (outcome 0/1)"], optional: ["Y2 (score B)", "Color (model)"], tip: "Computes Sun & Xu O(N log N) DeLong AUC, 95% CI, and Youden J threshold." },
+  upset_plot: { domain: "Clinical", title: "UpSet Set Intersections", required: ["X / Label (item)", "Color (set)"], optional: [], tip: "Click any intersection bar to cross-filter connected report visuals." },
+  spc_control_suite: { domain: "SPC & Quality", title: "SPC Control Chart Suite", required: ["X (time)", "Y (value)"], optional: ["Y2 (denominator/n)"], tip: "Supports XmR, Xbar-R/S, p/np/c/u, Laney p'/u', EWMA, CUSUM & NHS MDC icons." },
+  corrplot_clustered: { domain: "Analytics", title: "Clustered Correlation Matrix", required: ["X (variable)", "Y (value)", "Label (obs ID)"], optional: [], tip: "Switch Pearson/Spearman and full/upper/lower triangle layouts." },
+  pca_umap_biplot: { domain: "Analytics", title: "PCA / UMAP Biplot", required: ["X (dim 1)", "Y (dim 2)"], optional: ["Color (group)", "Repel Label"], tip: "Includes 95% bivariate ellipses and 2D d3-brush lasso selection." },
+  shap_beeswarm: { domain: "Analytics", title: "SHAP Beeswarm / Waterfall", required: ["X (feature)", "Y (SHAP value)"], optional: ["Color (feature value)", "Label (row ID)"], tip: "Switch between global Beeswarm and individual Waterfall explanation modes." },
+  alluvial_mosaic: { domain: "Analytics", title: "Alluvial & Mosaic Plot", required: ["X (source)", "Y (weight)", "Color (target)"], optional: [], tip: "Toggle between proportional Alluvial ribbons and residual-shaded Mosaic tiles." },
+  hexbin_contour: { domain: "Analytics", title: "Hexbin & 2D Contour", required: ["X (numeric)", "Y (numeric)"], optional: [], tip: "Choose hexbin, smooth 2D KDE contours, or both with Delaunay hover." },
+  competing_risks_rmst: { domain: "Clinical", title: "Competing Risks (CIF) & RMST", required: ["X (time)", "Y (status 0/1/2)"], optional: ["Color (arm)"], tip: "Uses Aalen-Johansen cumulative incidence and restricted mean survival difference." },
+  calibration_dca: { domain: "Clinical", title: "Calibration & Decision Curve", required: ["X (pred prob)", "Y (outcome 0/1)"], optional: ["Color (model)"], tip: "Displays TRIPOD+AI calibration slope/Brier score alongside Vickers net benefit." },
+  dose_response_4pl: { domain: "Clinical", title: "4PL / 5PL Dose-Response", required: ["X (dose > 0)", "Y (response)"], optional: ["Color (compound)"], tip: "Fits Hill Levenberg-Marquardt curves with EC50/IC50/pIC50 callouts." },
+  process_capability: { domain: "SPC & Quality", title: "Process Capability (ISO 7870)", required: ["Y (measurement)"], optional: ["X (order)", "Facet Row/Col"], tip: "Set LSL, USL, and Target in Quality v4; supports Box-Cox & Clements non-normal." },
+  multivariate_spc: { domain: "SPC & Quality", title: "Multivariate SPC (T² / MEWMA)", required: ["X (observation)", "Y (value)", "Color (variable)"], optional: [], tip: "Decomposes Hotelling T² alarms with Mason-Tracy-Young variable contributions." },
+  gage_rr_anova: { domain: "SPC & Quality", title: "Crossed Gage R&R (MSA 6-Pack)", required: ["X (part)", "Y (measurement)", "Color (operator)"], optional: [], tip: "Computes Two-Way ANOVA %StudyVar, %Tolerance, and AIAG ndc >= 5 badge." },
+  efficient_frontier: { domain: "Finance", title: "Efficient Frontier & Sharpe CAL", required: ["X (time)", "Y (return)", "Color / Label (asset)"], optional: [], tip: "Auto-scales annual Rf to monthly when given monthly return observations." },
+  drawdown_var: { domain: "Finance", title: "Drawdown Underwater & VaR", required: ["X (time)", "Y (return or price)"], optional: [], tip: "Auto-detects prices vs returns and overlays VaR, CVaR & Cornish-Fisher lines." },
+  loss_triangle: { domain: "Finance", title: "Actuarial Loss Triangle", required: ["X (dev lag)", "Y (cum loss)", "Color / Label (origin)"], optional: [], tip: "Runs Chain-Ladder completion with Mack standard error and reserve totals." },
+  ibcs_variance_bridge: { domain: "Finance", title: "IBCS Variance Bridge", required: ["X / Label (step)", "Y (value)"], optional: ["Color (start/delta/subtotal/end)"], tip: "Automatically orders steps canonically when Power BI sorts labels alphabetically." },
+  yield_curve_nss: { domain: "Finance", title: "Yield Curve (NSS)", required: ["X / Label (tenor)", "Y (yield %)"], optional: ["Facet Row/Col"], tip: "Accepts tenors like 3M, 2Y, 10Y, 30Y and flags 10Y-2Y curve inversion." },
+  manhattan_qq: { domain: "Omics", title: "GWAS Manhattan & Q-Q Plot", required: ["X (pos or chr:pos)", "Y (p-value)"], optional: ["Color (chr)", "Repel Label (SNP)"], tip: "Includes genome-wide 5e-8 & suggestive 1e-5 lines plus λGC Q-Q inset." },
+  oncoprint_matrix: { domain: "Omics", title: "OncoPrint Mutation Matrix", required: ["X (sample)", "Label (gene)", "Color (alteration)"], optional: [], tip: "Separate multiple co-occurring alterations with semicolons or commas." },
+  gsea_ma_plot: { domain: "Omics", title: "GSEA Running-Score & MA Plot", required: ["X (gene / baseMean)", "Y (rank / log2FC)"], optional: ["Color (hit)", "Y2 (p-value)"], tip: "Switch between GSEA enrichment curve and DESeq2-style MA plot." },
+  chord_circos: { domain: "Omics", title: "Offline Chord / Circos", required: ["X (source)", "Color / Label (target)", "Y (weight)"], optional: [], tip: "Symmetric directed ribbon matrix with hover isolation and click filtering." },
+  weibull_reliability: { domain: "Reliability", title: "Weibull Reliability & B10/B50", required: ["X / Y (time > 0)"], optional: ["Y2 (event 0/1)", "Facet Row/Col"], tip: "Estimates β, η, MTTF, B10/B50 life, and failure regime classification." },
+  lorenz_pareto: { domain: "Reliability", title: "Lorenz/Gini & Pareto 80/20", required: ["X (category)", "Y (value)"], optional: [], tip: "Toggle ABC Pareto bars vs Lorenz concentration curve with exact Gini index." },
+  ternary_diagram: { domain: "Reliability", title: "Ternary Phase Diagram", required: ["X (A)", "Y (B)", "Y2 (C)"], optional: ["Color", "Repel Label"], tip: "Normalizes any positive A+B+C triple automatically onto a simplex triangle." },
+  gantt_cpm: { domain: "Reliability", title: "Critical-Path Gantt (CPM)", required: ["X / Label (task)", "Y (duration)"], optional: ["Color (group)", "Facet Col (dependsOn)"], tip: "Highlights zero-slack critical path tasks with hatched alert encoding." },
+  polar_wind_rose: { domain: "Reliability", title: "Polar / Wind Rose", required: ["X (angle 0–360°)"], optional: ["Y (magnitude)", "Color (group)"], tip: "Fits directional Rayleigh / frequency bins across configurable sectors." },
+  network_graph: { domain: "Network & Policy", title: "Force-Directed Network Graph", required: ["X (source)", "Color / Label (target)"], optional: ["Y (weight)"], tip: "Deterministic Mulberry32 force layout with community clustering & density." },
+  causal_dag: { domain: "Network & Policy", title: "Causal DAG (Sugiyama)", required: ["X (source)", "Color / Label (target)"], optional: ["Y (path coef)"], tip: "Layered directed acyclic graph highlighting exposures, mediators & colliders." },
+  marimekko_mekko: { domain: "Network & Policy", title: "Marimekko (Mekko)", required: ["X (column)", "Color (segment)", "Y (value)"], optional: [], tip: "Encodes total column share in width and segment mix in height." },
+  stl_acf_timeseries: { domain: "Network & Policy", title: "STL & ACF/PACF Time Series", required: ["X (time)", "Y (value)"], optional: ["Facet Row/Col"], tip: "Drag horizontally to brush time windows or switch to ACF/PACF diagnostics." },
+  cohort_retention: { domain: "Network & Policy", title: "Cohort Retention Matrix", required: ["X (period)", "Color / Label (cohort)", "Y (value)"], optional: [], tip: "Displays triangular retention heatmap with sample-weighted average curve." },
+  hex_tile_cartogram: { domain: "Network & Policy", title: "Offline Hex-Tile Cartogram", required: ["X / Label (region)", "Y (metric)"], optional: [], tip: "Auto-detects US, SG, EU-27, UK, ASEAN-10, World ISO-2/3, or custom grids." },
+  confusion_lift_gain: { domain: "MLOps", title: "Confusion Matrix, Gain & Lift", required: ["X (actual)", "Color / Label (predicted)"], optional: ["Y (score 0–1)"], tip: "Switch between Confusion Matrix, Cumulative Gain/KS, and Decile Lift." },
+  pdp_ice_plot: { domain: "MLOps", title: "PDP & ICE Curve", required: ["X (feature value)", "Y (prediction)"], optional: ["Color (instance ID)"], tip: "Toggle Centered ICE to compare marginal slopes relative to baseline." },
+  drift_psi_monitor: { domain: "MLOps", title: "Data Drift (PSI & KS)", required: ["Y (value)", "Color (ref / cur)"], optional: ["X (feature)"], tip: "Flags PSI >= 0.10 warning and >= 0.25 alert with two-sample KS p-values." },
+  ab_sequential_test: { domain: "MLOps", title: "Sequential A/B Test", required: ["X (step)", "Y (conversions)", "Y2 (visitors)"], optional: ["Color (variant A/B)"], tip: "Plots alpha-spending O'Brien-Fleming boundaries and running z-statistic." },
+  consort_flowchart: { domain: "Clinical", title: "CONSORT Trial Flowchart", required: ["X / Label (stage)", "Y (count)"], optional: ["Color (stage type)", "Facet Col (reason)"], tip: "Checks attrition conservation across enrollment, allocation & analysis." },
+  pkpd_vpc_spider: { domain: "Clinical", title: "PK/PD VPC & Oncology Spider", required: ["X (time)", "Y (value / % change)"], optional: ["Y2 (simulated)", "Color (arm / subject)"], tip: "Toggle VPC (p5/p50/p95 ribbons + AUC) vs Spider (RECIST trajectories)." },
+  heor_ce_plane_ceac: { domain: "Clinical", title: "HEOR CE Plane & CEAC", required: ["X (ΔQALY)", "Y (ΔCost)"], optional: ["Color (arm / strategy)", "Repel Label"], tip: "Configure willingness-to-pay threshold to evaluate ICER, NMB & CEAC curve." },
+  candlestick_bollinger: { domain: "Finance", title: "Candlestick, Bollinger & RSI", required: ["X (date / order)", "Y (close)"], optional: ["Y2 (open / high-low)", "Size (volume)"], tip: "Overlays SMA, Bollinger Bands, volume bars, and RSI-14 sub-panel." },
+  bullet_vintage_credit: { domain: "Finance", title: "Bullet Chart & Credit Vintage", required: ["X (category / age)", "Y (actual / loss %)"], optional: ["Y2 (target)", "Color (vintage)"], tip: "Switch between IBCS Bullet KPIs and credit vintage seasoning curves." },
+  process_mining_dfg: { domain: "Reliability", title: "Process Mining DFG", required: ["X (case/source)", "Color / Label (activity/target)"], optional: ["Y (timestamp / count)"], tip: "Discovers directly-follows graph edges, durations, and happy-path variant." },
+  ishikawa_oee_rul: { domain: "Reliability", title: "Ishikawa 6M, OEE & RUL", required: ["X (category / time)", "Y (weight / health)"], optional: ["Color / Label (cause / asset)"], tip: "Toggle OEE Loss Waterfall, Ishikawa 6M fishbone, or RUL degradation." },
+  phylo_tree_ggtree: { domain: "Omics", title: "Phylogenetic Tree (ggtree)", required: ["X (parent)", "Color / Label (child)"], optional: ["Y (branch length)"], tip: "Supports rectangular cladogram and radial/circular tree layouts." },
+  scrna_dotplot: { domain: "Omics", title: "scRNA-seq Marker DotPlot", required: ["X (cluster)", "Label (gene)", "Y (expression)"], optional: ["Y2 (% expressing)"], tip: "Encodes mean z-score in color and % cells expressing in dot radius." },
+  calendar_horizon_pyramid: { domain: "Network & Policy", title: "Calendar, Horizon & Pyramid", required: ["X (date / age / time)", "Y (value)"], optional: ["Color (series / cohort)"], tip: "Toggle Calendar Heatmap, Horizon Band Chart, or Population Pyramid." }
 };
+
+const PRESET_FIELD_HINTS: Record<GGPreset, string> = Object.fromEntries(
+  (Object.keys(PRESET_GUIDE_META) as GGPreset[]).map((key) => {
+    const m = PRESET_GUIDE_META[key];
+    const opt = m.optional.length > 0 ? `, optional ${m.optional.join(", ")}` : "";
+    return [key, `${m.required.join(", ")}${opt}.`];
+  })
+) as Record<GGPreset, string>;
 
 export interface CrossFilterPayload {
   target: { table: string; column: string };
@@ -562,7 +592,7 @@ export class InteractivityController {
     const body = document.createElement("p");
     body.className = "ggbi-landing-body";
     body.textContent =
-      "Drag fields into X, Y, Color, Size, or Repel Label to render pure-TypeScript Grammar-of-Graphics charts with ggrepel-ts labels.";
+      "Pure-TypeScript Grammar-of-Graphics visual with deterministic ggrepel-ts labels. Zero R, zero Python, zero network calls.";
     if (isHc && highContrast) {
       body.style.color = highContrast.foreground;
     }
@@ -570,14 +600,83 @@ export class InteractivityController {
     panel.appendChild(title);
     panel.appendChild(body);
 
-    const hintText = activePreset ? PRESET_FIELD_HINTS[activePreset] : undefined;
-    if (activePreset && hintText) {
+    const meta = activePreset ? PRESET_GUIDE_META[activePreset] : undefined;
+    if (activePreset && meta) {
+      const card = document.createElement("div");
+      card.className = "ggbi-landing-card";
+      if (isHc && highContrast) {
+        card.style.backgroundColor = highContrast.background;
+        card.style.borderColor = highContrast.foreground;
+      }
+
+      const header = document.createElement("div");
+      header.className = "ggbi-landing-card-header";
+
+      const badge = document.createElement("span");
+      badge.className = "ggbi-landing-badge";
+      badge.textContent = meta.domain;
+      if (isHc && highContrast) {
+        badge.style.color = highContrast.hyperlink ?? highContrast.foreground;
+        badge.style.borderColor = highContrast.hyperlink ?? highContrast.foreground;
+      }
+
+      const presetTitle = document.createElement("span");
+      presetTitle.className = "ggbi-landing-preset-title";
+      presetTitle.textContent = meta.title;
+      if (isHc && highContrast) {
+        presetTitle.style.color = highContrast.foreground;
+      }
+
+      header.appendChild(badge);
+      header.appendChild(presetTitle);
+      card.appendChild(header);
+
+      const addChipRow = (labelText: string, chips: string[], chipClass: string): void => {
+        if (chips.length === 0) return;
+        const row = document.createElement("div");
+        row.className = "ggbi-landing-row";
+        const lbl = document.createElement("span");
+        lbl.className = "ggbi-landing-row-label";
+        lbl.textContent = labelText;
+        if (isHc && highContrast) {
+          lbl.style.color = highContrast.foregroundNeutralSecondary ?? highContrast.foreground;
+        }
+        row.appendChild(lbl);
+        const list = document.createElement("div");
+        list.className = "ggbi-landing-chips";
+        for (const ch of chips) {
+          const chip = document.createElement("span");
+          chip.className = `ggbi-landing-chip ${chipClass}`;
+          chip.textContent = ch;
+          if (isHc && highContrast) {
+            chip.style.color = highContrast.foreground;
+            chip.style.borderColor = highContrast.foreground;
+            chip.style.backgroundColor = highContrast.background;
+          }
+          list.appendChild(chip);
+        }
+        row.appendChild(list);
+        card.appendChild(row);
+      };
+
+      addChipRow("Required", meta.required, "ggbi-landing-chip-req");
+      addChipRow("Optional", meta.optional, "ggbi-landing-chip-opt");
+
+      const tip = document.createElement("p");
+      tip.className = "ggbi-landing-tip";
+      tip.textContent = meta.tip;
+      if (isHc && highContrast) {
+        tip.style.color = highContrast.foregroundNeutralSecondary ?? highContrast.foreground;
+      }
+      card.appendChild(tip);
+
       const hint = document.createElement("p");
       hint.className = "ggbi-landing-hint";
-      hint.textContent = `Preset "${activePreset}" fields: ${hintText}`;
+      hint.textContent = `Preset "${activePreset}" fields: ${PRESET_FIELD_HINTS[activePreset]}`;
       if (isHc && highContrast) {
         hint.style.color = highContrast.foregroundNeutralSecondary ?? highContrast.foreground;
       }
+      panel.appendChild(card);
       panel.appendChild(hint);
     }
 

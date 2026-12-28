@@ -10,6 +10,7 @@ import {
   buildLinePath,
   buildRowTooltip,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   formatNum,
   getHighContrastSeriesColor,
@@ -437,6 +438,18 @@ export function renderWeibullReliability<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    { x: panelRect.x, y: panelRect.y, width: safeW, height: safeH },
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => (v > 0 ? xScale.scale(Math.log(v)) : Number.NaN),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
 
   // KPI Badge (adaptive full vs compact)
   const badgeFontSize = isCompact ? 8.5 : 10;

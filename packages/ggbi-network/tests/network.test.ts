@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  ASEAN_10_HEX,
+  EU_27_HEX,
   NETWORK_MODULE_VERSION,
   SG_AREAS_HEX,
+  UK_REGIONS_HEX,
   US_STATES_HEX,
+  WORLD_ISO_HEX,
   WORLD_REGIONS_HEX,
   computeAcfPacf,
   computeCausalDag,
@@ -351,15 +355,97 @@ describe("computeHexCartogram", () => {
   it("contains unique axial coordinates and exact counts for all built-in presets", () => {
     expect(US_STATES_HEX.length).toBe(51);
     expect(SG_AREAS_HEX.length).toBe(28);
+    expect(EU_27_HEX.length).toBe(27);
+    expect(UK_REGIONS_HEX.length).toBe(12);
+    expect(ASEAN_10_HEX.length).toBe(10);
+    expect(WORLD_ISO_HEX.length).toBe(45);
     expect(WORLD_REGIONS_HEX.length).toBe(30);
 
-    for (const grid of [US_STATES_HEX, SG_AREAS_HEX, WORLD_REGIONS_HEX]) {
+    for (const grid of [
+      US_STATES_HEX,
+      SG_AREAS_HEX,
+      EU_27_HEX,
+      UK_REGIONS_HEX,
+      ASEAN_10_HEX,
+      WORLD_ISO_HEX,
+      WORLD_REGIONS_HEX
+    ]) {
       const codes = new Set(grid.map((t) => t.code));
       const names = new Set(grid.map((t) => t.name.toLowerCase()));
       const coords = new Set(grid.map((t) => `${t.q},${t.r}`));
       expect(codes.size).toBe(grid.length);
       expect(names.size).toBe(grid.length);
       expect(coords.size).toBe(grid.length);
+    }
+  });
+
+  it("auto-detects EU-27, UK ITL1, ASEAN-10, and World ISO-2/ISO-3 presets", () => {
+    const eu = computeHexCartogram([
+      { region: "DE", value: 83 },
+      { region: "FR", value: 68 },
+      { region: "IT", value: 59 },
+      { region: "ES", value: 48 },
+      { region: "PL", value: 38 }
+    ]);
+    expect(eu.preset).toBe("eu_27");
+    expect(eu.matchedCount).toBe(5);
+    expect(eu.tiles.length).toBe(27);
+
+    const uk = computeHexCartogram([
+      { region: "LDN", value: 9.0 },
+      { region: "Scotland", value: 5.5 },
+      { region: "Wales", value: 3.1 },
+      { region: "NW", value: 7.4 }
+    ]);
+    expect(uk.preset).toBe("uk_regions");
+    expect(uk.matchedCount).toBe(4);
+    expect(uk.tiles.length).toBe(12);
+
+    const asean = computeHexCartogram([
+      { region: "SG", value: 5.9 },
+      { region: "MY", value: 34 },
+      { region: "ID", value: 277 },
+      { region: "TH", value: 71 },
+      { region: "VN", value: 99 }
+    ]);
+    expect(asean.preset).toBe("asean_10");
+    expect(asean.matchedCount).toBe(5);
+    expect(asean.tiles.length).toBe(10);
+
+    const worldIso = computeHexCartogram(
+      [
+        { region: "US", value: 335 },
+        { region: "GBR", value: 68 },
+        { region: "Japan", value: 124 },
+        { region: "BR", value: 216 },
+        { region: "AU", value: 26 },
+        { region: "UAE", value: 9.5 }
+      ],
+      { preset: "world_iso" }
+    );
+    expect(worldIso.preset).toBe("world_iso");
+    expect(worldIso.matchedCount).toBe(6);
+    expect(worldIso.tiles.length).toBe(45);
+
+    const worldIsoAuto = computeHexCartogram([
+      { region: "US", value: 335 },
+      { region: "BR", value: 216 },
+      { region: "JP", value: 124 },
+      { region: "ZA", value: 60 },
+      { region: "NZ", value: 5 }
+    ]);
+    expect(worldIsoAuto.preset).toBe("world_iso");
+    expect(worldIsoAuto.matchedCount).toBe(5);
+
+    for (const res of [eu, uk, asean, worldIso]) {
+      for (const tile of res.tiles) {
+        for (const v of tile.vertices) {
+          expect(v.x).toBeGreaterThanOrEqual(0);
+          expect(v.x).toBeLessThanOrEqual(1);
+          expect(v.y).toBeGreaterThanOrEqual(0);
+          expect(v.y).toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 

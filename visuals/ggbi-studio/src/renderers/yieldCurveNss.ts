@@ -14,6 +14,7 @@ import {
   buildLinePath,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -453,6 +454,17 @@ export function renderYieldCurveNss<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => xScale.scale(v),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
   drawStatusBadges();
 
   return { renderMode: "svg", markCount, visibleLabelCount: 2 };

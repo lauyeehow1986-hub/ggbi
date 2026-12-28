@@ -3,7 +3,7 @@ import powerbi from "powerbi-visuals-api";
 
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 
-// Public AppSource v4.1.0 ships 100% Free MIT with all 26 presets unlocked and zero IAP banners.
+// Public AppSource v6.0.0 ships 100% Free MIT with all 60 presets unlocked and zero IAP banners.
 // Keep checkGgbiProLicense / notifyProFeatureBlocked exported for optional future commercial plans.
 export const COMMUNITY_FREE_EDITION = true;
 

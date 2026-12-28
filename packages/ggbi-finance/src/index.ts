@@ -54,3 +54,27 @@ export {
   type ObservedYieldFit,
   type YieldCurveNssResult
 } from "./yieldCurveNss.js";
+
+export {
+  computeCandlestickBollinger,
+  type OhlcInputRow,
+  type CandleDirection,
+  type CandlestickBollingerOptions,
+  type CandlestickBollingerBar,
+  type CandlestickBollingerSummary,
+  type CandlestickBollingerResult
+} from "./candlestickBollinger.js";
+
+export {
+  computeBulletMetrics,
+  computeVintageDelinquency,
+  type BulletInputRow,
+  type BulletStatus,
+  type BulletMetricItem,
+  type BulletMetricsResult,
+  type VintageInputRow,
+  type VintageCurvePoint,
+  type VintageCohortCurve,
+  type VintageAveragePoint,
+  type VintageDelinquencyResult
+} from "./bulletVintage.js";

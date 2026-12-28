@@ -311,6 +311,62 @@
               {
                 "value": "hex_tile_cartogram",
                 "displayName": "46. [Geo v5] Offline Hex-Tile Cartogram"
+              },
+              {
+                "value": "confusion_lift_gain",
+                "displayName": "47. [MLOps v6] Confusion Matrix, Gain & Lift / KS"
+              },
+              {
+                "value": "pdp_ice_plot",
+                "displayName": "48. [MLOps v6] Partial Dependence (PDP) & ICE"
+              },
+              {
+                "value": "drift_psi_monitor",
+                "displayName": "49. [MLOps v6] Data Drift (PSI & KS Monitor)"
+              },
+              {
+                "value": "ab_sequential_test",
+                "displayName": "50. [MLOps v6] Sequential A/B Test (Alpha-Spending)"
+              },
+              {
+                "value": "consort_flowchart",
+                "displayName": "51. [Clinical v6] CONSORT Trial Flow Diagram"
+              },
+              {
+                "value": "pkpd_vpc_spider",
+                "displayName": "52. [Clinical v6] PK/PD VPC & Oncology Spider"
+              },
+              {
+                "value": "heor_ce_plane_ceac",
+                "displayName": "53. [Clinical v6] HEOR CE Plane & CEAC"
+              },
+              {
+                "value": "candlestick_bollinger",
+                "displayName": "54. [Finance v6] Candlestick, Bollinger & RSI"
+              },
+              {
+                "value": "bullet_vintage_credit",
+                "displayName": "55. [Finance v6] Bullet Chart & Credit Vintage"
+              },
+              {
+                "value": "process_mining_dfg",
+                "displayName": "56. [Ops v6] Process Mining DFG (Variants)"
+              },
+              {
+                "value": "ishikawa_oee_rul",
+                "displayName": "57. [Ops v6] Ishikawa 6M, OEE & RUL"
+              },
+              {
+                "value": "phylo_tree_ggtree",
+                "displayName": "58. [Omics v6] Phylogenetic Tree (ggtree)"
+              },
+              {
+                "value": "scrna_dotplot",
+                "displayName": "59. [Omics v6] scRNA-seq Marker DotPlot"
+              },
+              {
+                "value": "calendar_horizon_pyramid",
+                "displayName": "60. [Policy v6] Calendar, Horizon & Pyramid"
               }
             ]
           }
@@ -933,7 +989,24 @@
             ]
           }
         },
-        "doseMolarScale": { "type": { "numeric": true } }
+        "doseMolarScale": { "type": { "numeric": true } },
+        "pkpdMode": {
+          "type": {
+            "enumeration": [
+              { "value": "vpc", "displayName": "PK/PD VPC (p5/p50/p95)" },
+              { "value": "spider", "displayName": "Oncology Spider (RECIST)" }
+            ]
+          }
+        },
+        "heorMode": {
+          "type": {
+            "enumeration": [
+              { "value": "ce_plane", "displayName": "Cost-Effectiveness Plane" },
+              { "value": "ceac", "displayName": "CEAC Acceptability Curve" }
+            ]
+          }
+        },
+        "heorWtp": { "type": { "numeric": true } }
       }
     },
     "qualityV4": {
@@ -976,6 +1049,16 @@
               { "value": "spread", "displayName": "Term Spreads (bp)" }
             ]
           }
+        },
+        "bollingerWindow": { "type": { "numeric": true } },
+        "bollingerK": { "type": { "numeric": true } },
+        "bulletVintageMode": {
+          "type": {
+            "enumeration": [
+              { "value": "bullet", "displayName": "IBCS Bullet Chart" },
+              { "value": "vintage", "displayName": "Credit Vintage Curves" }
+            ]
+          }
         }
       }
     },
@@ -989,6 +1072,14 @@
             "enumeration": [
               { "value": "gsea", "displayName": "GSEA Running ES" },
               { "value": "ma", "displayName": "MA Plot (log2FC vs A)" }
+            ]
+          }
+        },
+        "phyloLayout": {
+          "type": {
+            "enumeration": [
+              { "value": "rectangular", "displayName": "Rectangular Cladogram" },
+              { "value": "radial", "displayName": "Radial / Circular Tree" }
             ]
           }
         }
@@ -1006,7 +1097,17 @@
         },
         "paretoThresholdPct": { "type": { "numeric": true } },
         "weibullConfidence": { "type": { "numeric": true } },
-        "polarBins": { "type": { "numeric": true } }
+        "polarBins": { "type": { "numeric": true } },
+        "ishikawaRulMode": {
+          "type": {
+            "enumeration": [
+              { "value": "oee", "displayName": "OEE Loss Waterfall" },
+              { "value": "ishikawa", "displayName": "Ishikawa 6M Fishbone" },
+              { "value": "rul", "displayName": "Remaining Useful Life (RUL)" }
+            ]
+          }
+        },
+        "rulThreshold": { "type": { "numeric": true } }
       }
     },
     "networkV5": {
@@ -1034,7 +1135,62 @@
               { "value": "auto", "displayName": "Auto-Detect" },
               { "value": "us_states", "displayName": "US States (51)" },
               { "value": "sg_areas", "displayName": "Singapore Planning Areas (28)" },
+              { "value": "eu_27", "displayName": "EU-27 Member States (27)" },
+              { "value": "uk_regions", "displayName": "UK ITL1 Regions (12)" },
+              { "value": "asean_10", "displayName": "ASEAN-10 Countries (10)" },
+              { "value": "world_iso", "displayName": "World ISO-2/3 (45)" },
               { "value": "world_regions", "displayName": "World Regions (30)" }
+            ]
+          }
+        },
+        "policyMode": {
+          "type": {
+            "enumeration": [
+              { "value": "calendar", "displayName": "Calendar Heatmap" },
+              { "value": "horizon", "displayName": "Horizon Band Chart" },
+              { "value": "pyramid", "displayName": "Population Pyramid" }
+            ]
+          }
+        },
+        "horizonBands": { "type": { "numeric": true } }
+      }
+    },
+    "mlopsV6": {
+      "properties": {
+        "evalMode": {
+          "type": {
+            "enumeration": [
+              { "value": "confusion", "displayName": "Confusion Matrix" },
+              { "value": "gain", "displayName": "Cumulative Gain & KS" },
+              { "value": "lift", "displayName": "Decile Lift Chart" }
+            ]
+          }
+        },
+        "iceCentered": { "type": { "bool": true } },
+        "psiWarnThreshold": { "type": { "numeric": true } },
+        "psiAlertThreshold": { "type": { "numeric": true } },
+        "abAlpha": { "type": { "numeric": true } }
+      }
+    },
+    "axisStyling": {
+      "properties": {
+        "customXTitle": { "type": { "text": true } },
+        "customYTitle": { "type": { "text": true } },
+        "yMin": { "type": { "numeric": true } },
+        "yMax": { "type": { "numeric": true } },
+        "refLineY": { "type": { "numeric": true } },
+        "refLineYLabel": { "type": { "text": true } },
+        "refLineX": { "type": { "numeric": true } },
+        "refLineXLabel": { "type": { "text": true } },
+        "fontScale": { "type": { "numeric": true } },
+        "legendPosition": {
+          "type": {
+            "enumeration": [
+              { "value": "auto", "displayName": "Auto" },
+              { "value": "top", "displayName": "Top" },
+              { "value": "right", "displayName": "Right" },
+              { "value": "bottom", "displayName": "Bottom" },
+              { "value": "hidden", "displayName": "Hidden" }
             ]
           }
         }

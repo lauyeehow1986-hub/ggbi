@@ -16,6 +16,7 @@ import {
   buildNumericTicks,
   buildRowTooltip,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -314,6 +315,18 @@ export function renderDoseResponse4pl<TSelectionId>(
   });
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => (v > 0 ? xScale.scale(v) : Number.NaN),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
 
   let visibleLabelCount = 0;
   if (repelRequests.length > 0 && panelRect.width >= 180 && panelRect.height >= 120) {
