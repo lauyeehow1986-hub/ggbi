@@ -562,6 +562,237 @@
       desc: "100% offline hex-tile cartogram auto-matching all 28 Singapore URA Planning Areas (zero network/Bing/Azure Maps) with viridis fill, auto-contrast labels, live tooltips, and click-to-cross-filter selection.",
       wells: "X=area_name · Y=index_score",
       rcode: "geofacet::facet_geo(~area_name) # offline pure-TS equivalent"
+    },
+    {
+      id: "v6_landing_card",
+      title: "Structured Landing Guide Card (v6)",
+      dataset: "Unbound · 60 presets",
+      img: "assets/screenshots/v6_landing_card.png",
+      categories: ["mlops", "analytics"],
+      tags: ["UX Hardening", "Required/Optional", "Safe DOM"],
+      desc: "Preset-aware safe-DOM landing card showing domain badge, Required/Optional field-well chips, and quick tip (with compact rules under 300px height).",
+      wells: "Unbound visual",
+      rcode: "# Interactive Power BI onboarding card"
+    },
+    {
+      id: "v6_confusion_matrix",
+      title: "Confusion Matrix (MLOps v6)",
+      dataset: "v6_confusion_lift · n=225",
+      img: "assets/screenshots/v6_p50_confusion_lift_gain.png",
+      categories: ["mlops", "statistical"],
+      tags: ["Macro F1", "Cohen κ", "v6.0.1 Polish"],
+      desc: "Normalized classification confusion matrix with clear top-right Accuracy / Macro F1 / Cohen κ summary band (80.9%, F1=0.806, κ=0.613) and responsive cell typography.",
+      wells: "X=actual · Y=prob_score · Color=predicted",
+      rcode: "caret::confusionMatrix(predicted, actual)"
+    },
+    {
+      id: "v6_cumulative_gain_ks",
+      title: "Cumulative Gain & KS Curve",
+      dataset: "v6_confusion_lift · AUC=0.905",
+      img: "assets/screenshots/v6_p50_gain.png",
+      categories: ["mlops", "statistical"],
+      tags: ["KS=63.8%", "AUC=0.905", "Decile Lift"],
+      desc: "Binary ranking evaluation plotting cumulative gain vs. negative curve, max KS vertical separation marker (KS=63.8% @ D4), and AUC summary badge.",
+      wells: "X=actual · Y=prob_score · Color=predicted (Mode: Cumulative Gain & KS)",
+      rcode: "ROCR::performance(pred, 'tpr', 'rpp')"
+    },
+    {
+      id: "v6_pdp_raw",
+      title: "Partial Dependence (PDP) & Raw ICE",
+      dataset: "v6_pdp_ice · 12 curves",
+      img: "assets/screenshots/v6_p51_pdp_ice.png",
+      categories: ["mlops", "analytics"],
+      tags: ["PDP ±1 SD", "12 ICE Curves", "MLOps"],
+      desc: "Individual Conditional Expectation (ICE) trajectories overlaid with the Partial Dependence mean curve and ±1 SD ribbon across 15 grid points.",
+      wells: "X=feature_val · Y=predicted_y · Color=instance_id",
+      rcode: "pdp::partial(model, pred.var = 'x', ice = TRUE)"
+    },
+    {
+      id: "v6_pdp_cice",
+      title: "Centered ICE (c-ICE) Plot",
+      dataset: "v6_pdp_ice · Δ centered at 0",
+      img: "assets/screenshots/v6_p51_cice.png",
+      categories: ["mlops", "analytics"],
+      tags: ["c-ICE", "Heterogeneity", "PDP ±1 SD"],
+      desc: "Centered ICE curves pinned cleanly at y=0 to expose heterogeneous feature effects across individual observations.",
+      wells: "X=feature_val · Y=predicted_y · Color=instance_id (Centered ICE = On)",
+      rcode: "pdp::partial(model, pred.var = 'x', ice = TRUE, center = TRUE)"
+    },
+    {
+      id: "v6_drift_psi",
+      title: "Data Drift Monitor (PSI & KS)",
+      dataset: "v6_drift_psi · 5 features",
+      img: "assets/screenshots/v6_p52_drift_psi.png",
+      categories: ["mlops", "statistical"],
+      tags: ["PSI", "2-Sample KS", "Staggered Thresholds"],
+      desc: "Population Stability Index horizontal bars sorted descending with staggered Warn 0.1 / Alert 0.25 dashed lines, full untruncated feature labels, top-right KPI badge, and live click-selection.",
+      wells: "X=feature · Y=val · Color=split",
+      rcode: "scorecard::perf_psi(score = list(train = ref, test = cur))"
+    },
+    {
+      id: "v6_ab_sequential",
+      title: "Sequential A/B Test (Alpha-Spending)",
+      dataset: "v6_ab_sequential · 15 steps",
+      img: "assets/screenshots/v6_p53_ab_sequential.png",
+      categories: ["mlops", "statistical"],
+      tags: ["O'Brien-Fleming", "α=0.05", "Winner B @ 5"],
+      desc: "O'Brien-Fleming alpha-spending sequential z-statistic trajectory crossing the upper rejection boundary at step 5 (WINNER B @ 5, p < 0.0001, Lift +26%).",
+      wells: "X=day_step · Y=conversions · Y2=visitors · Color=variant",
+      rcode: "gsDesign::gsDesign(k = 15, test.type = 2, alpha = 0.05, sfu = 'OF')"
+    },
+    {
+      id: "v6_consort_flowchart",
+      title: "CONSORT Trial Flow Diagram",
+      dataset: "v6_consort_flow · 1,240 → 850",
+      img: "assets/screenshots/v6_p54_consort_flowchart.png",
+      categories: ["clinical"],
+      tags: ["Conservation Audit", "Centered Layout", "SVG"],
+      desc: "Publication-grade CONSORT diagram horizontally centered with orthogonal retention/exclusion arrows, retention pill badges, and live count-conservation validation.",
+      wells: "X=stage_order · Y=count · Color=stage_type · Repel Label=stage_label",
+      rcode: "consort::consort_plot(data, orders = ...)"
+    },
+    {
+      id: "v6_pkpd_vpc",
+      title: "PK/PD VPC + Axis & Ref Lines Card",
+      dataset: "v6_pkpd_vpc · Cmax 35, AUC 414.4",
+      img: "assets/screenshots/v6_p55_pkpd_vpc.png",
+      categories: ["clinical", "statistical"],
+      tags: ["VPC p5–p95", "Custom Titles", "Ref Line Y=20"],
+      desc: "Visual Predictive Check showing observed median + scatter vs. simulated p5–p95 band, live-configured via the new Step 1 Axis & Reference Lines card (custom titles, EC50 Target line, Font Scale 1.2).",
+      wells: "X=time_hr · Y=obs_conc · Y2=sim_conc",
+      rcode: "vpc::vpc(sim = sim_df, obs = obs_df)"
+    },
+    {
+      id: "v6_heor_ce_plane",
+      title: "HEOR Cost-Effectiveness Plane",
+      dataset: "v6_heor_ceac · ICER $44k",
+      img: "assets/screenshots/v6_p56_heor_ceac.png",
+      categories: ["clinical", "statistical"],
+      tags: ["95% Ellipse", "WTP $50k", "NMB $2.2k"],
+      desc: "Four-quadrant incremental ΔQALY vs. ΔCost scatter with 95% confidence ellipse, dashed WTP threshold slope, haloed quadrant labels, centroid diamond, and ICER/NMB summary badge.",
+      wells: "X=delta_qaly · Y=delta_cost · Color=strategy",
+      rcode: "BCEA::ceplane.plot(bcea_obj, wtp = 50000)"
+    },
+    {
+      id: "v6_heor_ceac",
+      title: "HEOR CEAC Acceptability Curve",
+      dataset: "v6_heor_ceac · P(CE)=62.5%",
+      img: "assets/screenshots/v6_p56_ceac_curve.png",
+      categories: ["clinical", "statistical"],
+      tags: ["CEAC", "WTP $50k", "n=200"],
+      desc: "Cost-Effectiveness Acceptability Curve computing probability of cost-effectiveness across WTP thresholds with active $50k marker (P(CE) = 62.5%, n=200).",
+      wells: "X=delta_qaly · Y=delta_cost · Color=strategy (Mode: CEAC)",
+      rcode: "BCEA::ceac.plot(bcea_obj)"
+    },
+    {
+      id: "v6_candlestick_bollinger",
+      title: "Candlestick, Bollinger & RSI-14",
+      dataset: "v6_candlestick_bb · 60 bars",
+      img: "assets/screenshots/v6_p57_candlestick_bollinger.png",
+      categories: ["finance"],
+      tags: ["BB(20, 2)", "RSI-14", "Dual-Panel"],
+      desc: "Financial OHLC candlestick chart with shaded Bollinger Bands (20, 2), SMA, RSI-14 sub-panel (30/70 bounds), and unclipped summary readout (+14.1%).",
+      wells: "X=bar_idx · Y=close_price · Y2=open_price",
+      rcode: "quantmod::chartSeries(x, TA = 'addBBands();addRSI()')"
+    },
+    {
+      id: "v6_bullet_kpi",
+      title: "Stephen Few Bullet Chart",
+      dataset: "v6_bullet_kpi · 6 KPIs",
+      img: "assets/screenshots/v6_p58_bullet_vintage.png",
+      categories: ["finance", "analytics"],
+      tags: ["3-Band Ranges", "Target Ticks", "Dual-Encoded"],
+      desc: "Executive bullet chart with 3-band qualitative backgrounds, vertical target markers, and dual-encoded shape + color variance pills (▲ Good 5 · ● Sat 1 · ▼ Poor 0).",
+      wells: "X=kpi_name · Y=actual_val · Y2=target_val",
+      rcode: "plotly::plot_ly(type = 'indicator', mode = 'number+gauge+delta')"
+    },
+    {
+      id: "v6_process_mining_dfg",
+      title: "Process Mining DFG (Variants)",
+      dataset: "v6_process_dfg · 3 variants",
+      img: "assets/screenshots/v6_p59_process_mining_dfg.png",
+      categories: ["reliability", "network"],
+      tags: ["Happy Path 58%", "Rework Loop", "8N / 8E"],
+      desc: "Directly-Follows Graph auto-discovering process variants from event logs, highlighting the dominant happy path (58%) and dashed rework loop back to Validate.",
+      wells: "X=case_id · Y=ts_hours · Color=activity",
+      rcode: "bupaR::process_map(eventlog)"
+    },
+    {
+      id: "v6_oee_waterfall",
+      title: "OEE Loss Waterfall (85% Target)",
+      dataset: "v6_oee_waterfall · OEE 77.8%",
+      img: "assets/screenshots/v6_p60_ishikawa_oee_rul.png",
+      categories: ["reliability"],
+      tags: ["Availability", "Performance", "Quality"],
+      desc: "Six Sigma Overall Equipment Effectiveness bridge decomposing 100% Ideal into Availability (-8.5%), Performance (-10.8%), Quality (-2.9%) → OEE 77.8% vs. 85% benchmark.",
+      wells: "X=metric · Y=pct",
+      rcode: "ggplot(oee, aes(metric, pct)) + geom_rect()"
+    },
+    {
+      id: "v6_phylo_rect",
+      title: "Phylogenetic Tree (Rectangular)",
+      dataset: "v6_phylo_tree · 8 leaves",
+      img: "assets/screenshots/v6_p61_phylo_tree.png",
+      categories: ["omics"],
+      tags: ["ggtree", "Scale Bar 0.2", "Branch Lengths"],
+      desc: "Rectangular phylogram with exact branch-length geometry and 0.2 substitution scale bar across Archaea, Bacteria, and Eukarya.",
+      wells: "X=parent · Y=branch_len · Color=clade · Repel Label=child",
+      rcode: "ggtree::ggtree(tree) + ggtree::geom_tiplab()"
+    },
+    {
+      id: "v6_phylo_radial",
+      title: "Phylogenetic Tree (Radial / Circular)",
+      dataset: "v6_phylo_tree · Branch Depth 1, Hops 4",
+      img: "assets/screenshots/v6_p61_phylo_radial.png",
+      categories: ["omics"],
+      tags: ["Circular Tree", "Full Taxa", "ggtree"],
+      desc: "360° circular phylogram with Branch Depth / Hops header badge and untruncated rotated taxon names around the outer perimeter.",
+      wells: "X=parent · Y=branch_len · Color=clade · Repel Label=child (Radial)",
+      rcode: "ggtree::ggtree(tree, layout = 'circular') + ggtree::geom_tiplab()"
+    },
+    {
+      id: "v6_scrna_dotplot",
+      title: "scRNA-seq Marker DotPlot",
+      dataset: "v6_scrna_dotplot · 8 genes × 6 clusters",
+      img: "assets/screenshots/v6_p62_scrna_dotplot.png",
+      categories: ["omics", "clinical"],
+      tags: ["Seurat / Scanpy", "Z-Score Viridis", "% Expr Size"],
+      desc: "Canonical immune marker dotplot mapping expression Z-score to viridis color and % expressing cells to dot area (MS4A1, IL7R, CD8A, FCER1A, LYZ, GNLY/NKG7).",
+      wells: "X=cluster · Y=mean_expr · Y2=pct_expr · Color=gene",
+      rcode: "Seurat::DotPlot(pbmc, features = markers)"
+    },
+    {
+      id: "v6_scrna_selected",
+      title: "scRNA-seq DotPlot (Click Selection)",
+      dataset: "v6_scrna_dotplot · MS4A1 / B Cells",
+      img: "assets/screenshots/v6_p62_scrna_tooltip.png",
+      categories: ["omics", "clinical"],
+      tags: ["Interactive", "Cross-Filter", "Highlight Ring"],
+      desc: "Live Power BI click-selection highlight on MS4A1 in B Cells showing crisp active ring stroke and automatic dimming of non-selected gene/cluster marks.",
+      wells: "X=cluster · Y=mean_expr · Y2=pct_expr · Color=gene",
+      rcode: "# Interactive Power BI selection state"
+    },
+    {
+      id: "v6_calendar_policy",
+      title: "Calendar Heatmap (Policy v6)",
+      dataset: "v6_calendar_policy · 365 days",
+      img: "assets/screenshots/v6_p63_calendar_policy.png",
+      categories: ["network", "analytics"],
+      tags: ["53×7 Grid", "Viridis", "Seasonality"],
+      desc: "Full-year 2025 daily calendar heatmap (Active Days: 365 · Total: 15,715.9) revealing weekend dips and summer peak with zero network calls.",
+      wells: "X=iso_date · Y=daily_index",
+      rcode: "ggplot(cal, aes(week, wday, fill = daily_index)) + geom_tile()"
+    },
+    {
+      id: "v6_hex_eu27",
+      title: "Offline Hex-Tile Cartogram (EU-27)",
+      dataset: "v6_hex_eu27 · 27/27 matched",
+      img: "assets/screenshots/v6_p64_hex_eu27.png",
+      categories: ["network", "analytics"],
+      tags: ["Auto-Detect", "EU-27 27/27", "Zero Map API"],
+      desc: "Zero-click auto-detection switching to EU-27 Member States hex cartogram (27/27 matched, IE → CY/MT) with viridis fill and auto-contrast country labels.",
+      wells: "X=country_code · Y=score (Map Preset: Auto-Detect)",
+      rcode: "geofacet::facet_geo(~country_code, grid = 'eu_grid1')"
     }
   ];
 

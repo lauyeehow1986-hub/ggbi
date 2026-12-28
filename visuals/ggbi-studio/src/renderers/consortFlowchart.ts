@@ -412,18 +412,20 @@ export function renderConsortFlowchart<TSelectionId>(
   const flowHeight = Math.max(40, panelRect.y + panelRect.height - padBottom - cursorY);
   const nMain = Math.max(1, mainNodes.length);
 
-  // Compute horizontal geometry
-  const spineCenterX = hasExclusions
-    ? panelRect.x + padX + availW * (isCompact ? 0.28 : 0.30)
-    : panelRect.x + panelRect.width * 0.5;
+  // Compute horizontal geometry (horizontally centered on wide canvases)
   const mainBoxW = hasExclusions
-    ? Math.max(60, Math.min(300, availW * (isCompact ? 0.48 : 0.42)))
-    : Math.max(80, Math.min(360, availW * 0.68));
-  const gapX = hasExclusions ? Math.max(14, Math.min(54, availW * 0.08)) : 0;
-  const exclBoxX = spineCenterX + mainBoxW * 0.5 + gapX;
+    ? Math.max(60, Math.min(340, availW * (isCompact ? 0.48 : 0.40)))
+    : Math.max(80, Math.min(380, availW * 0.68));
+  const gapX = hasExclusions ? Math.max(14, Math.min(64, availW * 0.08)) : 0;
   const exclBoxW = hasExclusions
-    ? Math.max(54, Math.min(280, panelRect.x + panelRect.width - padX - exclBoxX))
+    ? Math.max(54, Math.min(300, availW * (isCompact ? 0.36 : 0.34)))
     : 0;
+  const totalBlockW = hasExclusions ? mainBoxW + gapX + exclBoxW : mainBoxW;
+  const blockLeft = panelRect.x + padX + Math.max(0, (availW - totalBlockW) * 0.5);
+  const spineCenterX = hasExclusions
+    ? blockLeft + mainBoxW * 0.5
+    : panelRect.x + panelRect.width * 0.5;
+  const exclBoxX = hasExclusions ? blockLeft + mainBoxW + gapX : 0;
 
   // Compute vertical geometry for main spine
   const minGapY = isCompact ? 10 : 20;

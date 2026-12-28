@@ -617,7 +617,7 @@ export function renderCandlestickBollinger<TSelectionId>(
       "text",
       {
         class: "ggbi-summary-badge",
-        x: safeNum(panelRect.x + panelRect.width),
+        x: safeNum(panelRect.x + panelRect.width - 10),
         y: safeNum(panelRect.y + (isCompact ? 9 : 11)),
         fill: theme.textPrimary,
         "font-family": theme.fontFamily,

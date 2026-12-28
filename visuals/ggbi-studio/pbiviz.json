@@ -4,7 +4,7 @@
     "displayName": "ggBI Studio (Grammar of Graphics + ggrepel)",
     "guid": "ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF",
     "visualClassName": "Visual",
-    "version": "6.0.0.0",
+    "version": "6.0.1.0",
     "description": "Native TypeScript 60-preset ggplot2-grade Grammar of Graphics visual across 9 domains (Core 10, Clinical v3/v4/v6, SPC/Quality v3/v4, Analytics, Finance/Risk v5/v6, Genomics/Omics v5/v6, Reliability/Ops v5/v6, Network/Causal/TS/Policy v5/v6, MLOps & Experimentation v6) with WCAG 2.2 AA, 6 locales, ggrepel-ts, d3-brush, zero network calls.",
     "supportUrl": "https://github.com/lauyeehow1986-hub/ggbi/issues",
     "gitHubUrl": "https://github.com/lauyeehow1986-hub/ggbi"

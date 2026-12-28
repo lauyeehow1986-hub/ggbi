@@ -1,8 +1,8 @@
 {
-  "generatedUtc": "2026-12-28T08:41:57.316316+00:00",
+  "generatedUtc": "2026-12-28T12:42:32.095406+00:00",
   "product": "ggBI Studio v4",
-  "aggregateSourceSha256": "e144e021d9f4371e5f89c0719121ece901f2abe21e4859027953b364669ed384",
-  "fileCount": 105,
+  "aggregateSourceSha256": "0822dce26f9993374f5df0b04958ed3b757b2f3094145522629afcb893445cee",
+  "fileCount": 106,
   "files": [
     {
       "file": "capabilities.json",
@@ -16,12 +16,12 @@
     },
     {
       "file": "package.json",
-      "sha256": "f95311fce698282a615402c9d0a8a3095a0d2f0e0fe851cb462136906d962a27",
+      "sha256": "397bb757de37c9dda8ebc661801c5d985243f6c29720c2718b96c4d416abe80c",
       "bytes": 1917
     },
     {
       "file": "pbiviz.json",
-      "sha256": "73ba22747f76b16a96873c7c01b7b0d0275308b95cf13949031ad5130f16d2ad",
+      "sha256": "43f1bff7a17775c6f4cd99167ab99c4a0bdd78fda830168a2c6d56a248d772dc",
       "bytes": 1014
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "file": "src\\renderers\\abSequentialTest.ts",
-      "sha256": "35f00d199927bde70ac017c3cda618bcef68cc80d034c9d0da5bd7eeb4490d8e",
-      "bytes": 13402
+      "sha256": "5b5594d1f8198bd4d662cce7c7f268bede60b08fe8d3e2e79316a59fe2194f0c",
+      "bytes": 13421
     },
     {
       "file": "src\\renderers\\alluvialMosaic.ts",
@@ -86,8 +86,8 @@
     },
     {
       "file": "src\\renderers\\candlestickBollinger.ts",
-      "sha256": "c8b8e18930b8835e491fd9f90d15180163122a5aab56a1d7d0d887ea21cec41e",
-      "bytes": 20005
+      "sha256": "1faec3fbd7e36e551e0e617c95427b8d34da358b045d5918ddfa8155d452d4f0",
+      "bytes": 20010
     },
     {
       "file": "src\\renderers\\canvasLayer.ts",
@@ -116,13 +116,13 @@
     },
     {
       "file": "src\\renderers\\confusionLiftGain.ts",
-      "sha256": "3ddc937c5e9f899563e2a0f2ede97d3f726a2d6af0b7302f808c01b562447922",
-      "bytes": 27334
+      "sha256": "0513708e620e633c82c554d2c71c5bef9f33590e6622618b2474f50f298204f8",
+      "bytes": 27900
     },
     {
       "file": "src\\renderers\\consortFlowchart.ts",
-      "sha256": "9e3531198d79a35a2dfbc1ea85847a451dc5acdf639d2478adb728f6fc0a3c1b",
-      "bytes": 23990
+      "sha256": "8da81957800536d1b36f8cd9070e70d2d7009038ab94e448fe69bc9e8063be49",
+      "bytes": 24161
     },
     {
       "file": "src\\renderers\\corrplotClustered.ts",
@@ -141,8 +141,8 @@
     },
     {
       "file": "src\\renderers\\driftPsiMonitor.ts",
-      "sha256": "592d37e85c303b623607cb13d30c3ec3fb13c17b38da077cc86fe60113078ed0",
-      "bytes": 19987
+      "sha256": "690344f5f52164727386fde9bc5fc32e8e1d1764de9173416282496411079d05",
+      "bytes": 20850
     },
     {
       "file": "src\\renderers\\efficientFrontier.ts",
@@ -186,8 +186,8 @@
     },
     {
       "file": "src\\renderers\\heorCePlaneCeac.ts",
-      "sha256": "01ca83373c70115892168a315cf8a5e7ea4e9f25aa43ad96ec157b96c3fe7656",
-      "bytes": 24729
+      "sha256": "7e8d13bb1bf51ddef8e83030b2b53a0dcc950709cf7e2d11311bde352f374d5a",
+      "bytes": 24883
     },
     {
       "file": "src\\renderers\\hexbinContour.ts",
@@ -271,8 +271,8 @@
     },
     {
       "file": "src\\renderers\\phyloTreeGgtree.ts",
-      "sha256": "62d45a188fb78c921a576f7b0bde3db9fbf6285b157568a1473c1f6f9e5e14e7",
-      "bytes": 21972
+      "sha256": "437c81f872d34172a210f6d3f4c45ec7bd55c9c96d0de9133447c55c51c26967",
+      "bytes": 22312
     },
     {
       "file": "src\\renderers\\pkpdVpcSpider.ts",
@@ -501,13 +501,18 @@
     },
     {
       "file": "tests\\v6.mlops.renderers.test.ts",
-      "sha256": "de984bfe14f437f4683c379ad784814f8bc0c09e8a0921f079594df4ecbffe7b",
-      "bytes": 19696
+      "sha256": "0d5423e6296e7a877a94b797d0786f28528df629ab70a695f299a05ef7bad11e",
+      "bytes": 19703
     },
     {
       "file": "tests\\v6.omicsPolicy.renderers.test.ts",
       "sha256": "61589b8911de7296fce8ab6d8cfd658388c8d957f140e52c534efdf741c94e68",
       "bytes": 14680
+    },
+    {
+      "file": "tests\\v601.regressions.test.ts",
+      "sha256": "81c35f7fdf8010af060d1121b3e84a491677691810e8d31fa5bc083a5c07fc25",
+      "bytes": 9724
     },
     {
       "file": "tests\\visual-regression.spec.ts",

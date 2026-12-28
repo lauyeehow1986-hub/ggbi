@@ -183,17 +183,28 @@ export function renderDriftPsiMonitor<TSelectionId>(
     }
 
     const orderedFeatures = summary.map((s) => s.feature);
+    const maxFeatChars = orderedFeatures.reduce((acc, f) => Math.max(acc, f.length), 6);
+    const desiredLeftMargin = isCompact
+      ? safeRect.x
+      : Math.min(safeRect.x + Math.floor(safeW * 0.25), Math.max(safeRect.x, Math.round(maxFeatChars * 6.2 + 34)));
+    const extraLeft = Math.max(0, desiredLeftMargin - safeRect.x);
+    const barRect = {
+      x: safeRect.x + extraLeft,
+      y: safeRect.y,
+      width: Math.max(20, safeW - extraLeft),
+      height: safeH
+    };
     const maxPsi = Math.max(alertThreshold * 1.2, ...summary.map((s) => s.psi), 0.3);
-    const xScale = createLinearScale([0, maxPsi * 1.16], [safeRect.x, safeRect.x + safeW]);
-    const yScale = createBandScale(orderedFeatures, [safeRect.y, safeRect.y + safeH], 0.22, 0.08);
+    const xScale = createLinearScale([0, maxPsi * 1.16], [barRect.x, barRect.x + barRect.width]);
+    const yScale = createBandScale(orderedFeatures, [barRect.y, barRect.y + barRect.height], 0.22, 0.08);
 
     const yTicks: AxisTick[] = orderedFeatures.map((f) => ({
       pos: safeNum(yScale.center(f)),
       label: f
     }));
 
-    drawAxesAndGrid(panelGroup, safeRect, theme, {
-      xTicks: buildNumericTicks(xScale, safeW, 2),
+    drawAxesAndGrid(panelGroup, barRect, theme, {
+      xTicks: buildNumericTicks(xScale, barRect.width, 2),
       yTicks,
       xTitle: ctx.panelCount === 1 && !isCompact ? "Population Stability Index (PSI)" : undefined,
       yTitle: ctx.panelCount === 1 && !isCompact ? (columnLabels.x ?? "Feature") : undefined,
@@ -205,34 +216,40 @@ export function renderDriftPsiMonitor<TSelectionId>(
     let markCount = 0;
     let visibleLabelCount = 0;
 
-    // Warn and Alert vertical threshold lines
+    // Warn and Alert vertical threshold lines (stagger labels when close in pixel space)
     const thresholds: Array<{ value: number; label: string; color: string; cls: string }> = [
       { value: warnThreshold, label: `Warn ${formatNum(warnThreshold, 2)}`, color: palette.warning, cls: "ggbi-drift-warn-line" },
       { value: alertThreshold, label: `Alert ${formatNum(alertThreshold, 2)}`, color: palette.alarm, cls: "ggbi-drift-alert-line" }
     ];
+    let prevLabelX = -Infinity;
+    let prevLabelRow = 0;
     for (const th of thresholds) {
       const tx = safeNum(xScale.scale(th.value));
-      if (tx >= safeRect.x && tx <= safeRect.x + safeW) {
+      if (tx >= barRect.x && tx <= barRect.x + barRect.width) {
         clipped.appendChild(
           elSvg("line", {
             class: th.cls,
             x1: tx,
-            y1: safeRect.y,
+            y1: barRect.y,
             x2: tx,
-            y2: safeRect.y + safeH,
+            y2: barRect.y + barRect.height,
             stroke: th.color,
             "stroke-width": 1.5,
             "stroke-dasharray": "5,3"
           })
         );
         if (!isCompact) {
+          const tooClose = Math.abs(tx - prevLabelX) < 58;
+          const labelRow = tooClose ? (prevLabelRow + 1) % 2 : 0;
+          prevLabelX = tx;
+          prevLabelRow = labelRow;
           clipped.appendChild(
             elSvg(
               "text",
               {
                 class: `${th.cls}-label`,
                 x: safeNum(tx + 3),
-                y: safeNum(safeRect.y + 10),
+                y: safeNum(barRect.y + 10 + labelRow * 12),
                 fill: th.color,
                 stroke: theme.panelBackground,
                 "stroke-width": 2.4,
@@ -297,7 +314,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
       const labelText = isCompact
         ? `${glyph} ${formatNum(item.psi, 2)}`
         : `${glyph} ${formatNum(item.psi, 3)}`;
-      const inside = bx1 + (isCompact ? 38 : 48) > safeRect.x + safeW;
+      const inside = bx1 + (isCompact ? 38 : 48) > barRect.x + barRect.width;
       clipped.appendChild(
         elSvg(
           "text",
@@ -322,7 +339,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
 
     drawCustomReferenceLines(
       panelGroup,
-      safeRect,
+      barRect,
       theme,
       spec.styling,
       {
@@ -343,11 +360,11 @@ export function renderDriftPsiMonitor<TSelectionId>(
         ];
     const badgeFontSize = isCompact ? 8 : 9.5;
     const maxLen = Math.max(...badgeLines.map((l) => l.length));
-    const badgeW = Math.min(safeW - 10, Math.max(isCompact ? 105 : 175, maxLen * badgeFontSize * 0.56 + 14));
+    const badgeW = Math.min(barRect.width - 10, Math.max(isCompact ? 105 : 175, maxLen * badgeFontSize * 0.56 + 14));
     const lineH = badgeFontSize + 4;
     const badgeH = badgeLines.length * lineH + 8;
-    const bx = safeNum(safeRect.x + safeW - badgeW - 6);
-    const by = safeNum(safeRect.y + safeH - badgeH - 6);
+    const bx = safeNum(barRect.x + barRect.width - badgeW - 6);
+    const by = safeNum(barRect.y + (isCompact ? barRect.height - badgeH - 6 : 6));
 
     const badge = elSvg("g", { class: "ggbi-mlops-badge ggbi-drift-badge" });
     badge.appendChild(

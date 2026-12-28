@@ -173,10 +173,15 @@ export function renderConfusionLiftGain<TSelectionId>(
     if (row.x === null || row.x === undefined || String(row.x).trim() === "") {
       continue;
     }
+    const rawY2: unknown = row.y2;
     const rawPred =
       row.color !== null && row.color !== undefined && String(row.color).trim() !== ""
         ? row.color
-        : row.label;
+        : row.label !== null && row.label !== undefined && String(row.label).trim() !== ""
+          ? row.label
+          : typeof rawY2 === "string" && rawY2.trim() !== ""
+            ? rawY2
+            : null;
     if (rawPred === null || rawPred === undefined || String(rawPred).trim() === "") {
       continue;
     }
@@ -227,8 +232,15 @@ export function renderConfusionLiftGain<TSelectionId>(
 
   if (mode === "confusion") {
     const labels = result.labels;
-    const xScale = createBandScale(labels, [safeRect.x, safeRect.x + safeW], 0.06, 0.04);
-    const yScale = createBandScale(labels, [safeRect.y, safeRect.y + safeH], 0.06, 0.04);
+    const headerReserve = isCompact ? 20 : 38;
+    const matrixRect = {
+      x: safeRect.x,
+      y: safeRect.y + headerReserve,
+      width: safeW,
+      height: Math.max(20, safeH - headerReserve)
+    };
+    const xScale = createBandScale(labels, [matrixRect.x, matrixRect.x + matrixRect.width], 0.06, 0.04);
+    const yScale = createBandScale(labels, [matrixRect.y, matrixRect.y + matrixRect.height], 0.06, 0.04);
 
     const xTicks: AxisTick[] = labels.map((lbl) => ({
       pos: safeNum(xScale.center(lbl)),
@@ -239,7 +251,7 @@ export function renderConfusionLiftGain<TSelectionId>(
       label: lbl
     }));
 
-    drawAxesAndGrid(panelGroup, safeRect, theme, {
+    drawAxesAndGrid(panelGroup, matrixRect, theme, {
       xTicks,
       yTicks,
       xTitle: ctx.panelCount === 1 && !isCompact ? actualTitle : undefined,
@@ -331,7 +343,8 @@ export function renderConfusionLiftGain<TSelectionId>(
               ? (highContrast?.background ?? "#000000")
               : (highContrast?.foreground ?? "#FFFFFF")
             : pickCellTextColor(fillColor, theme.textPrimary);
-          const fontSize = Math.max(7.5, Math.min(isCompact ? 9 : 11, Math.min(bw, bh) * 0.28));
+          const maxCountFont = isCompact ? 9 : Math.min(26, Math.max(12, Math.min(bw, bh) * 0.22));
+          const fontSize = Math.max(7.5, Math.min(maxCountFont, Math.min(bw, bh) * 0.28));
           const showPct = bw >= 42 && bh >= 32;
           clipped.appendChild(
             elSvg(
@@ -381,7 +394,7 @@ export function renderConfusionLiftGain<TSelectionId>(
     if (allNumericLabels) {
       drawCustomReferenceLines(
         panelGroup,
-        safeRect,
+        matrixRect,
         theme,
         spec.styling,
         {
@@ -397,7 +410,7 @@ export function renderConfusionLiftGain<TSelectionId>(
         highContrast
       );
     } else {
-      drawCustomReferenceLines(panelGroup, safeRect, theme, spec.styling, {}, highContrast);
+      drawCustomReferenceLines(panelGroup, matrixRect, theme, spec.styling, {}, highContrast);
     }
 
     const badgeLines = isCompact
@@ -410,7 +423,7 @@ export function renderConfusionLiftGain<TSelectionId>(
       panelGroup,
       "ggbi-confusion-badge",
       safeRect.x + safeW - 6,
-      safeRect.y + 6,
+      safeRect.y + 2,
       badgeLines,
       safeW - 12,
       isCompact,

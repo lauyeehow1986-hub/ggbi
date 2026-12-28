@@ -509,7 +509,7 @@ describe("v6 MLOps Studio renderers", () => {
     expect(win.svg.querySelector(".ggbi-custom-ref-y")).not.toBeNull();
     const winBadge = win.svg.querySelector(".ggbi-ab-decision-badge")?.textContent ?? "";
     expect(winBadge).toContain("WINNER B");
-    expect(winBadge).toContain("p =");
+    expect(winBadge).toContain("p < 0.0001");
 
     const cont = makePanelContext({
       viewport: { width: 800, height: 500 },

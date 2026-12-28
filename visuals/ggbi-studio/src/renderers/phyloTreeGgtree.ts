@@ -210,10 +210,11 @@ export function renderPhyloTreeGgtree<TSelectionId>(
     return getHighContrastSeriesColor(spec.palette, idx, Math.max(1, groups.length), isDark);
   };
 
-  // Summary badge (Leaves, Max Depth, Layout)
+  // Summary badge (Leaves, Branch Depth, Hop Depth, Layout)
+  const maxHopDepth = tree.nodes.reduce((acc, n) => Math.max(acc, n.depth), 0);
   const badgeText = isCompact
     ? `Leaves: ${tree.nLeaves} · Depth: ${formatNum(tree.maxDepth, 2)} · ${layout}`
-    : `Leaves: ${tree.nLeaves} · Max Depth: ${formatNum(tree.maxDepth, 2)} · Layout: ${layout}`;
+    : `Leaves: ${tree.nLeaves} · Branch Depth: ${formatNum(tree.maxDepth, 2)} · Hops: ${maxHopDepth} · Layout: ${layout}`;
   const badgeFont = isCompact ? 8.5 : 10;
   const badgeH = isCompact ? 16 : 20;
   const badgeW = Math.min(
@@ -462,7 +463,15 @@ export function renderPhyloTreeGgtree<TSelectionId>(
     const availH = Math.max(40, panelRect.height - headerH - 8);
     const minDim = Math.min(availW, availH);
     const labelFont = isCompact ? 8 : Math.max(9, Math.min(11, theme.fontSizeLabel));
-    const labelMargin = minDim < 200 ? 34 : Math.min(82, Math.max(46, minDim * 0.18));
+    const maxLeafNameLen = tree.nodes
+      .filter((n) => n.isLeaf)
+      .reduce((acc, n) => Math.max(acc, n.id.length), 6);
+    const labelMargin = minDim < 200
+      ? 34
+      : Math.min(
+          Math.max(82, minDim * 0.24),
+          Math.max(56, maxLeafNameLen * labelFont * 0.60 + 18)
+        );
     const maxR = Math.max(18, minDim * 0.5 - labelMargin);
     const cx = safeNum(panelRect.x + panelRect.width * 0.5);
     const cy = safeNum(panelRect.y + headerH + availH * 0.5);

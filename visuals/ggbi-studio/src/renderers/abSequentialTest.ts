@@ -17,6 +17,7 @@ import {
   drawCustomReferenceLines,
   elSvg,
   formatNum,
+  formatPEquation,
   formatPValue,
   getHighContrastSeriesColor,
   getStatusPalette,
@@ -374,10 +375,10 @@ export function renderAbSequentialTest<TSelectionId>(
         : theme.panelBorder;
   const badgeFontSize = isCompact ? 8 : 9.5;
   const badgeLines = isCompact
-    ? [`${glyph} ${decisionLabel} · p=${formatPValue(latest?.pValue)} · ${liftStr}`]
+    ? [`${glyph} ${decisionLabel} · ${formatPEquation(latest?.pValue)} · ${liftStr}`]
     : [
         `${glyph} ${decisionLabel}${result.stoppedAtStep ? ` @ ${result.stoppedAtStep}` : ""}`,
-        `p = ${formatPValue(latest?.pValue)}   Lift ${liftStr}   α = ${formatNum(result.alpha, 3)}`
+        `${formatPEquation(latest?.pValue)}   Lift ${liftStr}   α = ${formatNum(result.alpha, 3)}`
       ];
   const maxLen = Math.max(...badgeLines.map((l) => l.length));
   const badgeW = Math.min(safeW - 10, Math.max(isCompact ? 120 : 182, maxLen * badgeFontSize * 0.56 + 14));

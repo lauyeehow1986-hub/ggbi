@@ -8,16 +8,30 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `6.0.0.0` |
+| Version | `6.0.1.0` |
 | Power BI Visuals API | `5.11.0` *(dev dependency `~5.11.2`, 0 mismatch warnings)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
 | Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 60 presets unlocked, zero IAP popups) |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.6.0.0.0.pbiviz` (**328,612 bytes**) |
-| SHA-256 | `A533EEF3D049A3E71BBA43023A75A789B1E946ACA4709B2C7290FF6A424B11EE` |
-| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`105` files, aggregate SHA-256 `e144e021d9f4371e5f89c0719121ece901f2abe21e4859027953b364669ed384`) |
-| Live Power BI Verification | `49 / 49` pages verified in `v5.0.1` (`datasets/ggBI_StressTest.pbix`, 47 tables); `v6.0.0` adds Step 1 UX hardening + 14 new presets (60 total) verified via 175 new automated engine/jsdom tests |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.6.0.1.0.pbiviz` (**329,114 bytes**) |
+| SHA-256 | `9CD2B9EBE6145BA0EE297EF5BAEBD2CA22102ED934A58BA7439D3A1601924947` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`106` files, aggregate SHA-256 `0822dce26f9993374f5df0b04958ed3b757b2f3094145522629afcb893445cee`) |
+| Live Power BI Verification | **`64 / 64` pages verified live** (`datasets/ggBI_StressTest.pbix`, `1,709,694` B, `66` tables); all 14 new v6 presets + EU-27 auto-detect + Step 1 Axis & Reference Lines + click selection + 8 live `v6.0.1.0` polish fixes re-verified inside Power BI Desktop |
 | Scope | Full **60-Preset Enterprise Suite across 9 Domains** (Core 10 + Clinical v3/v4/v6 + SPC/Quality v3/v4 + Analytics + Finance/Risk v5/v6 + Genomics/Omics v5/v6 + Reliability/Ops v5/v6 + Network/Causal/TS/Policy v5/v6 + **MLOps & Experimentation v6**; Step 1 UX Hardening + WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+
+---
+
+## `v6.0.1.0` Live Power BI Desktop Stress-Test & Polish Patch Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Live CUA Stress Test (Pages 50–64) | Power BI Desktop `cua-driver` (`v6.0.0.0` → `v6.0.1.0`) | **PASS** (`64 / 64` pages + secondary modes + Step 1 Axis card + EU-27 auto-detect + click selection) |
+| 8 Live Defects/Polishes Fixed | `confusionLiftGain` badge clearance/font/y2 fallback, compact landing card (`max-height: 300px`), `driftPsiMonitor` full names/staggered thresholds/top-right badge, `abSequentialTest` `p < 0.0001`, `consortFlowchart` horizontal centering, `heorCePlaneCeac` haloed quadrant labels, `candlestickBollinger` right inset, `phyloTreeGgtree` Branch Depth/Hops + radial label margin | **PASS** (`v601.regressions.test.ts` `7/7`, all patched pages re-imported & visually re-verified live) |
+| Build, Typecheck & ESLint | `npm run build:packages` (12/12) + `npm run typecheck` (13/13) + `eslint src --max-warnings=0` | **PASS** (0 errors, 0 warnings) |
+| Regression & Studio Tests | `v601.regressions` (`7/7`), `v6.mlops` (`44/44`), `v6.clinical` (`20/20`), `v6.omicsPolicy` (`33/33`), `v6.financeOps` (`12/12`), `visual.smoke` (`1/1`), `visual.integration` (`14/14`) | **PASS** (`131/131` tests) |
+| `ggbi-mcp` v4.0 + Kit Check | `node scripts/smoke-test-mcp.mjs` + `python scripts/verify_kit.py` | **PASS** (`16` tools, `60` studio / `26` skeleton, `55` paths, `0` issues) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`73` files scanned, `0` blocking findings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, **`329,114` bytes**) |
 
 ---
 
