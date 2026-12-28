@@ -12,5 +12,9 @@
   "Visual_Clinical_V4": "临床与生物统计 v4（合规）",
   "Visual_Analytics_Interactivity": "分析与交互",
   "Visual_Accessibility": "无障碍 (WCAG 2.2 AA)",
-  "Visual_Data_Reduction": "数据缩减与 Canvas2D"
+  "Visual_Data_Reduction": "数据缩减与 Canvas2D",
+  "Visual_Finance_V5": "金融与风险 (v5)",
+  "Visual_Omics_V5": "基因组与组学 (v5)",
+  "Visual_Reliability_V5": "可靠性与运维 (v5)",
+  "Visual_Network_V5": "网络、因果与时间序列 (v5)"
 }

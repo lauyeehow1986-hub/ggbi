@@ -231,6 +231,86 @@
               {
                 "value": "gage_rr_anova",
                 "displayName": "26. [Quality v4] Crossed Gage R&R (MSA 6-Pack)"
+              },
+              {
+                "value": "efficient_frontier",
+                "displayName": "27. [Finance v5] Efficient Frontier & Sharpe CAL"
+              },
+              {
+                "value": "drawdown_var",
+                "displayName": "28. [Finance v5] Drawdown Underwater & VaR / CVaR"
+              },
+              {
+                "value": "loss_triangle",
+                "displayName": "29. [Finance v5] Actuarial Loss Triangle (Chain-Ladder)"
+              },
+              {
+                "value": "ibcs_variance_bridge",
+                "displayName": "30. [Finance v5] IBCS Variance Bridge"
+              },
+              {
+                "value": "yield_curve_nss",
+                "displayName": "31. [Finance v5] Yield Curve (Nelson-Siegel-Svensson)"
+              },
+              {
+                "value": "manhattan_qq",
+                "displayName": "32. [Omics v5] GWAS Manhattan & Q-Q Plot"
+              },
+              {
+                "value": "oncoprint_matrix",
+                "displayName": "33. [Omics v5] OncoPrint Mutation Matrix"
+              },
+              {
+                "value": "gsea_ma_plot",
+                "displayName": "34. [Omics v5] GSEA Running-Score & MA Plot"
+              },
+              {
+                "value": "chord_circos",
+                "displayName": "35. [Omics v5] Offline Chord / Circos Diagram"
+              },
+              {
+                "value": "weibull_reliability",
+                "displayName": "36. [Reliability v5] Weibull Reliability & B10/B50"
+              },
+              {
+                "value": "lorenz_pareto",
+                "displayName": "37. [Reliability v5] Lorenz/Gini & Pareto 80/20"
+              },
+              {
+                "value": "ternary_diagram",
+                "displayName": "38. [Reliability v5] Ternary Phase Diagram"
+              },
+              {
+                "value": "gantt_cpm",
+                "displayName": "39. [Reliability v5] Critical-Path Gantt (CPM)"
+              },
+              {
+                "value": "polar_wind_rose",
+                "displayName": "40. [Reliability v5] Polar / Wind Rose (Rayleigh)"
+              },
+              {
+                "value": "network_graph",
+                "displayName": "41. [Network v5] Force-Directed Network Graph"
+              },
+              {
+                "value": "causal_dag",
+                "displayName": "42. [Network v5] Causal DAG (Sugiyama Layout)"
+              },
+              {
+                "value": "marimekko_mekko",
+                "displayName": "43. [Network v5] Marimekko (Variable-Width Mekko)"
+              },
+              {
+                "value": "stl_acf_timeseries",
+                "displayName": "44. [Time Series v5] STL Decomposition & ACF/PACF"
+              },
+              {
+                "value": "cohort_retention",
+                "displayName": "45. [Time Series v5] Cohort Retention Matrix"
+              },
+              {
+                "value": "hex_tile_cartogram",
+                "displayName": "46. [Geo v5] Offline Hex-Tile Cartogram"
               }
             ]
           }
@@ -882,6 +962,82 @@
         "mewmaR": { "type": { "numeric": true } },
         "gageRrAlphaInt": { "type": { "numeric": true } },
         "gageRrTolerance": { "type": { "numeric": true } }
+      }
+    },
+    "financeV5": {
+      "properties": {
+        "riskFreeRate": { "type": { "numeric": true } },
+        "varConfidence": { "type": { "numeric": true } },
+        "bridgeShowPct": { "type": { "bool": true } },
+        "nssMode": {
+          "type": {
+            "enumeration": [
+              { "value": "curve", "displayName": "Yield Curve (NSS Fit)" },
+              { "value": "spread", "displayName": "Term Spreads (bp)" }
+            ]
+          }
+        }
+      }
+    },
+    "omicsV5": {
+      "properties": {
+        "gwasGenomeWideP": { "type": { "numeric": true } },
+        "gwasSuggestiveP": { "type": { "numeric": true } },
+        "showQqInset": { "type": { "bool": true } },
+        "gseaMode": {
+          "type": {
+            "enumeration": [
+              { "value": "gsea", "displayName": "GSEA Running ES" },
+              { "value": "ma", "displayName": "MA Plot (log2FC vs A)" }
+            ]
+          }
+        }
+      }
+    },
+    "reliabilityV5": {
+      "properties": {
+        "paretoMode": {
+          "type": {
+            "enumeration": [
+              { "value": "pareto", "displayName": "Pareto 80/20 (ABC)" },
+              { "value": "lorenz", "displayName": "Lorenz Curve & Gini" }
+            ]
+          }
+        },
+        "paretoThresholdPct": { "type": { "numeric": true } },
+        "weibullConfidence": { "type": { "numeric": true } },
+        "polarBins": { "type": { "numeric": true } }
+      }
+    },
+    "networkV5": {
+      "properties": {
+        "networkLayout": {
+          "type": {
+            "enumeration": [
+              { "value": "force", "displayName": "Force-Directed (Mulberry32)" },
+              { "value": "circular", "displayName": "Circular Layout" }
+            ]
+          }
+        },
+        "stlMode": {
+          "type": {
+            "enumeration": [
+              { "value": "stl", "displayName": "STL Decomposition" },
+              { "value": "acf_pacf", "displayName": "ACF & PACF" }
+            ]
+          }
+        },
+        "stlPeriod": { "type": { "numeric": true } },
+        "hexMapPreset": {
+          "type": {
+            "enumeration": [
+              { "value": "auto", "displayName": "Auto-Detect" },
+              { "value": "us_states", "displayName": "US States (51)" },
+              { "value": "sg_areas", "displayName": "Singapore Planning Areas (28)" },
+              { "value": "world_regions", "displayName": "World Regions (30)" }
+            ]
+          }
+        }
       }
     },
     "accessibility": {

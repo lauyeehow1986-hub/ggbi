@@ -4,19 +4,35 @@ import { renderAlluvialMosaic } from "./alluvialMosaic";
 import { renderBlandAltman } from "./blandAltman";
 import { renderCalibrationDca } from "./calibrationDca";
 import { mountCanvasLayer } from "./canvasLayer";
+import { renderCausalDag } from "./causalDag";
+import { renderChordCircos } from "./chordCircos";
+import { renderCohortRetention } from "./cohortRetention";
 import { renderCompetingRisksRmst } from "./competingRisksRmst";
 import { renderCorrplotClustered } from "./corrplotClustered";
 import { renderDoseResponse4pl } from "./doseResponse4pl";
+import { renderDrawdownVar } from "./drawdownVar";
+import { renderEfficientFrontier } from "./efficientFrontier";
 import { renderForestPlot } from "./forestPlot";
 import { renderFunnelConversion } from "./funnelConversion";
 import { renderFunnelSpiegelhalter } from "./funnelSpiegelhalter";
 import { renderGageRrAnova } from "./gageRrAnova";
+import { renderGanttCpm } from "./ganttCpm";
+import { renderGseaMaPlot } from "./gseaMaPlot";
 import { renderHeatmapClustered } from "./heatmapClustered";
 import { renderHexbinContour } from "./hexbinContour";
+import { renderHexTileCartogram } from "./hexTileCartogram";
+import { renderIbcsVarianceBridge } from "./ibcsVarianceBridge";
 import { renderKaplanMeier } from "./kaplanMeier";
+import { renderLorenzPareto } from "./lorenzPareto";
+import { renderLossTriangle } from "./lossTriangle";
+import { renderManhattanQq } from "./manhattanQq";
+import { renderMarimekkoMekko } from "./marimekkoMekko";
 import { renderMultivariateSpc } from "./multivariateSpc";
+import { renderNetworkGraph } from "./networkGraph";
 import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
+import { renderOncoprintMatrix } from "./oncoprintMatrix";
 import { renderPcaUmapBiplot } from "./pcaUmapBiplot";
+import { renderPolarWindRose } from "./polarWindRose";
 import { renderProcessCapability } from "./processCapability";
 import { renderRaincloud } from "./raincloud";
 import { renderRidgeline } from "./ridgeline";
@@ -28,7 +44,9 @@ import {
   renderSignificanceBrackets
 } from "./significanceBrackets";
 import { renderSpcControlSuite } from "./spcControlSuite";
+import { renderStlAcfTimeseries } from "./stlAcfTimeseries";
 import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
+import { renderTernaryDiagram } from "./ternaryDiagram";
 import type {
   GGColumnFormats,
   GGColumnLabels,
@@ -42,6 +60,8 @@ import type {
 } from "./types";
 import { renderUpSetPlot } from "./upsetPlot";
 import { renderViolinBeeswarm } from "./violinBeeswarm";
+import { renderWeibullReliability } from "./weibullReliability";
+import { renderYieldCurveNss } from "./yieldCurveNss";
 
 export type {
   GGColumnFormats,
@@ -114,6 +134,46 @@ function dispatchPreset<TSelectionId>(
       return renderMultivariateSpc(ctx);
     case "gage_rr_anova":
       return renderGageRrAnova(ctx);
+    case "efficient_frontier":
+      return renderEfficientFrontier(ctx);
+    case "drawdown_var":
+      return renderDrawdownVar(ctx);
+    case "loss_triangle":
+      return renderLossTriangle(ctx);
+    case "ibcs_variance_bridge":
+      return renderIbcsVarianceBridge(ctx);
+    case "yield_curve_nss":
+      return renderYieldCurveNss(ctx);
+    case "manhattan_qq":
+      return renderManhattanQq(ctx);
+    case "oncoprint_matrix":
+      return renderOncoprintMatrix(ctx);
+    case "gsea_ma_plot":
+      return renderGseaMaPlot(ctx);
+    case "chord_circos":
+      return renderChordCircos(ctx);
+    case "weibull_reliability":
+      return renderWeibullReliability(ctx);
+    case "lorenz_pareto":
+      return renderLorenzPareto(ctx);
+    case "ternary_diagram":
+      return renderTernaryDiagram(ctx);
+    case "gantt_cpm":
+      return renderGanttCpm(ctx);
+    case "polar_wind_rose":
+      return renderPolarWindRose(ctx);
+    case "network_graph":
+      return renderNetworkGraph(ctx);
+    case "causal_dag":
+      return renderCausalDag(ctx);
+    case "marimekko_mekko":
+      return renderMarimekkoMekko(ctx);
+    case "stl_acf_timeseries":
+      return renderStlAcfTimeseries(ctx);
+    case "cohort_retention":
+      return renderCohortRetention(ctx);
+    case "hex_tile_cartogram":
+      return renderHexTileCartogram(ctx);
   }
 }
 
@@ -156,7 +216,20 @@ export function renderChart<TSelectionId = unknown>(
     spec.preset === "dose_response_4pl" ||
     spec.preset === "process_capability" ||
     spec.preset === "multivariate_spc" ||
-    spec.preset === "gage_rr_anova";
+    spec.preset === "gage_rr_anova" ||
+    spec.preset === "efficient_frontier" ||
+    spec.preset === "drawdown_var" ||
+    spec.preset === "loss_triangle" ||
+    spec.preset === "manhattan_qq" ||
+    spec.preset === "oncoprint_matrix" ||
+    spec.preset === "gsea_ma_plot" ||
+    spec.preset === "chord_circos" ||
+    spec.preset === "gantt_cpm" ||
+    spec.preset === "network_graph" ||
+    spec.preset === "causal_dag" ||
+    spec.preset === "stl_acf_timeseries" ||
+    spec.preset === "cohort_retention" ||
+    spec.preset === "hex_tile_cartogram";
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode

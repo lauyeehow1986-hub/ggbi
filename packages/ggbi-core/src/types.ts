@@ -24,7 +24,27 @@ export type GGPreset =
   | "dose_response_4pl"
   | "process_capability"
   | "multivariate_spc"
-  | "gage_rr_anova";
+  | "gage_rr_anova"
+  | "efficient_frontier"
+  | "drawdown_var"
+  | "loss_triangle"
+  | "ibcs_variance_bridge"
+  | "yield_curve_nss"
+  | "manhattan_qq"
+  | "oncoprint_matrix"
+  | "gsea_ma_plot"
+  | "chord_circos"
+  | "weibull_reliability"
+  | "lorenz_pareto"
+  | "ternary_diagram"
+  | "gantt_cpm"
+  | "polar_wind_rose"
+  | "network_graph"
+  | "causal_dag"
+  | "marimekko_mekko"
+  | "stl_acf_timeseries"
+  | "cohort_retention"
+  | "hex_tile_cartogram";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -196,6 +216,62 @@ export const DEFAULT_GG_QUALITY_V4_CONFIG: GGQualityV4Config = {
   gageRrTolerance: null
 };
 
+export interface GGFinanceV5Config {
+  riskFreeRate: number;
+  varConfidence: number;
+  bridgeShowPct: boolean;
+  nssMode: "curve" | "spread";
+}
+
+export const DEFAULT_GG_FINANCE_V5_CONFIG: GGFinanceV5Config = {
+  riskFreeRate: 0.03,
+  varConfidence: 0.95,
+  bridgeShowPct: true,
+  nssMode: "curve"
+};
+
+export interface GGOmicsV5Config {
+  gwasGenomeWideP: number;
+  gwasSuggestiveP: number;
+  showQqInset: boolean;
+  gseaMode: "gsea" | "ma";
+}
+
+export const DEFAULT_GG_OMICS_V5_CONFIG: GGOmicsV5Config = {
+  gwasGenomeWideP: 5e-8,
+  gwasSuggestiveP: 1e-5,
+  showQqInset: true,
+  gseaMode: "gsea"
+};
+
+export interface GGReliabilityV5Config {
+  paretoMode: "pareto" | "lorenz";
+  paretoThresholdPct: number;
+  weibullConfidence: number;
+  polarBins: number;
+}
+
+export const DEFAULT_GG_RELIABILITY_V5_CONFIG: GGReliabilityV5Config = {
+  paretoMode: "pareto",
+  paretoThresholdPct: 80,
+  weibullConfidence: 0.95,
+  polarBins: 12
+};
+
+export interface GGNetworkV5Config {
+  networkLayout: "force" | "circular";
+  stlMode: "stl" | "acf_pacf";
+  stlPeriod: number;
+  hexMapPreset: "auto" | "us_states" | "sg_areas" | "world_regions";
+}
+
+export const DEFAULT_GG_NETWORK_V5_CONFIG: GGNetworkV5Config = {
+  networkLayout: "force",
+  stlMode: "stl",
+  stlPeriod: 12,
+  hexMapPreset: "auto"
+};
+
 export interface GGAccessibilityConfig {
   showAccessibleTableToggle: boolean;
   locale: string;
@@ -223,6 +299,10 @@ export interface GGSpec {
   spc?: GGSpcConfig;
   qualityV4?: GGQualityV4Config;
   analytics?: GGAnalyticsConfig;
+  financeV5?: GGFinanceV5Config;
+  omicsV5?: GGOmicsV5Config;
+  reliabilityV5?: GGReliabilityV5Config;
+  networkV5?: GGNetworkV5Config;
   accessibility?: GGAccessibilityConfig;
 }
 
@@ -268,6 +348,10 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   spc: DEFAULT_GG_SPC_CONFIG,
   qualityV4: DEFAULT_GG_QUALITY_V4_CONFIG,
   analytics: DEFAULT_GG_ANALYTICS_CONFIG,
+  financeV5: DEFAULT_GG_FINANCE_V5_CONFIG,
+  omicsV5: DEFAULT_GG_OMICS_V5_CONFIG,
+  reliabilityV5: DEFAULT_GG_RELIABILITY_V5_CONFIG,
+  networkV5: DEFAULT_GG_NETWORK_V5_CONFIG,
   accessibility: DEFAULT_GG_ACCESSIBILITY_CONFIG
 };
 

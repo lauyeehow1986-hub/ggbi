@@ -94,10 +94,10 @@ for icon_rel in [
             if (w, h) != (20, 20):
                 errors.append(f"ICON SIZE MISMATCH ({icon_rel}): expected 20x20, got {w}x{h}")
 
-# Verify 26-preset count in both capabilities.json manifests
-for cap_rel in [
-    "visuals/ggbi-studio/capabilities.json",
-    "starter-templates/ggbi-visual-skeleton/capabilities.json",
+# Verify preset count in both capabilities.json manifests (studio=46, starter skeleton=26)
+for cap_rel, expected_presets in [
+    ("visuals/ggbi-studio/capabilities.json", 46),
+    ("starter-templates/ggbi-visual-skeleton/capabilities.json", 26),
 ]:
     cap_path = ROOT / cap_rel
     if cap_path.exists():
@@ -110,8 +110,10 @@ for cap_rel in [
             .get("type", {})
             .get("enumeration", [])
         )
-        if len(enum_vals) != 26:
-            errors.append(f"PRESET COUNT MISMATCH ({cap_rel}): expected 26, got {len(enum_vals)}")
+        if len(enum_vals) != expected_presets:
+            errors.append(
+                f"PRESET COUNT MISMATCH ({cap_rel}): expected {expected_presets}, got {len(enum_vals)}"
+            )
 
 # Verify zero ./clinicalOracle imports inside visual source trees
 for src_rel in ["visuals/ggbi-studio/src", "starter-templates/ggbi-visual-skeleton/src"]:

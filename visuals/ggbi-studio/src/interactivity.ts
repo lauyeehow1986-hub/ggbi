@@ -35,7 +35,27 @@ const PRESET_FIELD_HINTS: Record<GGPreset, string> = {
   dose_response_4pl: "X (dose / concentration), Y (response), optional Color (compound).",
   process_capability: "Y (measurement), optional X (order / subgroup), configure LSL/USL in Format Pane.",
   multivariate_spc: "X (observation / time), Y (value), Color (variable name).",
-  gage_rr_anova: "X (part), Y (measurement), Color (operator)."
+  gage_rr_anova: "X (part), Y (measurement), Color (operator).",
+  efficient_frontier: "X (time), Y (return), Color or Repel Label (asset name).",
+  drawdown_var: "X (date / order), Y (return or equity price).",
+  loss_triangle: "X (development lag), Y (cumulative loss), Color or Repel Label (origin year).",
+  ibcs_variance_bridge: "X or Repel Label (step), Y (value), optional Color (start/delta/subtotal/end).",
+  yield_curve_nss: "X or Repel Label (tenor e.g. 3M, 2Y, 10Y, 30Y), Y (yield %).",
+  manhattan_qq: "X (position or chr:pos), Y (p-value), Color (chromosome), optional Repel Label (SNP/gene).",
+  oncoprint_matrix: "X (sample ID), Repel Label (gene), Color (alteration type(s) ; or , separated).",
+  gsea_ma_plot: "GSEA: X (gene), Y (ranking metric), Color (hit flag). MA: X (baseMean), Y (log2FC), Y2 (p-value).",
+  chord_circos: "X (source), Color or Repel Label (target), Y (weight).",
+  weibull_reliability: "X or Y (time to failure), Y2 (event 0/1, default 1).",
+  lorenz_pareto: "X (category / item), Y (value / count).",
+  ternary_diagram: "X (component A), Y (component B), Y2 (component C), optional Color / Label.",
+  gantt_cpm: "X or Repel Label (task ID), Y (duration), optional Color (group), Facet Col (dependsOn).",
+  polar_wind_rose: "X (angle in degrees 0..360), optional Y (magnitude), Color (group).",
+  network_graph: "X (source node), Color or Repel Label (target node), optional Y (weight).",
+  causal_dag: "X (source node), Color or Repel Label (target node), optional Y (path coefficient).",
+  marimekko_mekko: "X (column category), Color (segment), Y (value).",
+  stl_acf_timeseries: "X (time order / label), Y (numeric value).",
+  cohort_retention: "X (period), Color or Repel Label (cohort), Y (value).",
+  hex_tile_cartogram: "X or Repel Label (US state, SG area, ISO-3 country), Y (metric)."
 };
 
 export interface CrossFilterPayload {

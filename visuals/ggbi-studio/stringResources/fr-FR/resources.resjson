@@ -12,5 +12,9 @@
   "Visual_Clinical_V4": "Clinique et biostatistiques v4 (Réglementé)",
   "Visual_Analytics_Interactivity": "Analytique et interactivité",
   "Visual_Accessibility": "Accessibilité (WCAG 2.2 AA)",
-  "Visual_Data_Reduction": "Réduction des données et Canvas2D"
+  "Visual_Data_Reduction": "Réduction des données et Canvas2D",
+  "Visual_Finance_V5": "Finance et risque (v5)",
+  "Visual_Omics_V5": "Génomique et omique (v5)",
+  "Visual_Reliability_V5": "Fiabilité et opérations (v5)",
+  "Visual_Network_V5": "Réseau, causal et séries (v5)"
 }

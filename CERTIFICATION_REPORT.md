@@ -8,16 +8,30 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `4.1.0.0` |
+| Version | `5.0.0.0` |
 | Power BI Visuals API | `5.11.0` *(dev dependency `~5.11.2`, 0 mismatch warnings)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 26 presets unlocked, zero IAP popups) |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.4.1.0.0.pbiviz` (**173,446 bytes**) |
-| SHA-256 | `905638D4F6D45D4159823C362C1B74818A3EBB12F839E9AE14552974C2E49E15` |
-| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`60` files, aggregate SHA-256 `b74cbc06f1dcf4b5768623d2af7f0d2eeff08f3ea1141fac6d2e2760a3bdf19b`) |
-| Live Power BI Verification | **`29 / 29` pages verified** in `datasets/ggBI_StressTest.pbix` (`27` tables, `1,223,597` bytes; Power BI Service & PDF/PPTX QA in manual checklist) |
-| Scope | Full **26-Preset Enterprise Suite** (Core 10 + Clinical v3/v4 11–14, 21–23 + SPC/Quality v3/v4 15, 24–26 + Analytics 16–20; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 46 presets unlocked, zero IAP popups) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.5.0.0.0.pbiviz` (**253,347 bytes**) |
+| SHA-256 | `A9FB666F98ED39644718D0706BA6136143DBE7555ACEF8DB535948D9AF4109AC` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`84` files, aggregate SHA-256 `7fe7e4ce78a77d0e1f92b218c55657b8779270e9cd33c7c77d20f915b48dd81b`) |
+| Live Power BI Verification | **`29 / 29` pages verified** on `v4.x` (`datasets/ggBI_StressTest.pbix`); `v5.0.0` 20 new presets verified via 205 new unit + jsdom renderer tests |
+| Scope | Full **46-Preset Enterprise Suite across 8 Domains** (Core 10 + Clinical v3/v4 + SPC/Quality v3/v4 + Analytics + Finance v5 + Omics v5 + Reliability v5 + Network/Causal/TS/Geo v5; WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+
+---
+
+## `v5.0.0.0` 46-Preset Multi-Domain Expansion Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| 4 New Zero-Dep Pure-TS Packages | `@ggbi/finance`, `@ggbi/omics`, `@ggbi/reliability`, `@ggbi/network` | **PASS** (`62/62` engine tests) |
+| 20 New Studio Renderers (jsdom) | `v5.finance`, `v5.omics`, `v5.reliability`, `v5.network` (`300×200`, `800×500`, `1600×900`, HC, Hybrid Canvas2D) | **PASS** (`143/143` renderer tests) |
+| All 12 Workspaces Build & Typecheck | `npm run build:packages` + `npm run typecheck` | **PASS** (0 errors) |
+| ESLint Microsoft Rules | `npm run lint` (`eslint src --max-warnings=0`) | **PASS** (0 errors, 0 warnings) |
+| `ggbi-mcp` v4.0 (16 tools) + Kit Check | `node scripts/smoke-test-mcp.mjs` + `python scripts/verify_kit.py` | **PASS** (`46` studio / `26` skeleton, `0` issues) |
+| Visual + v5 + CRAN Vitest Suite | `npx vitest run` (19 files) | **PASS** (`328/328` tests) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities`) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, `253,347` bytes; `apiVersion` & `Allow Interactions` clean!) |
 
 ---
 

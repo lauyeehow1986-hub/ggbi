@@ -8,7 +8,7 @@
     "visuals/*"
   ],
   "scripts": {
-    "build:packages": "npm run build --workspace=@ggbi/core && npm run build --workspace=@ggbi/repel && npm run build --workspace=@ggbi/stats && npm run build --workspace=@ggbi/clinical && npm run build --workspace=@ggbi/spc && npm run build --workspace=@ggbi/analytics && npm run build --workspace=@ggbi/migrator",
+    "build:packages": "npm run build --workspace=@ggbi/core && npm run build --workspace=@ggbi/repel && npm run build --workspace=@ggbi/stats && npm run build --workspace=@ggbi/clinical && npm run build --workspace=@ggbi/spc && npm run build --workspace=@ggbi/analytics && npm run build --workspace=@ggbi/migrator && npm run build --workspace=@ggbi/finance && npm run build --workspace=@ggbi/omics && npm run build --workspace=@ggbi/reliability && npm run build --workspace=@ggbi/network",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "lint": "npm run lint --workspace=ggbi-studio-visual",

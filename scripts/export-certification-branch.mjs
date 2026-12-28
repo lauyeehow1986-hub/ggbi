@@ -31,7 +31,11 @@ const vendorMap = [
   { pkg: "@ggbi/stats", srcDir: path.join(REPO_ROOT, "packages", "ggbi-stats", "src"), targetRel: "src/vendor/ggbi-stats" },
   { pkg: "@ggbi/clinical", srcDir: path.join(REPO_ROOT, "packages", "ggbi-clinical", "src"), targetRel: "src/vendor/ggbi-clinical" },
   { pkg: "@ggbi/spc", srcDir: path.join(REPO_ROOT, "packages", "ggbi-spc", "src"), targetRel: "src/vendor/ggbi-spc" },
-  { pkg: "@ggbi/analytics", srcDir: path.join(REPO_ROOT, "packages", "ggbi-analytics", "src"), targetRel: "src/vendor/ggbi-analytics" }
+  { pkg: "@ggbi/analytics", srcDir: path.join(REPO_ROOT, "packages", "ggbi-analytics", "src"), targetRel: "src/vendor/ggbi-analytics" },
+  { pkg: "@ggbi/finance", srcDir: path.join(REPO_ROOT, "packages", "ggbi-finance", "src"), targetRel: "src/vendor/ggbi-finance" },
+  { pkg: "@ggbi/omics", srcDir: path.join(REPO_ROOT, "packages", "ggbi-omics", "src"), targetRel: "src/vendor/ggbi-omics" },
+  { pkg: "@ggbi/reliability", srcDir: path.join(REPO_ROOT, "packages", "ggbi-reliability", "src"), targetRel: "src/vendor/ggbi-reliability" },
+  { pkg: "@ggbi/network", srcDir: path.join(REPO_ROOT, "packages", "ggbi-network", "src"), targetRel: "src/vendor/ggbi-network" }
 ];
 
 const EXCLUDED_DIRS = new Set(["node_modules", ".tmp", "dist", ".git", ".vscode"]);

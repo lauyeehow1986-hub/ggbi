@@ -12,5 +12,9 @@
   "Visual_Clinical_V4": "臨床・生物統計 v4（規制対応）",
   "Visual_Analytics_Interactivity": "分析とインタラクション",
   "Visual_Accessibility": "アクセシビリティ (WCAG 2.2 AA)",
-  "Visual_Data_Reduction": "データ削減と Canvas2D"
+  "Visual_Data_Reduction": "データ削減と Canvas2D",
+  "Visual_Finance_V5": "金融・リスク (v5)",
+  "Visual_Omics_V5": "ゲノミクス・オミクス (v5)",
+  "Visual_Reliability_V5": "信頼性・運用 (v5)",
+  "Visual_Network_V5": "ネットワーク・因果・時系列 (v5)"
 }

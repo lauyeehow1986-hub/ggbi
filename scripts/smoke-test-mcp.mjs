@@ -88,13 +88,16 @@ async function main() {
       throw new Error("Missing tool: validate_v5_visual_integrity");
     }
 
-    for (const relDir of ["visuals/ggbi-studio", "starter-templates/ggbi-visual-skeleton"]) {
+    for (const [relDir, expectedCount] of [
+      ["visuals/ggbi-studio", 46],
+      ["starter-templates/ggbi-visual-skeleton", 26]
+    ]) {
       const callResp = await client.request("tools/call", {
         name: "validate_v5_visual_integrity",
         arguments: { visualDir: path.resolve(ROOT, relDir) }
       });
       const parsed = JSON.parse(callResp.content[0].text);
-      if (!parsed.passed || parsed.issueCount !== 0 || parsed.checkedPresetCount !== 26) {
+      if (!parsed.passed || parsed.issueCount !== 0 || parsed.checkedPresetCount !== expectedCount) {
         throw new Error(`Integrity failed for ${relDir}: ${JSON.stringify(parsed)}`);
       }
       console.log(`PASS validate_v5_visual_integrity(${relDir}): layout=${parsed.layoutDetected}, presets=${parsed.checkedPresetCount}, issues=0`);
@@ -105,8 +108,8 @@ async function main() {
       arguments: {}
     });
     const presets = JSON.parse(presetsResp.content[0].text);
-    if (!Array.isArray(presets) || presets.length !== 26) {
-      throw new Error(`Expected 26 presets from list_ggbi_presets, got ${presets?.length}`);
+    if (!Array.isArray(presets) || presets.length !== 46) {
+      throw new Error(`Expected 46 presets from list_ggbi_presets, got ${presets?.length}`);
     }
 
     console.log(`PASS ggbi-mcp-server v4.0 stdio smoke: ${toolNames.length} tools, ${presets.length} presets`);

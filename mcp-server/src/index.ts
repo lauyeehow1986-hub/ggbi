@@ -269,10 +269,10 @@ server.tool(
   async ({ visualDir, versionLabel }) => ({ content: [{ type: "text", text: JSON.stringify(generateGxpCsaTraceabilityReport(visualDir, versionLabel), null, 2) }] })
 );
 
-// 15. List all 26 ggBI v4 presets
+// 15. List all 46 ggBI v5 presets
 server.tool(
   "list_ggbi_presets",
-  "Return the full 26-preset catalog of ggBI v4 across Core (1-10), Clinical v3/v4 (11-14, 21-23), SPC/Quality v3/v4 (15, 24-26), and Analytics (16-20).",
+  "Return the full 46-preset catalog of ggBI v5 across Core (1-10), Clinical v3/v4 (11-14, 21-23), SPC/Quality v3/v4 (15, 24-26), Analytics (16-20), Finance/Risk (27-31), Genomics/Omics (32-35), Reliability/Ops (36-40), and Network/Causal/TS/Geo (41-46).",
   {},
   async () => {
     const catalog = [
@@ -301,7 +301,27 @@ server.tool(
       { num: 23, track: "Clinical v4", id: "dose_response_4pl", name: "4PL / 5PL Hill Dose-Response Curve (EC50/IC50)" },
       { num: 24, track: "Quality v4", id: "process_capability", name: "Process Capability (Normal + Box-Cox + Clements Percentile)" },
       { num: 25, track: "Quality v4", id: "multivariate_spc", name: "Multivariate SPC (Hotelling T2 + MYT + MEWMA)" },
-      { num: 26, track: "Quality v4", id: "gage_rr_anova", name: "Crossed Gage R&R Two-Way ANOVA (MSA 6-Pack + AIAG ndc)" }
+      { num: 26, track: "Quality v4", id: "gage_rr_anova", name: "Crossed Gage R&R Two-Way ANOVA (MSA 6-Pack + AIAG ndc)" },
+      { num: 27, track: "Finance v5", id: "efficient_frontier", name: "Markowitz Efficient Frontier & Sharpe CAL" },
+      { num: 28, track: "Finance v5", id: "drawdown_var", name: "Drawdown Underwater & VaR / CVaR (Historical + Cornish-Fisher)" },
+      { num: 29, track: "Finance v5", id: "loss_triangle", name: "Actuarial Loss Development Triangle (Chain-Ladder + Mack SE)" },
+      { num: 30, track: "Finance v5", id: "ibcs_variance_bridge", name: "IBCS Variance Bridge / Waterfall" },
+      { num: 31, track: "Finance v5", id: "yield_curve_nss", name: "Yield Curve (Nelson-Siegel-Svensson) & Term Spreads" },
+      { num: 32, track: "Omics v5", id: "manhattan_qq", name: "GWAS Manhattan & Q-Q Plot (λGC, Canvas2D)" },
+      { num: 33, track: "Omics v5", id: "oncoprint_matrix", name: "OncoPrint Mutation Matrix (Memo-Sort)" },
+      { num: 34, track: "Omics v5", id: "gsea_ma_plot", name: "GSEA Running-Score & MA Plot" },
+      { num: 35, track: "Omics v5", id: "chord_circos", name: "Offline Chord / Circos Flow Diagram" },
+      { num: 36, track: "Reliability v5", id: "weibull_reliability", name: "Weibull Reliability Probability Plot (MLE, B10/B50/MTTF)" },
+      { num: 37, track: "Reliability v5", id: "lorenz_pareto", name: "Lorenz Curve / Gini & Automated Pareto 80/20 (ABC)" },
+      { num: 38, track: "Reliability v5", id: "ternary_diagram", name: "Ternary Composition / Phase Diagram" },
+      { num: 39, track: "Reliability v5", id: "gantt_cpm", name: "Critical-Path Gantt Timeline (CPM + Slack)" },
+      { num: 40, track: "Reliability v5", id: "polar_wind_rose", name: "Polar / Wind Rose (Circular Stats & Rayleigh Test)" },
+      { num: 41, track: "Network v5", id: "network_graph", name: "Force-Directed Network Graph (Brandes + Communities)" },
+      { num: 42, track: "Network v5", id: "causal_dag", name: "Causal DAG (Sugiyama Layout & Role Inference)" },
+      { num: 43, track: "Network v5", id: "marimekko_mekko", name: "Marimekko (Variable-Width Mekko)" },
+      { num: 44, track: "Time Series v5", id: "stl_acf_timeseries", name: "STL Decomposition & ACF / PACF" },
+      { num: 45, track: "Time Series v5", id: "cohort_retention", name: "Cohort Retention Matrix & Weighted Curve" },
+      { num: 46, track: "Geo v5", id: "hex_tile_cartogram", name: "Offline Hex-Tile Cartogram (US / SG / World)" }
     ];
     return { content: [{ type: "text", text: JSON.stringify(catalog, null, 2) }] };
   }
