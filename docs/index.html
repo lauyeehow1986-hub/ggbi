@@ -305,6 +305,270 @@
                 <td><code>gage_rr_anova</code></td>
                 <td><code>X</code> (Part), <code>Y</code> (Measurement), <code>Y2</code> (Rep ID), <code>Color</code> (Operator)</td>
               </tr>
+              <tr>
+                <td>27</td>
+                <td><code>PortfolioAnalytics</code> Efficient Frontier &amp; Sharpe CAL</td>
+                <td><code>efficient_frontier</code></td>
+                <td><code>X</code> (Period), <code>Y</code> (Return), <code>Color</code> (Asset)</td>
+              </tr>
+              <tr>
+                <td>28</td>
+                <td><code>PerformanceAnalytics</code> Drawdown, VaR &amp; CVaR</td>
+                <td><code>drawdown_var</code></td>
+                <td><code>X</code> (Day / Date), <code>Y</code> (Return)</td>
+              </tr>
+              <tr>
+                <td>29</td>
+                <td><code>ChainLadder::MackChainLadder</code> Loss Triangle</td>
+                <td><code>loss_triangle</code></td>
+                <td><code>X</code> (Dev Lag), <code>Y</code> (Cum Paid), <code>Color</code> (Origin Year)</td>
+              </tr>
+              <tr>
+                <td>30</td>
+                <td><code>waterfalls::waterfall</code> IBCS Variance Bridge</td>
+                <td><code>ibcs_variance_bridge</code></td>
+                <td><code>X</code> (Step Label), <code>Y</code> (Amount), <code>Color</code> (Step Kind)</td>
+              </tr>
+              <tr>
+                <td>31</td>
+                <td><code>YieldCurve::Svensson</code> NSS Term Structure</td>
+                <td><code>yield_curve_nss</code></td>
+                <td><code>X</code> (Tenor), <code>Y</code> (Yield %)</td>
+              </tr>
+              <tr>
+                <td>32</td>
+                <td><code>qqman::manhattan</code> GWAS Manhattan &amp; Q-Q (Canvas2D)</td>
+                <td><code>manhattan_qq</code></td>
+                <td><code>X</code> (Position), <code>Y</code> (p-value), <code>Color</code> (Chr), <code>Repel Label</code> (SNP ID)</td>
+              </tr>
+              <tr>
+                <td>33</td>
+                <td><code>ComplexHeatmap::oncoPrint</code> Mutation Matrix</td>
+                <td><code>oncoprint_matrix</code></td>
+                <td><code>X</code> (Sample ID), <code>Color</code> (Alteration), <code>Repel Label</code> (Gene)</td>
+              </tr>
+              <tr>
+                <td>34</td>
+                <td><code>enrichplot::gseaplot2</code> GSEA Running-Score &amp; MA</td>
+                <td><code>gsea_ma_plot</code></td>
+                <td><code>X</code> (Gene), <code>Y</code> (Rank Metric), <code>Color</code> (Hit flag)</td>
+              </tr>
+              <tr>
+                <td>35</td>
+                <td><code>circlize::chordDiagram</code> Offline Chord / Circos</td>
+                <td><code>chord_circos</code></td>
+                <td><code>X</code> (Source), <code>Y</code> (Flow Value), <code>Color</code> (Target)</td>
+              </tr>
+              <tr>
+                <td>36</td>
+                <td><code>WeibullR::wblr.fit</code> Weibull Reliability (B10/B50)</td>
+                <td><code>weibull_reliability</code></td>
+                <td><code>X</code> (Time to Fail), <code>Y2</code> (Failed <code>0/1</code>), <code>Repel Label</code> (Unit ID)</td>
+              </tr>
+              <tr>
+                <td>37</td>
+                <td><code>qcc::pareto.chart</code> / <code>ineq::Lc</code> Pareto &amp; Lorenz</td>
+                <td><code>lorenz_pareto</code></td>
+                <td><code>X</code> (Category), <code>Y</code> (Count / Value)</td>
+              </tr>
+              <tr>
+                <td>38</td>
+                <td><code>ggtern</code> Ternary Composition / Phase Diagram</td>
+                <td><code>ternary_diagram</code></td>
+                <td><code>X</code> (Comp A), <code>Y</code> (Comp B), <code>Y2</code> (Comp C), <code>Color</code> (Class)</td>
+              </tr>
+              <tr>
+                <td>39</td>
+                <td><code>projmgr::gantt</code> Critical-Path Gantt (CPM + Slack)</td>
+                <td><code>gantt_cpm</code></td>
+                <td><code>X</code> (Task ID), <code>Y</code> (Duration), <code>Color</code> (Workstream), <code>Tooltips</code> (Depends On)</td>
+              </tr>
+              <tr>
+                <td>40</td>
+                <td><code>openair::windRose</code> Polar / Wind Rose (Rayleigh)</td>
+                <td><code>polar_wind_rose</code></td>
+                <td><code>X</code> (Angle °), <code>Y</code> (Magnitude), <code>Color</code> (Band), <code>Repel Label</code> (Obs ID)</td>
+              </tr>
+              <tr>
+                <td>41</td>
+                <td><code>ggraph</code> / <code>igraph</code> Force-Directed Network Graph</td>
+                <td><code>network_graph</code></td>
+                <td><code>X</code> (Source Node), <code>Y</code> (Edge Weight), <code>Color</code> (Target Node)</td>
+              </tr>
+              <tr>
+                <td>42</td>
+                <td><code>ggdag</code> Causal DAG (Sugiyama Layout)</td>
+                <td><code>causal_dag</code></td>
+                <td><code>X</code> (From Node), <code>Y</code> (Path Coef), <code>Color</code> (To Node)</td>
+              </tr>
+              <tr>
+                <td>43</td>
+                <td><code>ggmosaic</code> Marimekko (Variable-Width Mekko)</td>
+                <td><code>marimekko_mekko</code></td>
+                <td><code>X</code> (Column Group), <code>Y</code> (Value), <code>Color</code> (Segment)</td>
+              </tr>
+              <tr>
+                <td>44</td>
+                <td><code>feasts::STL</code> Decomposition &amp; ACF / PACF</td>
+                <td><code>stl_acf_timeseries</code></td>
+                <td><code>X</code> (Period / Date), <code>Y</code> (Value)</td>
+              </tr>
+              <tr>
+                <td>45</td>
+                <td>Cohort Retention Triangle &amp; Weighted Curve</td>
+                <td><code>cohort_retention</code></td>
+                <td><code>X</code> (Rel. Period), <code>Y</code> (Active Users), <code>Color</code> (Cohort)</td>
+              </tr>
+              <tr>
+                <td>46</td>
+                <td><code>geofacet</code> Offline Hex Cartogram (US/SG/EU-27/UK/ASEAN/World)</td>
+                <td><code>hex_tile_cartogram</code></td>
+                <td><code>X</code> (Region / Code), <code>Y</code> (Metric) · <em>Auto-Detect grid</em></td>
+              </tr>
+              <tr>
+                <td>47</td>
+                <td><code>caret::confusionMatrix</code> / <code>ROCR</code> Gain, KS &amp; Lift</td>
+                <td><code>confusion_lift_gain</code></td>
+                <td><code>X</code> (Actual), <code>Y</code> (Score / Prob), <code>Color</code> (Predicted)</td>
+              </tr>
+              <tr>
+                <td>48</td>
+                <td><code>pdp::partial</code> Partial Dependence &amp; ICE / c-ICE</td>
+                <td><code>pdp_ice_plot</code></td>
+                <td><code>X</code> (Feature Val), <code>Y</code> (Predicted Y), <code>Color</code> (Instance ID)</td>
+              </tr>
+              <tr>
+                <td>49</td>
+                <td><code>scorecard::perf_psi</code> Data Drift (PSI &amp; 2-Sample KS)</td>
+                <td><code>drift_psi_monitor</code></td>
+                <td><code>X</code> (Feature), <code>Y</code> (Value), <code>Color</code> (Ref / Cur Split)</td>
+              </tr>
+              <tr>
+                <td>50</td>
+                <td><code>gsDesign</code> Sequential A/B Test (Alpha-Spending)</td>
+                <td><code>ab_sequential_test</code></td>
+                <td><code>X</code> (Step), <code>Y</code> (Conversions), <code>Y2</code> (Visitors), <code>Color</code> (Variant)</td>
+              </tr>
+              <tr>
+                <td>51</td>
+                <td><code>consort::consort_plot</code> Trial Flow Diagram</td>
+                <td><code>consort_flowchart</code></td>
+                <td><code>X</code> (Stage Order), <code>Y</code> (Count), <code>Color</code> (Stage Type), <code>Repel Label</code> (Label)</td>
+              </tr>
+              <tr>
+                <td>52</td>
+                <td><code>vpc::vpc</code> PK/PD VPC (p5/p50/p95 + AUC) &amp; Spider</td>
+                <td><code>pkpd_vpc_spider</code></td>
+                <td><code>X</code> (Time), <code>Y</code> (Observed Conc), <code>Y2</code> (Simulated Conc)</td>
+              </tr>
+              <tr>
+                <td>53</td>
+                <td><code>BCEA</code> HEOR Cost-Effectiveness Plane &amp; CEAC</td>
+                <td><code>heor_ce_plane_ceac</code></td>
+                <td><code>X</code> (ΔQALY), <code>Y</code> (ΔCost), <code>Color</code> (Strategy)</td>
+              </tr>
+              <tr>
+                <td>54</td>
+                <td><code>quantmod::chartSeries</code> Candlestick, Bollinger &amp; RSI-14</td>
+                <td><code>candlestick_bollinger</code></td>
+                <td><code>X</code> (Bar Index / Date), <code>Y</code> (Close), <code>Y2</code> (Open)</td>
+              </tr>
+              <tr>
+                <td>55</td>
+                <td>Stephen Few IBCS Bullet &amp; Credit Vintage Seasoning</td>
+                <td><code>bullet_vintage_credit</code></td>
+                <td><code>X</code> (KPI / Vintage), <code>Y</code> (Actual), <code>Y2</code> (Target)</td>
+              </tr>
+              <tr>
+                <td>56</td>
+                <td><code>bupaR::process_map</code> Directly-Follows Graph (DFG)</td>
+                <td><code>process_mining_dfg</code></td>
+                <td><code>X</code> (Case ID), <code>Y</code> (Timestamp hrs), <code>Color</code> (Activity)</td>
+              </tr>
+              <tr>
+                <td>57</td>
+                <td>Ishikawa 6M Fishbone, OEE Waterfall &amp; RUL</td>
+                <td><code>ishikawa_oee_rul</code></td>
+                <td><code>X</code> (Metric / Cause), <code>Y</code> (Pct / Impact)</td>
+              </tr>
+              <tr>
+                <td>58</td>
+                <td><code>ggtree</code> Phylogenetic Tree (Rectangular / Radial)</td>
+                <td><code>phylo_tree_ggtree</code></td>
+                <td><code>X</code> (Parent), <code>Y</code> (Branch Len), <code>Color</code> (Clade), <code>Repel Label</code> (Taxon)</td>
+              </tr>
+              <tr>
+                <td>59</td>
+                <td><code>Seurat::DotPlot</code> scRNA-seq Marker Gene DotPlot</td>
+                <td><code>scrna_dotplot</code></td>
+                <td><code>X</code> (Cluster), <code>Y</code> (Mean Expr), <code>Y2</code> (% Expr), <code>Color</code> (Gene)</td>
+              </tr>
+              <tr>
+                <td>60</td>
+                <td>Calendar Heatmap, Horizon Band &amp; Population Pyramid</td>
+                <td><code>calendar_horizon_pyramid</code></td>
+                <td><code>X</code> (ISO Date / Age), <code>Y</code> (Value), <code>Color</code> (Optional group)</td>
+              </tr>
+              <tr>
+                <td>61</td>
+                <td><code>HH::likert</code> Diverging Stacked Bar</td>
+                <td><code>likert_diverging</code></td>
+                <td><code>X</code> (Item), <code>Y</code> (Response Count), <code>Color</code> (Response)</td>
+              </tr>
+              <tr>
+                <td>62</td>
+                <td><code>ggbump::geom_bump</code> Rank Trajectory Chart</td>
+                <td><code>bump_rank_chart</code></td>
+                <td><code>X</code> (Period), <code>Y</code> (Rank), <code>Color</code> (Series)</td>
+              </tr>
+              <tr>
+                <td>63</td>
+                <td><code>fixest::iplot</code> Event Study / Diff-in-Diff (DiD)</td>
+                <td><code>event_study_did</code></td>
+                <td><code>X</code> (Rel. Time), <code>Y</code> (Estimate), <code>Y2</code> (SE)</td>
+              </tr>
+              <tr>
+                <td>64</td>
+                <td><code>modelsummary::modelplot</code> Multi-Model Coef (dwplot)</td>
+                <td><code>coef_multi_model</code></td>
+                <td><code>X</code> (Term), <code>Y</code> (Estimate), <code>Y2</code> (SE), <code>Color</code> (Model)</td>
+              </tr>
+              <tr>
+                <td>65</td>
+                <td><code>Robyn</code> MMM / Hill Saturation Response Curve</td>
+                <td><code>mmm_saturation_curve</code></td>
+                <td><code>X</code> (Spend), <code>Y</code> (Incremental Rev), <code>Color</code> (Channel)</td>
+              </tr>
+              <tr>
+                <td>66</td>
+                <td><code>GGally::ggparcoord</code> Parallel Coordinates</td>
+                <td><code>parallel_coords</code></td>
+                <td><code>X</code> (Dimension), <code>Y</code> (Value), <code>Color</code> (Group), <code>Repel Label</code> (ID)</td>
+              </tr>
+              <tr>
+                <td>67</td>
+                <td><code>mcr::mcreg</code> Passing-Bablok &amp; Deming (CLSI EP09)</td>
+                <td><code>method_comparison_pb</code></td>
+                <td><code>X</code> (Ref Method), <code>Y</code> (Test Method)</td>
+              </tr>
+              <tr>
+                <td>68</td>
+                <td><code>biscale</code> Bivariate 3×3 Choropleth Hex Map</td>
+                <td><code>bivariate_hex_map</code></td>
+                <td><code>X</code> (State / Area), <code>Y</code> (Metric X), <code>Y2</code> (Metric Y)</td>
+              </tr>
+              <tr>
+                <td>69</td>
+                <td><code>plotrix::taylor.diagram</code> Model Skill Diagram</td>
+                <td><code>taylor_diagram</code></td>
+                <td><code>X</code> (Observed), <code>Y</code> (Predicted), <code>Repel Label</code> (Model)</td>
+              </tr>
+              <tr>
+                <td>70</td>
+                <td><code>plot(lm(...))</code> 4-Panel Regression Diagnostics</td>
+                <td><code>regression_diagnostics</code></td>
+                <td><code>X</code> (Predictor), <code>Y</code> (Outcome), <code>Repel Label</code> (Obs ID)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -338,10 +602,11 @@
             <code>Facet Row</code>, <code>Facet Column</code>, or <code>Tooltips</code>.
           </li>
           <li>
-            <strong>Style like <code>ggplot2</code>:</strong> Open <strong>Format visual → Grammar &amp; Theme</strong>
-            to pick a preset, theme (<code>minimal</code>, <code>bw</code>, <code>classic</code>, <code>light</code>,
-            <code>dark</code>, <code>pubr</code>), and colorblind-safe palette (<code>viridis</code>, <code>cividis</code>,
-            <code>inferno</code>, <code>plasma</code>, <code>Okabe-Ito</code>, <code>RdBu</code>).
+            <strong>Style like <code>ggplot2</code>:</strong> Use the in-canvas <strong>Quick Preset Browser (70)</strong>
+            or open <strong>Format visual → Grammar &amp; Theme</strong> to pick a preset, theme (<code>minimal</code>,
+            <code>bw</code>, <code>classic</code>, <code>light</code>, <code>dark</code>, <code>pubr</code>), and palette
+            (<code>Power BI Report Theme</code> + dynamic series overrides, <code>viridis</code>, <code>cividis</code>,
+            <code>inferno</code>, <code>plasma</code>, <code>Okabe-Ito</code>, <code>RdBu</code>, and <code>ggsci</code> journal palettes).
           </li>
         </ol>
       </div>
@@ -365,7 +630,19 @@
           </article>
           <article class="arch-card">
             <h3><code>@ggbi/clinical</code>, <code>@ggbi/spc</code> &amp; <code>@ggbi/analytics</code></h3>
-            <p>Pure TypeScript statistical engines: Sun &amp; Xu Fast DeLong ROC, Welch/Mann-Whitney/Kruskal-Wallis + BH/Holm, UpSet bitmasks, XmR/Xbar-R/Xbar-S/Laney p'/u'/EWMA/CUSUM + 8 Nelson/Anhøj/NHS MDC, Ward correlation, PCA/UMAP, and SHAP.</p>
+            <p>Fast DeLong ROC, Welch/Mann-Whitney/Kruskal-Wallis + BH/Holm, CIF/RMST, Calibration+DCA, 4PL/5PL, Passing-Bablok/Deming, XmR/Xbar/Laney p'/u'/EWMA/CUSUM + 8 Nelson/Anhøj/NHS MDC, Capability, Hotelling T²/MEWMA, Gage R&amp;R, PCA/UMAP, SHAP, and Parallel Coords.</p>
+          </article>
+          <article class="arch-card">
+            <h3><code>@ggbi/finance</code>, <code>@ggbi/omics</code> &amp; <code>@ggbi/reliability</code></h3>
+            <p>Pure-TS domain engines: Markowitz frontier, VaR/CVaR, Chain-Ladder + Mack SE, IBCS bridge, NSS yield curve, Candlestick/Bollinger/RSI, Bullet/Vintage, GWAS Manhattan/Q-Q, OncoPrint, GSEA, Chord/Circos, Phylo Tree, scRNA DotPlot, Weibull, Pareto/Lorenz, Ternary, CPM Gantt, Wind Rose, DFG, and Ishikawa/OEE/RUL.</p>
+          </article>
+          <article class="arch-card">
+            <h3><code>@ggbi/network</code>, <code>@ggbi/mlops</code> &amp; <code>@ggbi/survey-econ</code></h3>
+            <p>Louvain force graph, Causal DAG, Marimekko, STL/ACF/PACF, Cohort retention, 7 offline hex + 3×3 bivariate cartograms, Calendar/Horizon/Pyramid, Confusion/Gain/KS, PDP/ICE, PSI/KS drift, Sequential A/B, Taylor diagram, Likert, Bump, Event Study DiD, Multi-Model Coef, and MMM Hill saturation.</p>
+          </article>
+          <article class="arch-card">
+            <h3><code>@ggbi/migrator</code> &amp; <code>ggbi-mcp</code></h3>
+            <p>Enterprise Node CLI scanning <code>.pbip</code>/PBIR reports for retiring R/Python visuals and emitting valid <code>ggBI</code> patches, paired with the 16-tool <code>ggbi-mcp</code> v4.0 verification &amp; certification server.</p>
           </article>
           <article class="arch-card">
             <h3><code>visuals/ggbi-studio</code></h3>

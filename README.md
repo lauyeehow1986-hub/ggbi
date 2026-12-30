@@ -32,7 +32,7 @@ Microsoft announced on **November 9, 2026** that built-in Power BI R and Python 
 
 ---
 
-## Live Power BI Desktop Showcase (`v1.1.0`)
+## Live Power BI Desktop Showcase (`v7.0.1`)
 
 Every screenshot below was captured live inside **Power BI Desktop `v2.157.1354.0`** executing inside its CSP sandbox (`cvSandboxPack.html`):
 
@@ -52,24 +52,84 @@ Every screenshot below was captured live inside **Power BI Desktop `v2.157.1354.
 | :---: | :---: |
 | ![Bland-Altman plot with bias and limits of agreement CI bands](docs/assets/screenshots/bland_altman.png) | ![Gapminder 20-country dumbbell slopegraph with full country names and delta labels](docs/assets/screenshots/slopegraph_gapminder.png) |
 
-*Explore all 13 live screenshots (including `diamonds` 53,940-row Canvas2D, Conversion Funnel, Raincloud `coord_flip`, Ridgeline, and Violin + Slicer Cross-Filter) on the [GitHub Pages Gallery →](https://lauyeehow1986-hub.github.io/ggbi/)*
+*Explore all **85 live screenshots** (covering all 70 presets across 11 domains, Option 1 UX features, Canvas2D large-N benchmarks, and secondary modes) on the [GitHub Pages Gallery →](https://lauyeehow1986-hub.github.io/ggbi/)*
 
 ---
 
-## 10 Presets (`ggplot2` → `ggBI Studio`)
+## All 70 Presets Across 11 Domains (`ggplot2` → `ggBI Studio`)
 
-| # | R / `ggplot2` Equivalent | Preset (`chartConfig.preset`) | Recommended Field Wells |
-|---|---|---|---|
-| 1 | `geom_point` + `geom_smooth` + `ggrepel` | `scatter_repel` | `X`, `Y`, `Color`, `Size`, `Repel Label`, `Label Priority` |
-| 2 | `FunnelPlotR::funnel_plot` (Spiegelhalter 2005) | `funnel_spiegelhalter` | `Y` (Numerator), `Y2` (Denominator / Expected), `Color`, `Repel Label` |
-| 3 | `ggplot2` stepped funnel | `funnel_conversion` | `X` (Stage), `Y` (Count), `Color` |
-| 4 | `ComplexHeatmap::Heatmap` / `pheatmap` | `heatmap_clustered` | `X` (Column), `Y` (Value), `Color` / `Repel Label` (Row) |
-| 5 | `ggdist::stat_halfeye` + boxplot + raindrops | `raincloud` | `X` (Group), `Y` (Value), `Color` |
-| 6 | `ggridges::geom_density_ridges` | `ridgeline` | `X` (Group), `Y` (Value), `Color` (Group) |
-| 7 | `geom_violin` + `ggbeeswarm::geom_sina` | `violin_beeswarm` | `X` (Group), `Y` (Value), `Color` |
-| 8 | `survival::survfit` + `survminer::ggsurvplot` | `kaplan_meier` | `X` (Time), `Y` (Event `0/1`), `Color` (Strata) *(bind ID to `Tooltips`)* |
-| 9 | `metafor` / `forestplot` / `ggforest` | `forest_plot` | `X` / `Repel Label` (Study), `Y` (Effect), `Y2` (SE) |
-| 10 | `blandr` / Bland-Altman & slopegraph | `bland_altman` | Bland-Altman: `Y`, `Y2`, `Repel Label` *(leave `X` empty)* · Dumbbell: `X` (Category), `Y`, `Y2`, `Color` |
+| # | Domain / Track | R / `ggplot2` Equivalent | Preset (`chartConfig.preset`) | Recommended Field Wells |
+|---|---|---|---|---|
+| 1 | Core | `geom_point` + `geom_smooth` + `ggrepel` | `scatter_repel` | `X`, `Y`, `Color`, `Size`, `Repel Label`, `Label Priority` |
+| 2 | Core | `FunnelPlotR::funnel_plot` (Spiegelhalter 2005) | `funnel_spiegelhalter` | `Y` (Numerator), `Y2` (Denominator / Expected), `Color`, `Repel Label` |
+| 3 | Core | `ggplot2` stepped conversion funnel | `funnel_conversion` | `X` (Stage), `Y` (Count), `Color` |
+| 4 | Core | `ComplexHeatmap::Heatmap` / `pheatmap` | `heatmap_clustered` | `X` (Column), `Y` (Value), `Color` / `Repel Label` (Row) |
+| 5 | Core | `ggdist::stat_halfeye` + boxplot + raindrops | `raincloud` | `X` (Group), `Y` (Value), `Color` |
+| 6 | Core | `ggridges::geom_density_ridges` | `ridgeline` | `X` (Group), `Y` (Value), `Color` (Group) |
+| 7 | Core | `geom_violin` + `ggbeeswarm::geom_sina` | `violin_beeswarm` | `X` (Group), `Y` (Value), `Color` |
+| 8 | Core | `survival::survfit` + `survminer::ggsurvplot` | `kaplan_meier` | `X` (Time), `Y` (Event `0/1`), `Color` (Strata) *(bind ID to `Tooltips`)* |
+| 9 | Core | `metafor` / `forestplot` / `ggforest` | `forest_plot` | `X` / `Repel Label` (Study), `Y` (Effect), `Y2` (SE) |
+| 10 | Core | `blandr` / Bland-Altman & slopegraph | `bland_altman` | BA: `Y`, `Y2`, `Repel Label` *(leave `X` empty)* · Dumbbell: `X`, `Y`, `Y2`, `Color` |
+| 11 | Clinical v3 | `ggpubr` / `ggsignif` / `rstatix` | `significance_brackets` | `X` (Group), `Y` (Value), `Color`, `Facet Column` |
+| 12 | Clinical v3 | Oncology RECIST waterfall + swimmer | `oncology_waterfall_swimmer` | `Y` (% Change), `Y2` (Duration), `Color` (RECIST), `Repel Label` (ID), `Facet Column` (Event) |
+| 13 | Clinical v3 | `pROC` / Fast DeLong ROC & PR | `roc_delong` | `X` (Score), `Y` (Outcome `0/1`), `Color` (Model) *(bind ID to `Tooltips`)* |
+| 14 | Clinical v3 | `ComplexUpset` / Lex (2014) | `upset_plot` | `X` (Set), `Y` (Member `0/1`), `Repel Label` (Subject ID) |
+| 15 | SPC v3 | `qicharts2` / `NHSRplotthedots` | `spc_control_suite` | `X` (Period), `Y` (Value/Num), `Y2` (Denom), `Facet Column` (Phase) |
+| 16 | Analytics v3 | `ggcorrplot` clustered correlation | `corrplot_clustered` | `X` (Variable), `Y` (Value), `Color` (Obs ID) |
+| 17 | Analytics v3 | `ml-pca` / `umap-js` Biplot + 95% ellipses | `pca_umap_biplot` | `X` (Feature), `Y` (Value), `Color` (Class), `Repel Label` (Sample ID) |
+| 18 | Analytics v3 | `shapviz` SHAP Beeswarm & Waterfall | `shap_beeswarm` | `X` (Feature), `Y` (SHAP), `Color`/`Size` (Feature value), `Repel Label` (ID) |
+| 19 | Analytics v3 | `ggalluvial` / `ggmosaic` | `alluvial_mosaic` | `X` (Stage 1), `Y` (Count), `Color` (Stage 2), `Facet Column` (Stage 3) |
+| 20 | Analytics v3 | `d3-hexbin` / `d3-contour` | `hexbin_contour` | `X`, `Y`, `Y2` (optional tooltip group) |
+| 21 | Clinical v4 | `cmprsk::cuminc` / `survRM2::rmst2` | `competing_risks_rmst` | `X` (Time), `Y` (Status `0/1/2`), `Color` (Arm) *(bind ID to `Tooltips`)* |
+| 22 | Clinical v4 | `dcurves::dca` / TRIPOD+AI Calibration | `calibration_dca` | `X` (Pred prob `[0,1]`), `Y` (Outcome `0/1`), `Y2` (Row ID) |
+| 23 | Clinical v4 | `drc::drm` 4PL / 5PL Dose-Response | `dose_response_4pl` | `X` (Conc `> 0`), `Y` (Response), `Color` (Compound) |
+| 24 | Quality v4 | `SixSigma::ss.study.ca` / ISO 7870 | `process_capability` | `X` (Obs ID / Order), `Y` (Measurement) |
+| 25 | Quality v4 | `MSQC::mult.chart` Hotelling T² & MEWMA | `multivariate_spc` | `X` (Variable), `Y` (Value), `Repel Label` (Obs ID) |
+| 26 | Quality v4 | `SixSigma::ss.rr` Crossed Gage R&R ANOVA | `gage_rr_anova` | `X` (Part), `Y` (Measurement), `Y2` (Rep ID), `Color` (Operator) |
+| 27 | Finance v5 | `PortfolioAnalytics` Efficient Frontier | `efficient_frontier` | `X` (Period), `Y` (Return), `Color` (Asset) |
+| 28 | Finance v5 | `PerformanceAnalytics` Drawdown / VaR / CVaR | `drawdown_var` | `X` (Day / Date), `Y` (Return) |
+| 29 | Finance v5 | `ChainLadder::MackChainLadder` | `loss_triangle` | `X` (Dev Lag), `Y` (Cum Paid), `Color` (Origin Year) |
+| 30 | Finance v5 | `waterfalls::waterfall` IBCS Bridge | `ibcs_variance_bridge` | `X` (Step Label), `Y` (Amount), `Color` (Step Kind) |
+| 31 | Finance v5 | `YieldCurve::Svensson` NSS Yield Curve | `yield_curve_nss` | `X` (Tenor), `Y` (Yield %) |
+| 32 | Omics v5 | `qqman::manhattan` (Canvas2D + Q-Q) | `manhattan_qq` | `X` (Position), `Y` (p-value), `Color` (Chr), `Repel Label` (SNP ID) |
+| 33 | Omics v5 | `ComplexHeatmap::oncoPrint` | `oncoprint_matrix` | `X` (Sample ID), `Color` (Alteration), `Repel Label` (Gene) |
+| 34 | Omics v5 | `enrichplot::gseaplot2` GSEA & MA | `gsea_ma_plot` | `X` (Gene), `Y` (Rank Metric), `Color` (Hit flag) |
+| 35 | Omics v5 | `circlize::chordDiagram` | `chord_circos` | `X` (Source), `Y` (Flow Value), `Color` (Target) |
+| 36 | Reliability v5 | `WeibullR::wblr.fit` (B10/B50/MTTF) | `weibull_reliability` | `X` (Time to Fail), `Y2` (Failed `0/1`), `Repel Label` (Unit ID) |
+| 37 | Reliability v5 | `qcc::pareto.chart` / `ineq::Lc` | `lorenz_pareto` | `X` (Category), `Y` (Count / Value) |
+| 38 | Reliability v5 | `ggtern` Ternary Phase Diagram | `ternary_diagram` | `X` (Comp A), `Y` (Comp B), `Y2` (Comp C), `Color` (Class) |
+| 39 | Reliability v5 | `projmgr::gantt` Critical-Path CPM | `gantt_cpm` | `X` (Task ID), `Y` (Duration), `Color` (Workstream), `Tooltips` (Depends On) |
+| 40 | Reliability v5 | `openair::windRose` (Rayleigh Test) | `polar_wind_rose` | `X` (Angle °), `Y` (Magnitude), `Color` (Band), `Repel Label` (Obs ID) |
+| 41 | Network v5 | `ggraph` / `igraph` Force Graph | `network_graph` | `X` (Source Node), `Y` (Edge Weight), `Color` (Target Node) |
+| 42 | Network v5 | `ggdag` Causal DAG (Sugiyama) | `causal_dag` | `X` (From Node), `Y` (Path Coef), `Color` (To Node) |
+| 43 | Network v5 | `ggmosaic` Marimekko (Mekko) | `marimekko_mekko` | `X` (Column Group), `Y` (Value), `Color` (Segment) |
+| 44 | Time Series v5 | `feasts::STL` & ACF / PACF | `stl_acf_timeseries` | `X` (Period / Date), `Y` (Value) |
+| 45 | Time Series v5 | Cohort Retention Triangle | `cohort_retention` | `X` (Rel. Period), `Y` (Active Users), `Color` (Cohort) |
+| 46 | Geo v5 | `geofacet` Hex Cartogram (US/SG/EU-27/UK/ASEAN/World) | `hex_tile_cartogram` | `X` (Region / Code), `Y` (Metric) *(Auto-Detect grid)* |
+| 47 | MLOps v6 | `caret::confusionMatrix` / `ROCR` | `confusion_lift_gain` | `X` (Actual), `Y` (Score / Prob), `Color` (Predicted) |
+| 48 | MLOps v6 | `pdp::partial` PDP & ICE / c-ICE | `pdp_ice_plot` | `X` (Feature Val), `Y` (Predicted Y), `Color` (Instance ID) |
+| 49 | MLOps v6 | `scorecard::perf_psi` PSI & 2-Sample KS | `drift_psi_monitor` | `X` (Feature), `Y` (Value), `Color` (Ref / Cur Split) |
+| 50 | MLOps v6 | `gsDesign` Sequential A/B Test | `ab_sequential_test` | `X` (Step), `Y` (Conversions), `Y2` (Visitors), `Color` (Variant) |
+| 51 | Clinical v6 | `consort::consort_plot` | `consort_flowchart` | `X` (Stage Order), `Y` (Count), `Color` (Stage Type), `Repel Label` (Label) |
+| 52 | Clinical v6 | `vpc::vpc` PK/PD VPC & Spider | `pkpd_vpc_spider` | `X` (Time), `Y` (Observed Conc), `Y2` (Simulated Conc) |
+| 53 | Clinical v6 | `BCEA` HEOR CE Plane & CEAC | `heor_ce_plane_ceac` | `X` (ΔQALY), `Y` (ΔCost), `Color` (Strategy) |
+| 54 | Finance v6 | `quantmod::chartSeries` Candlestick/BB/RSI | `candlestick_bollinger` | `X` (Bar Index / Date), `Y` (Close), `Y2` (Open) |
+| 55 | Finance v6 | IBCS Bullet & Credit Vintage | `bullet_vintage_credit` | `X` (KPI / Vintage), `Y` (Actual), `Y2` (Target) |
+| 56 | Ops v6 | `bupaR::process_map` DFG | `process_mining_dfg` | `X` (Case ID), `Y` (Timestamp hrs), `Color` (Activity) |
+| 57 | Ops v6 | Ishikawa 6M, OEE Waterfall & RUL | `ishikawa_oee_rul` | `X` (Metric / Cause), `Y` (Pct / Impact) |
+| 58 | Omics v6 | `ggtree` Rectangular / Radial Tree | `phylo_tree_ggtree` | `X` (Parent), `Y` (Branch Len), `Color` (Clade), `Repel Label` (Taxon) |
+| 59 | Omics v6 | `Seurat::DotPlot` scRNA-seq | `scrna_dotplot` | `X` (Cluster), `Y` (Mean Expr), `Y2` (% Expr), `Color` (Gene) |
+| 60 | Policy v6 | Calendar Heatmap, Horizon & Pyramid | `calendar_horizon_pyramid` | `X` (ISO Date / Age), `Y` (Value), `Color` (Optional group) |
+| 61 | Survey v7 | `HH::likert` Diverging Stacked Bar | `likert_diverging` | `X` (Item), `Y` (Count), `Color` (Response) |
+| 62 | Survey v7 | `ggbump::geom_bump` Rank Trajectory | `bump_rank_chart` | `X` (Period), `Y` (Rank), `Color` (Series) |
+| 63 | Econ v7 | `fixest::iplot` Event Study / DiD | `event_study_did` | `X` (Rel. Time), `Y` (Estimate), `Y2` (SE) |
+| 64 | Econ v7 | `modelsummary::modelplot` (dwplot) | `coef_multi_model` | `X` (Term), `Y` (Estimate), `Y2` (SE), `Color` (Model) |
+| 65 | Econ v7 | `Robyn` MMM Hill Saturation Curve | `mmm_saturation_curve` | `X` (Spend), `Y` (Incremental Rev), `Color` (Channel) |
+| 66 | Analytics v7 | `GGally::ggparcoord` Parallel Coords | `parallel_coords` | `X` (Dimension), `Y` (Value), `Color` (Group), `Repel Label` (ID) |
+| 67 | Clinical v7 | `mcr::mcreg` Passing-Bablok & Deming | `method_comparison_pb` | `X` (Ref Method), `Y` (Test Method) |
+| 68 | Geo v7 | `biscale` Bivariate 3×3 Hex Map | `bivariate_hex_map` | `X` (State / Area), `Y` (Metric X), `Y2` (Metric Y) |
+| 69 | MLOps v7 | `plotrix::taylor.diagram` Skill Plot | `taylor_diagram` | `X` (Observed), `Y` (Predicted), `Repel Label` (Model) |
+| 70 | Stats v7 | `plot(lm(...))` 4-Panel Diagnostics | `regression_diagnostics` | `X` (Predictor), `Y` (Outcome), `Repel Label` (Obs ID) |
 
 Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_TO_GGBI_MIGRATION_GUIDE.md).
 
@@ -89,17 +149,24 @@ Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_T
 
 | Path | Description |
 |---|---|
-| `packages/ggbi-core/` | Layered Grammar IR (`GGSpec`), scales (`linear`, `log10`, `sqrt`, `band`, `time`), perceptual palettes, `facet_wrap`/`facet_grid`, and themes + High Contrast override |
+| `packages/ggbi-core/` | Layered Grammar IR (`GGSpec`), scales (`linear`, `log10`, `sqrt`, `band`, `time`), perceptual + `powerbi_theme` palettes, dynamic series overrides, `facet_wrap`/`facet_grid`, and 6 themes + High Contrast override |
 | `packages/ggbi-repel/` | CSP-safe `ggrepel-ts` physics engine: Mulberry32 PRNG, 2D spatial hash grid, box–box/box–point repulsion, Hookean spring, `maxOverlaps`, ray-AABB leader lines |
-| `packages/ggbi-stats/` | Pure TypeScript stats: Spiegelhalter (2005) funnel + overdispersion, Gaussian/Epanechnikov KDE (`nrd0`), OLS & LOESS, `ml-hclust` Ward/complete/average dendrograms, Kaplan-Meier (Greenwood CI + log-rank + At-Risk table), Fixed/DerSimonian-Laird Forest meta-analysis, Bland-Altman (`t`-based 95% CIs) |
-| `packages/ggbi-clinical/` | Track 1 Clinical & Biostatistics: Sun & Xu (2014) Fast DeLong ROC/PR, Welch `t`, tie-corrected Mann-Whitney, Kruskal-Wallis, BH/Holm, RECIST Oncology Waterfall+Swimmer, UpSet |
-| `packages/ggbi-spc/` | Track 2 SPC & Quality Improvement: XmR, Xbar-R/S, `p`/`np`/`c`/`u`, Laney `p'`/`u'`, EWMA, Tabular CUSUM, 8 Nelson/WE/Anhøj/NHS MDC rules, phase re-basing |
-| `packages/ggbi-analytics/` | Track 3 General Analytics: Clustered Correlation, Jacobi PCA, seeded UMAP, SHAP beeswarm/waterfall, Alluvial & Mosaic residuals, 2D KDE grid, safe Grammar JSON overlay |
+| `packages/ggbi-stats/` | Core stats: Spiegelhalter (2005) funnel + overdispersion, Gaussian/Epanechnikov KDE (`nrd0`), OLS & LOESS, `ml-hclust` dendrograms, Kaplan-Meier (Greenwood CI + log-rank + At-Risk table), Fixed/DL Forest, Bland-Altman, and 4-panel `plot(lm)` diagnostics |
+| `packages/ggbi-clinical/` | Clinical v3/v4/v6/v7: Fast DeLong ROC/PR, Welch `t`, Mann-Whitney, Kruskal-Wallis, BH/Holm, RECIST Waterfall+Swimmer, UpSet, Aalen-Johansen CIF/RMST, Calibration+DCA, 4PL/5PL Hill, CONSORT, PK/PD VPC/Spider, HEOR CE/CEAC, and Passing-Bablok/Deming |
+| `packages/ggbi-spc/` | SPC & Manufacturing Quality v3/v4: XmR, Xbar-R/S, `p`/`np`/`c`/`u`, Laney `p'`/`u'`, EWMA, Tabular CUSUM, 8 Nelson/WE/Anhøj/NHS MDC rules, ISO 7870 Capability (Box-Cox/Clements), Hotelling `T²`/MYT/MEWMA, and Crossed Gage R&R ANOVA |
+| `packages/ggbi-analytics/` | General Analytics v3/v7: Clustered Correlation, Jacobi PCA, seeded UMAP, SHAP beeswarm/waterfall, Alluvial & Mosaic residuals, 2D KDE grid, Parallel Coordinates, and safe Grammar JSON overlay |
+| `packages/ggbi-finance/` | Finance & Risk v5/v6: Markowitz Efficient Frontier, Drawdown/VaR/CVaR, Chain-Ladder + Mack SE, IBCS Variance Bridge, Nelson-Siegel-Svensson Yield Curve, Candlestick/Bollinger/RSI-14, and IBCS Bullet / Credit Vintage |
+| `packages/ggbi-omics/` | Genomics & Omics v5/v6: GWAS Manhattan/Q-Q (`λGC`), OncoPrint memo-sort, GSEA running-score & MA, Offline Chord/Circos, Phylogenetic Tree (`ggtree`), and scRNA-seq Marker DotPlot |
+| `packages/ggbi-reliability/` | Reliability & Ops v5/v6: Weibull MLE (B10/B50/MTTF), Pareto 80/20 & Lorenz/Gini, Ternary Phase Diagram, Critical-Path Gantt (CPM), Polar Wind Rose (Rayleigh), Process Mining DFG, and Ishikawa 6M / OEE / RUL |
+| `packages/ggbi-network/` | Network, Causal, TS, Policy & Geo v5/v6/v7: Louvain Force Graph, Causal DAG (Sugiyama), Marimekko, STL/ACF/PACF, Cohort Retention, 7 offline hex + 3×3 bivariate cartograms, and Calendar/Horizon/Pyramid |
+| `packages/ggbi-mlops/` | MLOps & Experimentation v6/v7: Confusion/Gain/Lift/KS, PDP & ICE/c-ICE, Data Drift (PSI & 2-sample KS), Sequential A/B (O'Brien-Fleming), and Taylor Skill Diagram |
+| `packages/ggbi-survey-econ/` | Survey & Econometrics v7: Likert Diverging Stacked Bar, Bump Rank Chart, Event Study / DiD (Wald pre-trend + ATT), Multi-Model Coef Plot (90%/95% CI), and MMM Hill Saturation Response Curves |
 | `packages/ggbi-migrator/` | Enterprise Node CLI scanning `.pbip`/`PBIR` for retiring `scriptVisual`/`pythonVisual` and emitting schema-valid `visualContainer/2.0.0` `ggBI` migration patches |
-| `visuals/ggbi-studio/` | Power BI `IVisual` (API `v5.10`), all **20 preset renderers**, `d3-brush` lasso, Hybrid SVG+Canvas2D, Bookmarks, Visual Calculations, `IVisualLicenseManager` |
+| `visuals/ggbi-studio/` | Power BI `IVisual` (API `v5.11`), all **70 preset renderers across 11 domains**, `Quick Preset Browser (70)`, `powerbi_theme` + dynamic `Data Colors`, `yScaleType`/`reverseY`/`showDataLabels`, `d3-brush` lasso, Hybrid SVG+Canvas2D, WCAG 2.2 AA table, 6 locales, Bookmarks, Visual Calculations, and `IVisualLicenseManager` |
 | `scripts/export-certification-branch.mjs` | Exports a standalone single-visual `certification` snapshot (vendoring `@ggbi/*` under `src/vendor/`) ready for Microsoft Partner Center submission |
-| `mcp-server/` | Companion TypeScript MCP server (`ggbi-mcp`) with tools for `ggrepel-ts` benchmarking, statistical oracle validation, capabilities scaffolding, certification auditing, and R script migration analysis |
-| `docs/` | Self-contained GitHub Pages showcase site + curated live Power BI screenshots |
+| `mcp-server/` | Companion TypeScript MCP server (`ggbi-mcp` v4.0, `16` tools, `70` presets) for `ggrepel-ts` benchmarking, statistical oracle validation, capabilities scaffolding, certification auditing, and R migration analysis |
+| `gxp-csa-dossier/` | GxP / FDA CSA / EMA GCP Rev.1 Qualification Dossier and SHA-256 `TRACEABILITY_MANIFEST.json` generator (`119` files) |
+| `docs/` | Self-contained GitHub Pages showcase site + **85** curated live Power BI Desktop screenshots |
 
 ---
 
@@ -122,14 +189,13 @@ npx pbiviz package --certification-audit
 
 ---
 
-## Roadmap v3 — Implemented (`v2.0.0`)
+## Release History Highlights (`v2.0` → `v7.0.1`)
 
-All 3 expansion tracks and the enterprise PBIP/PBIR migrator CLI are now shipped on `main` and certified-ready in `v2.0.0`:
-
-- **Track 1 — Clinical & Biostatistics Pack (Presets 11–14):** Significance brackets (`ggsignif`/`rstatix`), combined Oncology Waterfall + Swimmer (RECIST `-30%`/`+20%`), Multi-Model ROC/PR (**Sun & Xu 2014 Fast DeLong**, max delta `1.000e-8`), interactive UpSet plot, and 5 `ggsci` palettes (NPG, Lancet, NEJM, JAMA, JCO).
-- **Track 2 — SPC & Quality Improvement Engine (Preset 15):** XmR, $\bar{X}$-R, $\bar{X}$-S, p/np/c/u, **Laney p'/u'**, EWMA, Tabular CUSUM, **8 Nelson Rules**, Western Electric 4 Rules, **Anhøj Run-Chart Rules**, phase re-basing, and **NHS Making Data Count** icons (max delta `0` vs oracle).
-- **Track 3 — General Analytics, Interactivity & Licensing (Presets 16–20):** Clustered Correlation Matrix, PCA/seeded UMAP Biplot + 95% ellipses, SHAP Beeswarm/Waterfall, Alluvial & Mosaic, Hexbin/2D Contour, `d3-brush` lasso, Bookmark `registerOnSelectCallback`, Dual-Mode Grammar JSON, and `IVisualLicenseManager` freemium stub.
-- **Enterprise Migrator CLI (`packages/ggbi-migrator`):** Verified 6/6 detection & schema-valid PBIR patching across R & Python fixtures.
+- **`v7.0.1` (Current — 70 Presets, 11 Domains, 74/74 Live Pages):** Option 1 (`v6.1`) Platform & UX Multiplier (`Quick Preset Browser (70)`, `powerbi_theme` + dynamic `Data Colors`, `log10`/`sqrt`/`reverseY`/data labels, legend highlight, dedup pill), `@ggbi/survey-econ` (Presets 61–65), 5 existing-domain upgrades (Presets 66–70), and 8 live polish fixes (incl. `ggrepel-ts` on `regression_diagnostics`).
+- **`v6.0.1` (60 Presets, 9 Domains, 64/64 Live Pages):** Added `@ggbi/mlops`, Clinical/Finance/Ops/Omics/Policy v6 presets, `Axis & Reference Lines` card, 4 new offline hex grids (incl. EU-27 auto-detect), and 8 live polish fixes.
+- **`v5.0.1` (46 Presets, 49/49 Live Pages):** Added `@ggbi/finance`, `@ggbi/omics`, `@ggbi/reliability`, and `@ggbi/network` (Presets 27–46) plus 10 live polish fixes.
+- **`v4.0.0`–`v4.1.0` (26 Presets):** Regulated Clinical v4 (CIF/RMST, Calibration+DCA, 4PL/5PL), Quality v4 (Capability, Hotelling `T²`/MEWMA, Gage R&R), WCAG 2.2 AA, 6 locales, CDISC ADaM & ARD, GxP/CSA dossier, and AppSource hardening.
+- **`v2.0.0`–`v2.0.2` (20 Presets):** Track 1 Clinical v3 (Fast DeLong ROC, RECIST Waterfall+Swimmer, UpSet), Track 2 SPC (Laney `p'`/`u'`, EWMA, CUSUM, 8 Nelson/Anhøj/NHS MDC), Track 3 Analytics (`ggcorrplot`, PCA/UMAP, SHAP, Alluvial/Mosaic, Hexbin/Contour), and `packages/ggbi-migrator`.
 
 See [MIGRATION_AND_BENCHMARK_REPORT.md](MIGRATION_AND_BENCHMARK_REPORT.md), [ROADMAP_NEXT_PHASE_V3.md](ROADMAP_NEXT_PHASE_V3.md), and [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md) for full results and CLI usage.
 
@@ -137,7 +203,7 @@ See [MIGRATION_AND_BENCHMARK_REPORT.md](MIGRATION_AND_BENCHMARK_REPORT.md), [ROA
 
 ## Reports & Documentation
 
-- [POWERBI_STRESS_TEST_REPORT.md](POWERBI_STRESS_TEST_REPORT.md) — 11-page live Power BI Desktop stress test + `v1.1.0.0` visual polish verification
+- [POWERBI_STRESS_TEST_REPORT.md](POWERBI_STRESS_TEST_REPORT.md) — 74-page live Power BI Desktop stress test covering all 70 presets, Option 1 UX, and live polish patches (`v1.1` → `v7.0.1`)
 - [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md) — Microsoft certification audit gates, `npm audit`, and `pbiviz --certification-audit` status
 - [R_TO_GGBI_MIGRATION_GUIDE.md](R_TO_GGBI_MIGRATION_GUIDE.md) — 5 R/`ggplot2` script migrations with exact Power BI drag-and-drop field mappings
 - [ARCHITECTURE_PLAN.md](ARCHITECTURE_PLAN.md) — Full architecture specification for the Grammar IR, `ggrepel-ts` physics, and 10 geoms
