@@ -58,7 +58,17 @@ export type GGPreset =
   | "ishikawa_oee_rul"
   | "phylo_tree_ggtree"
   | "scrna_dotplot"
-  | "calendar_horizon_pyramid";
+  | "calendar_horizon_pyramid"
+  | "likert_diverging"
+  | "bump_rank_chart"
+  | "event_study_did"
+  | "coef_multi_model"
+  | "mmm_saturation_curve"
+  | "parallel_coords"
+  | "method_comparison_pb"
+  | "bivariate_hex_map"
+  | "taylor_diagram"
+  | "regression_diagnostics";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -72,7 +82,8 @@ export type GGPaletteName =
   | "lancet"
   | "nejm"
   | "jama"
-  | "jco";
+  | "jco"
+  | "powerbi_theme";
 export type GGScaleType = "linear" | "log10" | "sqrt" | "band" | "time";
 
 export interface GGClinicalConfig {
@@ -104,6 +115,7 @@ export interface GGDataRow<TSelectionId = unknown> {
   facetCol?: string | null;
   tooltipExtras: Array<{ displayName: string; value: string }>;
   selectionId: TSelectionId;
+  isHighlighted?: boolean | null;
 }
 
 export interface GGRepelOptions {
@@ -333,6 +345,7 @@ export const DEFAULT_GG_MLOPS_V6_CONFIG: GGMlopsV6Config = {
 };
 
 export type GGLegendPosition = "auto" | "top" | "right" | "bottom" | "hidden";
+export type GGYScaleType = "linear" | "log10" | "sqrt";
 
 export interface GGStylingConfig {
   customXTitle: string;
@@ -345,6 +358,11 @@ export interface GGStylingConfig {
   refLineXLabel: string;
   fontScale: number;
   legendPosition: GGLegendPosition;
+  yScaleType?: GGYScaleType;
+  reverseY?: boolean;
+  showDataLabels?: boolean;
+  seriesColors?: readonly (string | null)[];
+  reportThemeColors?: readonly string[];
 }
 
 export const DEFAULT_GG_STYLING_CONFIG: GGStylingConfig = {
@@ -357,7 +375,30 @@ export const DEFAULT_GG_STYLING_CONFIG: GGStylingConfig = {
   refLineX: null,
   refLineXLabel: "",
   fontScale: 1,
-  legendPosition: "auto"
+  legendPosition: "auto",
+  yScaleType: "linear",
+  reverseY: false,
+  showDataLabels: false
+};
+
+export interface GGSurveyEconV7Config {
+  likertNeutralSplit: boolean;
+  didRefPeriod: number;
+  coefNullValue: number;
+  pbMethod: "passing_bablok" | "deming";
+  demingLambda: number;
+  bivariatePalette: "teal_plum" | "blue_orange" | "green_magenta";
+  taylorShowNegativeR: boolean;
+}
+
+export const DEFAULT_GG_SURVEY_ECON_V7_CONFIG: GGSurveyEconV7Config = {
+  likertNeutralSplit: true,
+  didRefPeriod: -1,
+  coefNullValue: 0,
+  pbMethod: "passing_bablok",
+  demingLambda: 1.0,
+  bivariatePalette: "teal_plum",
+  taylorShowNegativeR: false
 };
 
 export interface GGAccessibilityConfig {
@@ -392,6 +433,7 @@ export interface GGSpec {
   reliabilityV5?: GGReliabilityV5Config;
   networkV5?: GGNetworkV5Config;
   mlopsV6?: GGMlopsV6Config;
+  surveyEconV7?: GGSurveyEconV7Config;
   styling?: GGStylingConfig;
   accessibility?: GGAccessibilityConfig;
 }
@@ -443,6 +485,7 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   reliabilityV5: DEFAULT_GG_RELIABILITY_V5_CONFIG,
   networkV5: DEFAULT_GG_NETWORK_V5_CONFIG,
   mlopsV6: DEFAULT_GG_MLOPS_V6_CONFIG,
+  surveyEconV7: DEFAULT_GG_SURVEY_ECON_V7_CONFIG,
   styling: DEFAULT_GG_STYLING_CONFIG,
   accessibility: DEFAULT_GG_ACCESSIBILITY_CONFIG
 };

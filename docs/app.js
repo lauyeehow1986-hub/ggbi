@@ -793,6 +793,149 @@
       desc: "Zero-click auto-detection switching to EU-27 Member States hex cartogram (27/27 matched, IE → CY/MT) with viridis fill and auto-contrast country labels.",
       wells: "X=country_code · Y=score (Map Preset: Auto-Detect)",
       rcode: "geofacet::facet_geo(~country_code, grid = 'eu_grid1')"
+    },
+    {
+      id: "v7_p00_landing_picker",
+      title: "Quick Preset Browser (70)",
+      dataset: "unbound · in-canvas UX",
+      img: "assets/screenshots/v7_p00_landing_picker.png",
+      categories: ["analytics"],
+      tags: ["v6.1 UX", "Search", "1-Click Switch"],
+      desc: "Safe-DOM in-canvas preset browser across all 70 presets and 11 domains with instant search, domain filter pills, and 1-click host.persistProperties switching.",
+      wells: "Empty visual Drop Zone (click any preset tile to apply)",
+      rcode: "# Native Power BI visual switcher (no R script required)"
+    },
+    {
+      id: "v7_ux_theme_colors",
+      title: "Report Theme + Dynamic Data Colors",
+      dataset: "v7_bump_langs · v6.1 UX",
+      img: "assets/screenshots/v7_ux_theme_colors.png",
+      categories: ["analytics", "survey_econ"],
+      tags: ["powerbi_theme", "Series Overrides", "v6.1 UX"],
+      desc: "Live powerbi_theme palette pulled from host.colorPalette with dynamic Data Colors (Series Overrides) per distinct bound category.",
+      wells: "Palette = Power BI Report Theme · Data Colors (Series 1..8)",
+      rcode: "theme_powerbi() + scale_color_manual(values = theme_colors)"
+    },
+    {
+      id: "v7_p65_likert",
+      title: "Likert Diverging Stacked Bar",
+      dataset: "v7_likert_survey · 8 items",
+      img: "assets/screenshots/v7_p65_likert.png",
+      categories: ["survey_econ", "analytics"],
+      tags: ["Survey", "Diverging", "Net Score"],
+      desc: "Centered diverging stacked Likert bar chart splitting Neutral across 0% with full untruncated response legend, full survey item labels, and Net (+75%..+28%) column.",
+      wells: "X=item · Y=resp_count · Color=response",
+      rcode: "HH::likert(item ~ ., data = survey, positive.order = TRUE)"
+    },
+    {
+      id: "v7_p66_bump",
+      title: "Bump Rank Chart",
+      dataset: "v7_bump_langs · 6 series",
+      img: "assets/screenshots/v7_p66_bump.png",
+      categories: ["survey_econ", "analytics"],
+      tags: ["Rank Trajectory", "ggbump", "Series"],
+      desc: "Smooth spline rank trajectory chart with bold endpoint badges and live cross-filtering across 6 programming language rankings.",
+      wells: "X=period · Y=rank · Color=series",
+      rcode: "ggplot(df, aes(period, rank, color = series)) + ggbump::geom_bump()"
+    },
+    {
+      id: "v7_p67_event_study_did",
+      title: "Event Study / Difference-in-Differences",
+      dataset: "v7_event_study_did",
+      img: "assets/screenshots/v7_p67_event_study_did.png",
+      categories: ["survey_econ", "statistical"],
+      tags: ["DiD", "Pre-Trend Wald", "ATT"],
+      desc: "Dynamic DiD event study plot relative to treatment period t=0 with 95% CIs, Pre-trend Wald test badge (p = 0.9805 Parallel ✓), and Post ATT estimate.",
+      wells: "X=rel_time · Y=estimate · Y2=se",
+      rcode: "fixest::iplot(feols(y ~ i(rel_time, ref = -1) | id + t, data = df))"
+    },
+    {
+      id: "v7_p68_coef_multimodel",
+      title: "Multi-Model Coefficient Plot",
+      dataset: "v7_coef_models",
+      img: "assets/screenshots/v7_p68_coef_multimodel.png",
+      categories: ["survey_econ", "statistical"],
+      tags: ["dwplot", "90%/95% CI", "Multi-Model"],
+      desc: "Dodged dot-whisker comparison across regression specifications with dual 90%/95% CI bars and filled vs. hollow significance encoding.",
+      wells: "X=term · Y=estimate · Y2=se · Color=model",
+      rcode: "modelsummary::modelplot(list(M1 = m1, M2 = m2, M3 = m3))"
+    },
+    {
+      id: "v7_p69_mmm_saturation",
+      title: "MMM Hill Saturation Curves",
+      dataset: "v7_mmm_saturation · 4 channels",
+      img: "assets/screenshots/v7_p69_mmm_saturation.png",
+      categories: ["survey_econ", "finance"],
+      tags: ["Hill Curve", "mROI", "Adstock"],
+      desc: "Marketing Mix Modeling diminishing-returns Hill saturation curves fitted per channel with R², marginal ROI (mROI) legend, and current-spend diamond markers.",
+      wells: "X=spend_k · Y=incremental_rev_k · Color=channel",
+      rcode: "Robyn::robyn_outputs(InputCollect, OutputCollect) # Response Curves"
+    },
+    {
+      id: "v7_p70_parallel_coords",
+      title: "Parallel Coordinates",
+      dataset: "v7_parallel_penguins · 4D",
+      img: "assets/screenshots/v7_p70_parallel_coords.png",
+      categories: ["analytics", "distributions"],
+      tags: ["Multivariate", "Median Lines", "Halos"],
+      desc: "4-dimensional Palmer Penguins parallel coordinates with species-colored polylines, bold group medians, and haloed min/max tick labels for effortless legibility.",
+      wells: "X=dimension · Y=measure_val · Color=species · Label=penguin_id",
+      rcode: "GGally::ggparcoord(penguins, columns = 3:6, groupColumn = 'species')"
+    },
+    {
+      id: "v7_p71_passing_bablok",
+      title: "Passing-Bablok Method Comparison",
+      dataset: "v7_method_comp_pb",
+      img: "assets/screenshots/v7_p71_passing_bablok.png",
+      categories: ["clinical", "statistical"],
+      tags: ["Non-Parametric", "Cusum Test", "IVD / Lab"],
+      desc: "Non-parametric Passing-Bablok regression (y = 1.071x - 0.236) with 95% CI slope/intercept ribbon, identity line, and Cusum linearity p = 0.5860.",
+      wells: "X=ref_method · Y=test_method",
+      rcode: "mcr::mcreg(ref, test, method.reg = 'PaBa')"
+    },
+    {
+      id: "v7_p71_deming",
+      title: "Deming Orthogonal Regression",
+      dataset: "v7_method_comp_pb · λ=1",
+      img: "assets/screenshots/v7_p71_deming.png",
+      categories: ["clinical", "statistical"],
+      tags: ["Deming λ=1", "Orthogonal", "IVD / Lab"],
+      desc: "Secondary mode toggling method_comparison_pb to orthogonal Deming regression (y = 1.06x - 0.142, Cusum p = 0.6938) accounting for error in both assays.",
+      wells: "X=ref_method · Y=test_method (Method: Deming Regression)",
+      rcode: "mcr::mcreg(ref, test, method.reg = 'Deming', error.ratio = 1)"
+    },
+    {
+      id: "v7_p72_bivariate_hex",
+      title: "Bivariate Choropleth Hex Map",
+      dataset: "v7_bivariate_us · 51 states",
+      img: "assets/screenshots/v7_p72_bivariate_hex.png",
+      categories: ["network", "analytics"],
+      tags: ["3×3 Matrix", "US Hex", "Zero Map API"],
+      desc: "Offline 51-state US hex grid shaded by a 3×3 teal-plum bivariate tertile matrix with enlarged, legible cell-count legend.",
+      wells: "X=state · Y=median_income_k · Y2=renewable_pct",
+      rcode: "biscale::bi_class(df, x = income, y = renewable, style = 'quantile')"
+    },
+    {
+      id: "v7_p73_taylor_diagram",
+      title: "Taylor Skill Diagram",
+      dataset: "v7_taylor_cmip6 · 6 models",
+      img: "assets/screenshots/v7_p73_taylor_diagram.png",
+      categories: ["mlops", "statistical"],
+      tags: ["CMIP6", "RMSD Arcs", "ggrepel-ts"],
+      desc: "Polar Taylor diagram evaluating 6 CMIP6 climate models via correlation, centered RMSD arcs, standard deviation, ★ reference marker, and repelled labels.",
+      wells: "X=observed_anom · Y=predicted_anom · Label=model",
+      rcode: "plotrix::taylor.diagram(ref, model)"
+    },
+    {
+      id: "v7_p74_lm_diagnostics",
+      title: "4-Panel Linear Regression Diagnostics",
+      dataset: "v7_lm_diagnostics_mtcars",
+      img: "assets/screenshots/v7_p74_lm_diagnostics.png",
+      categories: ["statistical", "repel"],
+      tags: ["plot(lm)", "Cook's D", "ggrepel-ts"],
+      desc: "Classic R 2×2 diagnostic suite (Residuals vs Fitted, Normal Q-Q, Scale-Location, Residuals vs Leverage + Cook's D) with 2-decimal ticks and ggrepel-ts influential labels.",
+      wells: "X=wt_1000lbs · Y=mpg · Label=car_model",
+      rcode: "par(mfrow = c(2, 2)); plot(lm(mpg ~ wt, data = mtcars))"
     }
   ];
 

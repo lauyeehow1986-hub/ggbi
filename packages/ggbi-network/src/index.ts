@@ -83,3 +83,13 @@ export {
   type PopulationPyramidInput,
   type PopulationPyramidResult
 } from "./calendarHorizonPyramid.js";
+
+export {
+  BIVARIATE_PALETTES,
+  computeBivariateHexCartogram,
+  type BivariatePaletteName,
+  type BivariateHexRecord,
+  type BivariateHexOptions,
+  type BivariateHexTile,
+  type BivariateHexResult
+} from "./bivariateHex.js";

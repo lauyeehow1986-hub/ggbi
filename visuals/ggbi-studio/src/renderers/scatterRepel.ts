@@ -9,14 +9,17 @@ import {
 } from "./canvasLayer";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildAreaPath,
   buildColorScaleFn,
   buildLinePath,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   estimateTextWidth,
   extentOf,
@@ -73,7 +76,7 @@ export function renderScatterRepel<TSelectionId>(
     yDomain[1] = autoYDomain[1];
   }
   const xScale = createLinearScale(xDomain, [panelRect.x, panelRect.x + panelRect.width]);
-  const yScale = createLinearScale(yDomain, [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale(autoYDomain, panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   const xTitle = flip ? (columnLabels.y ?? "Y") : (columnLabels.x ?? "X");
   const yTitle = flip ? (columnLabels.x ?? "X") : (columnLabels.y ?? "Y");
@@ -273,6 +276,22 @@ export function renderScatterRepel<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  if (!useCanvas && spec.styling?.showDataLabels) {
+    drawValueDataLabels(
+      panelGroup,
+      plotted.map((p) => ({
+        x: p.px,
+        y: p.py,
+        value: flip ? p.xVal : p.yVal,
+        offsetY: -(p.r + 3)
+      })),
+      panelRect,
+      theme,
+      spec.styling,
+      highContrast
+    );
+  }
+
   drawCustomReferenceLines(
     panelGroup,
     panelRect,
@@ -400,7 +419,8 @@ export function renderScatterRepel<TSelectionId>(
     const swatchStroke = highContrast?.isHighContrast ? highContrast.background : "rgba(15, 23, 42, 0.25)";
     catDisplays.forEach((item, idx) => {
       const cy = legY + padY + titleH + idx * rowH + 7;
-      legGroup.appendChild(
+      const itemGroup = elSvg("g", { class: "ggbi-legend-item" });
+      itemGroup.appendChild(
         elSvg("circle", {
           cx: safeNum(legX + padX + 4),
           cy: safeNum(cy - 1),
@@ -410,7 +430,7 @@ export function renderScatterRepel<TSelectionId>(
           "stroke-width": 0.6
         })
       );
-      legGroup.appendChild(
+      itemGroup.appendChild(
         elSvg(
           "text",
           {
@@ -423,6 +443,11 @@ export function renderScatterRepel<TSelectionId>(
           item.display
         )
       );
+      const matchingIds = plotted
+        .filter((p) => p.row.color !== null && p.row.color !== undefined && String(p.row.color) === item.raw)
+        .map((p) => p.row.selectionId);
+      attachLegendSelection(itemGroup, item.raw, matchingIds, callbacks);
+      legGroup.appendChild(itemGroup);
     });
 
     panelGroup.appendChild(legGroup);

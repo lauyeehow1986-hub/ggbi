@@ -41,3 +41,10 @@ export {
   type AbSequentialStep,
   type AbSequentialResult
 } from "./abSequential.js";
+
+export {
+  computeTaylorDiagram,
+  type TaylorInputRow,
+  type TaylorModelPoint,
+  type TaylorDiagramResult
+} from "./taylorDiagram.js";

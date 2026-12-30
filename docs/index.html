@@ -13,7 +13,7 @@
       <a class="brand" href="#top" aria-label="ggBI Studio Home">
         <span class="brand-mark" aria-hidden="true">gg</span>
         <span class="brand-text">ggBI <strong>Studio</strong></span>
-        <span class="version-pill">v6.0.1</span>
+        <span class="version-pill">v7.0.1</span>
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="#gallery">Gallery</a>
@@ -34,7 +34,7 @@
           <h1>Publication-grade <code>ggplot2</code> visuals in Power BI — 100% pure TypeScript.</h1>
           <p class="hero-copy">
             <strong>ggBI Studio</strong> replaces static 72-DPI R visuals with native, interactive
-            Power BI custom visuals featuring <strong>60 publication-grade presets across 9 domains</strong>:
+            Power BI custom visuals featuring <strong>70 publication-grade presets across 11 domains</strong>:
             Core 10 (<code>ggrepel-ts</code>, Spiegelhalter funnel, clustered heatmaps, KM, forest, Bland-Altman),
             Clinical v3/v4/v6 (Fast DeLong ROC, RECIST Waterfall+Swimmer, UpSet, Aalen-Johansen CIF/RMST,
             Calibration+DCA, 4PL/5PL Hill Dose-Response, CONSORT Flow, PK/PD VPC &amp; Spider, HEOR CE Plane/CEAC),
@@ -47,16 +47,17 @@
             Lorenz/Pareto, Ternary, Critical-Path Gantt, Polar Wind Rose, Process Mining DFG, Ishikawa/OEE/RUL),
             <strong>Network, Causal, TS, Policy &amp; Geo v5/v6</strong> (Louvain Force Graph, Causal DAG, Marimekko,
             STL/ACF/PACF, Cohort Retention, 7 Offline Hex Cartograms, Calendar/Horizon/Pyramid), and
-            <strong>MLOps &amp; Experimentation v6</strong> (Confusion/Gain/Lift/KS, PDP &amp; ICE, Data Drift PSI/KS, Sequential A/B).
+            <strong>MLOps &amp; Experimentation v6/v7</strong> (Confusion/Gain/Lift/KS, PDP &amp; ICE, Data Drift PSI/KS, Sequential A/B, Taylor Diagram),
+            <strong>Survey, Econometrics &amp; Diagnostics v7</strong> (Likert Diverging, Bump Rank, Event Study/DiD, Multi-Model Coef, MMM Hill Saturation, Parallel Coords, Passing-Bablok/Deming, Bivariate Hex Map, 4-Panel <code>plot(lm)</code> Diagnostics).
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v6.0.1" target="_blank" rel="noopener noreferrer">
-              Download v6.0.1 (.pbiviz)
+            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1" target="_blank" rel="noopener noreferrer">
+              Download v7.0.1 (.pbiviz)
             </a>
-            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v6.0.1" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1" target="_blank" rel="noopener noreferrer">
               Demo Workbook (.pbix)
             </a>
-            <a class="btn btn-ghost" href="#gallery">Explore 72 Live Charts →</a>
+            <a class="btn btn-ghost" href="#gallery">Explore 85 Live Charts →</a>
           </div>
           <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.11 · Zero R · Zero Python · Zero Network</p>
         </div>
@@ -87,7 +88,7 @@
           <span class="metric-label"><code>eslint-plugin-powerbi-visuals</code></span>
         </div>
         <div class="metric-card">
-          <span class="metric-val">64 / 64</span>
+          <span class="metric-val">74 / 74</span>
           <span class="metric-label">Live Power BI pages verified</span>
         </div>
         <div class="metric-card">
@@ -109,8 +110,9 @@
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter charts by category">
-            <button class="filter-btn active" type="button" data-filter="all">All (72)</button>
-            <button class="filter-btn" type="button" data-filter="mlops">MLOps v6</button>
+            <button class="filter-btn active" type="button" data-filter="all">All (85)</button>
+            <button class="filter-btn" type="button" data-filter="survey_econ">Survey &amp; Econ</button>
+            <button class="filter-btn" type="button" data-filter="mlops">MLOps v6/v7</button>
             <button class="filter-btn" type="button" data-filter="finance">Finance</button>
             <button class="filter-btn" type="button" data-filter="omics">Omics</button>
             <button class="filter-btn" type="button" data-filter="reliability">Reliability</button>
@@ -320,8 +322,8 @@
         <ol class="install-steps">
           <li>
             <strong>Download the visual:</strong> Grab
-            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.6.0.1.0.pbiviz</code> from
-            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v6.0.1" target="_blank" rel="noopener noreferrer">Release v6.0.1</a>.
+            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.7.0.1.0.pbiviz</code> from
+            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1" target="_blank" rel="noopener noreferrer">Release v7.0.1</a>.
           </li>
           <li>
             <strong>Open Power BI Desktop</strong> and navigate to the <strong>Visualizations</strong> pane.
@@ -367,7 +369,7 @@
           </article>
           <article class="arch-card">
             <h3><code>visuals/ggbi-studio</code></h3>
-            <p>Power BI <code>IVisual</code> (API v5.10), all 26 preset renderers, Hybrid SVG + Canvas2D, <code>d3-brush</code> lasso, JSON <code>IBasicFilter</code> cross-filtering, WCAG 2.2 AA accessible data table, 6-locale <code>ILocalizationManager</code>, drilldown, <code>FormattingSettingsModel</code>, and Landing Page.</p>
+            <p>Power BI <code>IVisual</code> (API v5.11), all 70 preset renderers across 11 domains, Quick Preset Browser, <code>powerbi_theme</code> + dynamic series colors, Hybrid SVG + Canvas2D, <code>d3-brush</code> lasso, JSON <code>IBasicFilter</code> cross-filtering, WCAG 2.2 AA accessible data table, 6-locale <code>ILocalizationManager</code>, drilldown, <code>FormattingSettingsModel</code>, and Landing Page.</p>
           </article>
         </div>
 

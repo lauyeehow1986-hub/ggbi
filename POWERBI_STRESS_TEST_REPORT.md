@@ -217,3 +217,37 @@ All **14 new `ggBI Studio v6.0.0` presets (Presets 47–60)** across **6 domains
 8. **`phyloTreeGgtree.ts` (Page 61):** Clarified header badge as `Branch Depth: <n> · Hops: <h>` and relaxed radial `labelMargin` cap on wide viewports so all 8 taxon names (`M_tuberculosis`, `S_solfataricus`, `D_melanogaster`) render untruncated.
 
 *(Regression tests added in `visuals/ggbi-studio/tests/v601.regressions.test.ts` (`7/7` green); `v6.mlops.renderers.test.ts` updated (`44/44` green); `6.0.1.0.pbiviz` re-imported live via `Update` and all patched pages visually re-verified inside Power BI Desktop.)*
+
+---
+
+## `v6.1 / v7.0.0 → v7.0.1` Live Power BI Desktop Stress Test (Pages 65–74 — Option 1 UX + 10 New v7 Presets)
+
+All **Option 1 (`v6.1`) Platform & UX Multiplier** features (in-canvas searchable **`Quick Preset Browser (70)`** with 1-click `host.persistProperties` switching, **`powerbi_theme`** report theme palette + dynamic `Data Colors (Series Overrides)`, `yScaleType` `linear`/`log10`/`sqrt`, `reverseY`, `showDataLabels`, legend click-to-highlight, and Silent Tuple-Deduplication Detector pill) and all **10 new `ggBI Studio v7.0` presets (Presets 61–70)** across **11 domains** (`@ggbi/survey-econ` + 5 existing-domain upgrades) were loaded via `datasets/load_v7_tables.tmdl` (`Tables (76)` total) and live-tested inside Power BI Desktop using `cua-driver`, followed by **8 live polish fixes** shipped in **`v7.0.1.0`** (`357,668` B, SHA-256 `7DBA25528EF66B74EEFA0247C0535F8604743A8CB826638DB4F025B0C0A9CCBE`, saved `datasets/ggBI_StressTest.pbix` **`1,794,237` B**, **`74` pages**).
+
+### Live Verification Matrix (`v7.0.1.0`)
+| Page | # | Preset / UX Feature | Dataset | Field Wells / Modes Verified | Result (`v7.0.1.0`) | Evidence Screenshot |
+|---|---|---|---|---|---|---|
+| — | UX | `Quick Preset Browser (70)` | *(unbound)* | Search box, 12 domain pills (`Survey` filter), 1-click `host.persistProperties` switch to `likert_diverging` | **PASS** *(`safe center` + `overflow-y: auto` for compact drop tiles)* | [v7_p00_landing_picker.png](docs/assets/screenshots/v7_p00_landing_picker.png) |
+| — | UX | `powerbi_theme` + `Data Colors` | `v7_bump_langs` | `Palette = Power BI Report Theme`, dynamic `series1..series8` overrides (`TypeScript`, `Python`, `JavaScript`, `Rust`, `SQL`, `R`) | **PASS** | [v7_ux_theme_colors.png](docs/assets/screenshots/v7_ux_theme_colors.png) |
+| **65** | 61 | `likert_diverging` | `v7_likert_survey` | `X=item`, `Y=resp_count`, `Color=response` | **PASS** *(untruncated `"Strongly Disagree"` & all 8 Y-axis survey items, `+75%..+28%` Net)* | [v7_p65_likert.png](docs/assets/screenshots/v7_p65_likert.png) |
+| **66** | 62 | `bump_rank_chart` | `v7_bump_langs` | `X=period`, `Y=rank`, `Color=series` | **PASS** *(6 smooth splines + bold endpoint badges)* | [v7_p66_bump.png](docs/assets/screenshots/v7_p66_bump.png) |
+| **67** | 63 | `event_study_did` | `v7_event_study_did` | `X=rel_time`, `Y=estimate`, `Y2=se` | **PASS** *(`Pre-trend Wald: p = 0.9805 (Parallel ✓)`, `Post ATT: 0.785 (p < 0.0001)`)* | [v7_p67_event_study_did.png](docs/assets/screenshots/v7_p67_event_study_did.png) |
+| **68** | 64 | `coef_multi_model` | `v7_coef_models` | `X=term`, `Y=estimate`, `Y2=se`, `Color=model` | **PASS** *(dodged 90%/95% CIs, filled vs hollow significance)* | [v7_p68_coef_multimodel.png](docs/assets/screenshots/v7_p68_coef_multimodel.png) |
+| **69** | 65 | `mmm_saturation_curve` | `v7_mmm_saturation` | `X=spend_k`, `Y=incremental_rev_k`, `Color=channel` | **PASS** *(4 Hill curves, wider legible legend `R²=0.99–1, mROI=0.15–0.73`)* | [v7_p69_mmm_saturation.png](docs/assets/screenshots/v7_p69_mmm_saturation.png) |
+| **70** | 66 | `parallel_coords` | `v7_parallel_penguins` | `X=dimension`, `Y=measure_val`, `Color=species`, `Label=penguin_id` | **PASS** *(4D Palmer Penguins, bold medians, crisp white halos on min/max ticks)* | [v7_p70_parallel_coords.png](docs/assets/screenshots/v7_p70_parallel_coords.png) |
+| **71** | 67 | `method_comparison_pb` | `v7_method_comp_pb` | `X=ref_method`, `Y=test_method` (`Passing-Bablok` + `Deming λ=1`) | **PASS** *(`PaBa: y = 1.071x - 0.236`, Cusum `p = 0.5860`; `Deming: y = 1.06x - 0.142`, Cusum `p = 0.6938`)* | [v7_p71_passing_bablok.png](docs/assets/screenshots/v7_p71_passing_bablok.png), [v7_p71_deming.png](docs/assets/screenshots/v7_p71_deming.png) |
+| **72** | 68 | `bivariate_hex_map` | `v7_bivariate_us` | `X=state`, `Y=median_income_k`, `Y2=renewable_pct` | **PASS** *(51 US states `teal_plum` 3×3 matrix, enlarged `cell=32` legend)* | [v7_p72_bivariate_hex.png](docs/assets/screenshots/v7_p72_bivariate_hex.png) |
+| **73** | 69 | `taylor_diagram` | `v7_taylor_cmip6` | `X=observed_anom`, `Y=predicted_anom`, `Label=model` | **PASS** *(6 CMIP6 models, RMSD arcs, ★ ref, extra bottom clearance under `"Standard Deviation"`)* | [v7_p73_taylor_diagram.png](docs/assets/screenshots/v7_p73_taylor_diagram.png) |
+| **74** | 70 | `regression_diagnostics` | `v7_lm_diagnostics_mtcars` | `X=wt_1000lbs`, `Y=mpg`, `Label=car_model` | **PASS** *(4-panel `plot(lm)`, clean `gapY=68` separation, 2-decimal `Leverage (h)` ticks, `ggrepel-ts` zero-overlap influential labels across all 4 panels incl. Normal Q-Q)* | [v7_p74_lm_diagnostics.png](docs/assets/screenshots/v7_p74_lm_diagnostics.png) |
+
+### 8 Live Polish Fixes Re-Verified in `v7.0.1.0`
+1. **`visual.less` (Landing Browser):** Switched `.ggbi-landing` to `justify-content: safe center; overflow-y: auto;` to prevent top-clipping inside tiny `280×280` drop tiles.
+2. **`likertDiverging.ts` (Page 65):** Widened `labelPadLeft` (`180 → 220`), scaled `maxItemChars`, expanded legend truncation (`16 → 24`), font (`9.5 → 10`), and spacing (`130 → 175`) so `"Strongly Disagree"` and all 8 survey item names render untruncated.
+3. **`mmmSaturationCurve.ts` (Page 69):** Expanded legend truncation (`14 → 16`), font (`9 → 10`), and spacing (`230 → 280`).
+4. **`parallelCoords.ts` (Page 70):** Added background stroke halo (`stroke-width: 2.6, paint-order: stroke`) behind vertical axis min/max labels.
+5. **`bivariateHexMap.ts` (Page 72):** Scaled up wide-viewport 3×3 bivariate legend (`cell = 32`, `legReserve = 168`, `legFont = 10.5`, axis truncation `18` chars).
+6. **`taylorDiagram.ts` (Page 73):** Increased `padBottom` (`26 → 34`) and shifted `"Standard Deviation"` x-label down (`originY + 23 → originY + 29`).
+7. **`regressionDiagnostics.ts` (Page 74 — spacing & precision):** Increased `gapY` (`44 → 68`), `gapX` (`46 → 50`), adjusted `cellH`, and set `xDecimals = 2` on `Leverage (h)` ticks (`0.05`, `0.1`, `0.15`, `0.2`).
+8. **`regressionDiagnostics.ts` (Page 74 — `ggrepel-ts`):** Routed influential labels per sub-panel through `renderRepelLabels()` (`RepelObstacle` list, `fontSize: 8.5`, `maxOverlaps: 10`, `boxPadding: 4`, `pointPadding: 4`), completely eliminating the Normal Q-Q collision between `Chrysler Imperial`, `Fiat 128`, and `Toyota Corolla`.
+
+*(Regression tests added in `visuals/ggbi-studio/tests/v701.regressions.test.ts` (`4/4` green); `7.0.1.0.pbiviz` re-imported live via `Update` and all 6 patched pages visually re-verified inside Power BI Desktop.)*

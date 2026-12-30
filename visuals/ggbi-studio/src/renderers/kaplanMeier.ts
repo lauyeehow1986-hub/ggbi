@@ -4,6 +4,7 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
   elSvg,
   formatNum,
@@ -85,7 +86,7 @@ export function renderKaplanMeier<TSelectionId>(
   };
 
   const xScale = createLinearScale([0, maxTime], [plotRect.x, plotRect.x + plotRect.width]);
-  const yScale = createLinearScale([0, 1.02], [plotRect.y + plotRect.height, plotRect.y]);
+  const yScale = createStyledYScale([0, 1.02], plotRect.y + plotRect.height, plotRect.y, spec.styling);
   const riskTicks = xScale.ticks(Math.max(3, Math.min(6, Math.floor(plotRect.width / 70))));
 
   const km = computeStratifiedKaplanMeier(

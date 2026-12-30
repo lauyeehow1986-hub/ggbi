@@ -1,6 +1,6 @@
 {
   "name": "ggbi-studio-visual",
-  "version": "6.0.1",
+  "version": "7.0.1",
   "description": "ggBI Studio — Native TypeScript Grammar-of-Graphics & ggrepel-ts Power BI Custom Visual",
   "scripts": {
     "pbiviz": "pbiviz",
@@ -23,6 +23,7 @@
     "@ggbi/repel": "*",
     "@ggbi/spc": "*",
     "@ggbi/stats": "*",
+    "@ggbi/survey-econ": "*",
     "d3-array": "^3.2.4",
     "d3-axis": "^3.0.0",
     "d3-brush": "^3.0.1",

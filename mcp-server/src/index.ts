@@ -269,10 +269,10 @@ server.tool(
   async ({ visualDir, versionLabel }) => ({ content: [{ type: "text", text: JSON.stringify(generateGxpCsaTraceabilityReport(visualDir, versionLabel), null, 2) }] })
 );
 
-// 15. List all 60 ggBI v6 presets
+// 15. List all 70 ggBI v7 presets
 server.tool(
   "list_ggbi_presets",
-  "Return the full 60-preset catalog of ggBI v6 across 9 domains: Core (1-10), Clinical v3/v4/v6 (11-14, 21-23, 51-53), SPC/Quality v3/v4 (15, 24-26), Analytics (16-20), Finance/Risk v5/v6 (27-31, 54-55), Genomics/Omics v5/v6 (32-35, 58-59), Reliability/Ops v5/v6 (36-40, 56-57), Network/Causal/TS/Policy v5/v6 (41-46, 60), and MLOps v6 (47-50).",
+  "Return the full 70-preset catalog of ggBI v7 across 11 domains: Core (1-10, 70), Clinical v3/v4/v6/v7 (11-14, 21-23, 51-53, 67), SPC/Quality v3/v4 (15, 24-26), Analytics v3/v7 (16-20, 66), Finance/Risk v5/v6 (27-31, 54-55), Genomics/Omics v5/v6 (32-35, 58-59), Reliability/Ops v5/v6 (36-40, 56-57), Network/Causal/TS/Policy/Geo v5/v6/v7 (41-46, 60, 68), MLOps v6/v7 (47-50, 69), Survey & HR v7 (61-62), and Econometrics & MMM v7 (63-65).",
   {},
   async () => {
     const catalog = [
@@ -335,7 +335,17 @@ server.tool(
       { num: 57, track: "Ops v6", id: "ishikawa_oee_rul", name: "Ishikawa 6M Fishbone, OEE Waterfall & RUL" },
       { num: 58, track: "Omics v6", id: "phylo_tree_ggtree", name: "Phylogenetic Tree (Rectangular / Radial ggtree)" },
       { num: 59, track: "Omics v6", id: "scrna_dotplot", name: "scRNA-seq Marker Gene DotPlot" },
-      { num: 60, track: "Policy v6", id: "calendar_horizon_pyramid", name: "Calendar Heatmap, Horizon Band & Population Pyramid" }
+      { num: 60, track: "Policy v6", id: "calendar_horizon_pyramid", name: "Calendar Heatmap, Horizon Band & Population Pyramid" },
+      { num: 61, track: "Survey v7", id: "likert_diverging", name: "Likert Diverging Stacked Bar" },
+      { num: 62, track: "Survey v7", id: "bump_rank_chart", name: "Bump / Rank Trajectory Chart" },
+      { num: 63, track: "Econ v7", id: "event_study_did", name: "Event Study / Diff-in-Diff (DiD)" },
+      { num: 64, track: "Econ v7", id: "coef_multi_model", name: "Multi-Model Coefficient Plot (dwplot)" },
+      { num: 65, track: "Econ v7", id: "mmm_saturation_curve", name: "MMM / Hill Saturation Response Curve" },
+      { num: 66, track: "Analytics v7", id: "parallel_coords", name: "Parallel Coordinates Plot" },
+      { num: 67, track: "Clinical v7", id: "method_comparison_pb", name: "Passing-Bablok & Deming Regression (CLSI EP09)" },
+      { num: 68, track: "Geo v7", id: "bivariate_hex_map", name: "Bivariate Hex-Tile Cartogram (3x3)" },
+      { num: 69, track: "MLOps v7", id: "taylor_diagram", name: "Taylor Diagram (Model Skill)" },
+      { num: 70, track: "Stats v7", id: "regression_diagnostics", name: "Regression Diagnostics 4-Pack (plot.lm)" }
     ];
     return { content: [{ type: "text", text: JSON.stringify(catalog, null, 2) }] };
   }

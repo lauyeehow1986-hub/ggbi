@@ -13,6 +13,7 @@ import {
   DEFAULT_GG_SPC_CONFIG,
   DEFAULT_GG_SPEC,
   DEFAULT_GG_STYLING_CONFIG,
+  DEFAULT_GG_SURVEY_ECON_V7_CONFIG,
   type GGAnalyticsConfig,
   type GGClinicalConfig,
   type GGClinicalV4Config,
@@ -31,7 +32,9 @@ import {
   type GGSpcRuleSet,
   type GGSpec,
   type GGStylingConfig,
-  type GGThemeName
+  type GGSurveyEconV7Config,
+  type GGThemeName,
+  type GGYScaleType
 } from "@ggbi/core";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
 import powerbi from "powerbi-visuals-api";
@@ -103,7 +106,27 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "ishikawa_oee_rul",
   "phylo_tree_ggtree",
   "scrna_dotplot",
-  "calendar_horizon_pyramid"
+  "calendar_horizon_pyramid",
+  "likert_diverging",
+  "bump_rank_chart",
+  "event_study_did",
+  "coef_multi_model",
+  "mmm_saturation_curve",
+  "parallel_coords",
+  "method_comparison_pb",
+  "bivariate_hex_map",
+  "taylor_diagram",
+  "regression_diagnostics"
+]);
+
+const VALID_PB_METHODS: ReadonlySet<GGSurveyEconV7Config["pbMethod"]> = new Set([
+  "passing_bablok",
+  "deming"
+]);
+const VALID_BIV_PALETTES: ReadonlySet<GGSurveyEconV7Config["bivariatePalette"]> = new Set([
+  "teal_plum",
+  "blue_orange",
+  "green_magenta"
 ]);
 
 const VALID_NSS_MODES: ReadonlySet<GGFinanceV5Config["nssMode"]> = new Set(["curve", "spread"]);
@@ -134,6 +157,12 @@ const VALID_LEGEND_POSITIONS: ReadonlySet<GGLegendPosition> = new Set<GGLegendPo
   "right",
   "bottom",
   "hidden"
+]);
+
+const VALID_Y_SCALE_TYPES: ReadonlySet<GGYScaleType> = new Set<GGYScaleType>([
+  "linear",
+  "log10",
+  "sqrt"
 ]);
 
 const VALID_PKPD_MODES: ReadonlySet<NonNullable<GGClinicalV4Config["pkpdMode"]>> = new Set([
@@ -210,7 +239,8 @@ const VALID_PALETTES: ReadonlySet<GGPaletteName> = new Set<GGPaletteName>([
   "lancet",
   "nejm",
   "jama",
-  "jco"
+  "jco",
+  "powerbi_theme"
 ]);
 
 const VALID_COMPARISON_TESTS: ReadonlySet<GGClinicalConfig["comparisonTest"]> = new Set([
@@ -393,7 +423,17 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "ishikawa_oee_rul", displayName: "57. [Ops v6] Ishikawa 6M, OEE & RUL" },
       { value: "phylo_tree_ggtree", displayName: "58. [Omics v6] Phylogenetic Tree (ggtree)" },
       { value: "scrna_dotplot", displayName: "59. [Omics v6] scRNA-seq Marker DotPlot" },
-      { value: "calendar_horizon_pyramid", displayName: "60. [Policy v6] Calendar, Horizon & Pyramid" }
+      { value: "calendar_horizon_pyramid", displayName: "60. [Policy v6] Calendar, Horizon & Pyramid" },
+      { value: "likert_diverging", displayName: "61. [Survey v7] Likert Diverging Stacked Bar" },
+      { value: "bump_rank_chart", displayName: "62. [Survey v7] Bump / Rank Trajectory Chart" },
+      { value: "event_study_did", displayName: "63. [Econ v7] Event Study / Diff-in-Diff (DiD)" },
+      { value: "coef_multi_model", displayName: "64. [Econ v7] Multi-Model Coefficient Plot" },
+      { value: "mmm_saturation_curve", displayName: "65. [Econ v7] MMM / Hill Saturation Curve" },
+      { value: "parallel_coords", displayName: "66. [Analytics v7] Parallel Coordinates Plot" },
+      { value: "method_comparison_pb", displayName: "67. [Clinical v7] Passing-Bablok & Deming" },
+      { value: "bivariate_hex_map", displayName: "68. [Geo v7] Bivariate Hex-Tile Cartogram (3x3)" },
+      { value: "taylor_diagram", displayName: "69. [MLOps v7] Taylor Diagram (Model Skill)" },
+      { value: "regression_diagnostics", displayName: "70. [Stats v7] Regression Diagnostics 4-Pack" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -426,7 +466,8 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "lancet", displayName: "Lancet" },
       { value: "nejm", displayName: "NEJM" },
       { value: "jama", displayName: "JAMA" },
-      { value: "jco", displayName: "JCO" }
+      { value: "jco", displayName: "JCO" },
+      { value: "powerbi_theme", displayName: "Power BI Report Theme" }
     ],
     value: { value: "viridis", displayName: "Viridis (Colorblind Safe)" }
   });
@@ -1398,6 +1439,26 @@ export class AxisStylingCard extends FormattingSettingsCard {
     ],
     value: { value: "auto", displayName: "Auto" }
   });
+  yScaleType = new formattingSettings.ItemDropdown({
+    name: "yScaleType",
+    displayName: "Y-Axis Scale",
+    items: [
+      { value: "linear", displayName: "Linear" },
+      { value: "log10", displayName: "Log10 (positive values)" },
+      { value: "sqrt", displayName: "Square Root" }
+    ],
+    value: { value: "linear", displayName: "Linear" }
+  });
+  reverseY = new formattingSettings.ToggleSwitch({
+    name: "reverseY",
+    displayName: "Reverse Y-Axis",
+    value: DEFAULT_GG_STYLING_CONFIG.reverseY ?? false
+  });
+  showDataLabels = new formattingSettings.ToggleSwitch({
+    name: "showDataLabels",
+    displayName: "Show Data Labels",
+    value: DEFAULT_GG_STYLING_CONFIG.showDataLabels ?? false
+  });
 
   name = "axisStyling";
   displayName = "Axis & Reference Lines";
@@ -1406,6 +1467,9 @@ export class AxisStylingCard extends FormattingSettingsCard {
     this.customYTitle,
     this.yMin,
     this.yMax,
+    this.yScaleType,
+    this.reverseY,
+    this.showDataLabels,
     this.refLineY,
     this.refLineYLabel,
     this.refLineX,
@@ -1415,9 +1479,112 @@ export class AxisStylingCard extends FormattingSettingsCard {
   ];
 }
 
+export class DataColorsCard extends FormattingSettingsCard {
+  series1 = new formattingSettings.ColorPicker({ name: "series1", displayName: "Series 1", value: { value: "" } });
+  series2 = new formattingSettings.ColorPicker({ name: "series2", displayName: "Series 2", value: { value: "" } });
+  series3 = new formattingSettings.ColorPicker({ name: "series3", displayName: "Series 3", value: { value: "" } });
+  series4 = new formattingSettings.ColorPicker({ name: "series4", displayName: "Series 4", value: { value: "" } });
+  series5 = new formattingSettings.ColorPicker({ name: "series5", displayName: "Series 5", value: { value: "" } });
+  series6 = new formattingSettings.ColorPicker({ name: "series6", displayName: "Series 6", value: { value: "" } });
+  series7 = new formattingSettings.ColorPicker({ name: "series7", displayName: "Series 7", value: { value: "" } });
+  series8 = new formattingSettings.ColorPicker({ name: "series8", displayName: "Series 8", value: { value: "" } });
+
+  name = "dataColors";
+  displayName = "Data Colors (Series Overrides)";
+  slices: Array<FormattingSettingsSlice> = [
+    this.series1,
+    this.series2,
+    this.series3,
+    this.series4,
+    this.series5,
+    this.series6,
+    this.series7,
+    this.series8
+  ];
+
+  public applyCategoryLabels(categories: readonly string[]): void {
+    const pickers = [
+      this.series1,
+      this.series2,
+      this.series3,
+      this.series4,
+      this.series5,
+      this.series6,
+      this.series7,
+      this.series8
+    ];
+    const visibleCount = Math.min(pickers.length, Math.max(3, categories.length));
+    for (let i = 0; i < pickers.length; i++) {
+      const cat = categories[i];
+      pickers[i].displayName = cat && cat.trim().length > 0 ? cat : `Series ${i + 1}`;
+      pickers[i].visible = i < visibleCount;
+    }
+  }
+}
+
+export class SurveyEconV7ConfigCard extends FormattingSettingsCard {
+  likertNeutralSplit = new formattingSettings.ToggleSwitch({
+    name: "likertNeutralSplit",
+    displayName: "Split Neutral 50/50",
+    value: DEFAULT_GG_SURVEY_ECON_V7_CONFIG.likertNeutralSplit
+  });
+  didRefPeriod = new formattingSettings.NumUpDown({
+    name: "didRefPeriod",
+    displayName: "DiD Reference Period (t)",
+    value: DEFAULT_GG_SURVEY_ECON_V7_CONFIG.didRefPeriod
+  });
+  coefNullValue = new formattingSettings.NumUpDown({
+    name: "coefNullValue",
+    displayName: "Null Reference Value (0 or 1)",
+    value: DEFAULT_GG_SURVEY_ECON_V7_CONFIG.coefNullValue
+  });
+  pbMethod = new formattingSettings.ItemDropdown({
+    name: "pbMethod",
+    displayName: "Regression Method",
+    items: [
+      { value: "passing_bablok", displayName: "Passing-Bablok (Non-Parametric)" },
+      { value: "deming", displayName: "Deming Regression (Orthogonal)" }
+    ],
+    value: { value: "passing_bablok", displayName: "Passing-Bablok (Non-Parametric)" }
+  });
+  demingLambda = new formattingSettings.NumUpDown({
+    name: "demingLambda",
+    displayName: "Deming Variance Ratio (λ)",
+    value: DEFAULT_GG_SURVEY_ECON_V7_CONFIG.demingLambda
+  });
+  bivariatePalette = new formattingSettings.ItemDropdown({
+    name: "bivariatePalette",
+    displayName: "3×3 Bivariate Palette",
+    items: [
+      { value: "teal_plum", displayName: "Teal / Plum" },
+      { value: "blue_orange", displayName: "Blue / Orange" },
+      { value: "green_magenta", displayName: "Green / Magenta" }
+    ],
+    value: { value: "teal_plum", displayName: "Teal / Plum" }
+  });
+  taylorShowNegativeR = new formattingSettings.ToggleSwitch({
+    name: "taylorShowNegativeR",
+    displayName: "Taylor Show Negative r",
+    value: DEFAULT_GG_SURVEY_ECON_V7_CONFIG.taylorShowNegativeR
+  });
+
+  name = "surveyEconV7";
+  displayName = "Survey, Econ & v7 Options";
+  slices: Array<FormattingSettingsSlice> = [
+    this.likertNeutralSplit,
+    this.didRefPeriod,
+    this.coefNullValue,
+    this.pbMethod,
+    this.demingLambda,
+    this.bivariatePalette,
+    this.taylorShowNegativeR
+  ];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   axisStylingCard = new AxisStylingCard();
+  dataColorsCard = new DataColorsCard();
   repelConfigCard = new RepelConfigCard();
   statsConfigCard = new StatsConfigCard();
   facetConfigCard = new FacetConfigCard();
@@ -1431,12 +1598,14 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   reliabilityV5ConfigCard = new ReliabilityV5ConfigCard();
   networkV5ConfigCard = new NetworkV5ConfigCard();
   mlopsV6ConfigCard = new MlopsV6ConfigCard();
+  surveyEconV7ConfigCard = new SurveyEconV7ConfigCard();
   accessibilityConfigCard = new AccessibilityConfigCard();
   dataReductionCard = new DataReductionCard();
 
   cards = [
     this.chartConfigCard,
     this.axisStylingCard,
+    this.dataColorsCard,
     this.repelConfigCard,
     this.statsConfigCard,
     this.facetConfigCard,
@@ -1450,6 +1619,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.reliabilityV5ConfigCard,
     this.networkV5ConfigCard,
     this.mlopsV6ConfigCard,
+    this.surveyEconV7ConfigCard,
     this.accessibilityConfigCard,
     this.dataReductionCard
   ];
@@ -1551,9 +1721,20 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "drift_psi_monitor",
       "ab_sequential_test"
     ]);
+    const surveyEconV7Presets = new Set<GGPreset>([
+      "likert_diverging",
+      "bump_rank_chart",
+      "event_study_did",
+      "coef_multi_model",
+      "mmm_saturation_curve",
+      "method_comparison_pb",
+      "bivariate_hex_map",
+      "taylor_diagram"
+    ]);
 
     this.chartConfigCard.visible = true;
     this.axisStylingCard.visible = true;
+    this.dataColorsCard.visible = true;
     this.facetConfigCard.visible = true;
     this.accessibilityConfigCard.visible = true;
     this.dataReductionCard.visible = true;
@@ -1570,6 +1751,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.reliabilityV5ConfigCard.visible = reliabilityV5Presets.has(preset);
     this.networkV5ConfigCard.visible = networkV5Presets.has(preset);
     this.mlopsV6ConfigCard.visible = mlopsV6Presets.has(preset);
+    this.surveyEconV7ConfigCard.visible = surveyEconV7Presets.has(preset);
   }
 
   /**
@@ -1585,6 +1767,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       localizationManager,
       "Visual_Axis_Styling",
       "Axis & Reference Lines"
+    );
+    this.dataColorsCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Data_Colors",
+      "Data Colors (Series Overrides)"
     );
     this.repelConfigCard.displayName = resolveLocalizedLabel(
       localizationManager,
@@ -1651,6 +1838,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "Visual_Mlops_V6",
       "MLOps & Experimentation (v6)"
     );
+    this.surveyEconV7ConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Survey_Econ_V7",
+      "Survey, Econ & v7 Options"
+    );
     this.accessibilityConfigCard.displayName = resolveLocalizedLabel(
       localizationManager,
       "Visual_Accessibility",
@@ -1679,8 +1871,25 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const reliabilityV5 = model.reliabilityV5ConfigCard;
   const networkV5 = model.networkV5ConfigCard;
   const mlopsV6 = model.mlopsV6ConfigCard;
+  const surveyEconV7 = model.surveyEconV7ConfigCard;
   const axisStyling = model.axisStylingCard;
+  const dataColors = model.dataColorsCard;
   const a11y = model.accessibilityConfigCard;
+  const optColor = (v: unknown): string | null => {
+    if (typeof v !== "string") return null;
+    const trimmed = v.trim();
+    return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : null;
+  };
+  const seriesColors: Array<string | null> = [
+    optColor(dataColors.series1.value?.value),
+    optColor(dataColors.series2.value?.value),
+    optColor(dataColors.series3.value?.value),
+    optColor(dataColors.series4.value?.value),
+    optColor(dataColors.series5.value?.value),
+    optColor(dataColors.series6.value?.value),
+    optColor(dataColors.series7.value?.value),
+    optColor(dataColors.series8.value?.value)
+  ];
   const optNum = (v: unknown): number | null =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
   const optStr = (v: unknown): string =>
@@ -2060,6 +2269,38 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         0.2
       )
     },
+    surveyEconV7: {
+      likertNeutralSplit: Boolean(surveyEconV7.likertNeutralSplit.value),
+      didRefPeriod: clampInt(
+        surveyEconV7.didRefPeriod.value,
+        DEFAULT_GG_SURVEY_ECON_V7_CONFIG.didRefPeriod,
+        -50,
+        50
+      ),
+      coefNullValue: clampNumber(
+        surveyEconV7.coefNullValue.value,
+        DEFAULT_GG_SURVEY_ECON_V7_CONFIG.coefNullValue,
+        -1000,
+        1000
+      ),
+      pbMethod: asEnum(
+        surveyEconV7.pbMethod.value?.value,
+        VALID_PB_METHODS,
+        DEFAULT_GG_SURVEY_ECON_V7_CONFIG.pbMethod
+      ),
+      demingLambda: clampNumber(
+        surveyEconV7.demingLambda.value,
+        DEFAULT_GG_SURVEY_ECON_V7_CONFIG.demingLambda,
+        0.01,
+        100
+      ),
+      bivariatePalette: asEnum(
+        surveyEconV7.bivariatePalette.value?.value,
+        VALID_BIV_PALETTES,
+        DEFAULT_GG_SURVEY_ECON_V7_CONFIG.bivariatePalette
+      ),
+      taylorShowNegativeR: Boolean(surveyEconV7.taylorShowNegativeR.value)
+    },
     styling: {
       customXTitle: optStr(axisStyling.customXTitle.value),
       customYTitle: optStr(axisStyling.customYTitle.value),
@@ -2079,7 +2320,15 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
         axisStyling.legendPosition.value?.value,
         VALID_LEGEND_POSITIONS,
         DEFAULT_GG_STYLING_CONFIG.legendPosition
-      )
+      ),
+      yScaleType: asEnum(
+        axisStyling.yScaleType.value?.value,
+        VALID_Y_SCALE_TYPES,
+        DEFAULT_GG_STYLING_CONFIG.yScaleType ?? "linear"
+      ),
+      reverseY: Boolean(axisStyling.reverseY.value),
+      showDataLabels: Boolean(axisStyling.showDataLabels.value),
+      seriesColors
     } satisfies GGStylingConfig,
     accessibility: {
       showAccessibleTableToggle: Boolean(a11y.showAccessibleTableToggle.value),

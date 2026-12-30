@@ -301,7 +301,7 @@ describe("dataMapper", () => {
 describe("settings", () => {
   it("exposes all 17 formatting cards and clamps numeric/enum inputs safely", () => {
     const model = new VisualFormattingSettingsModel();
-    expect(model.cards).toHaveLength(17);
+    expect(model.cards).toHaveLength(19);
 
     model.repelConfigCard.force.value = -5;
     model.repelConfigCard.forcePull.value = Number.NaN;
@@ -586,6 +586,7 @@ describe("Visual integration", () => {
     expect(model.cards.map((c) => c.uid)).toEqual([
       "chartConfig-card",
       "axisStyling-card",
+      "dataColors-card",
       "repelConfig-card",
       "statsConfig-card",
       "facetConfig-card",

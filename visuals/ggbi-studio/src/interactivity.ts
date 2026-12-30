@@ -77,7 +77,17 @@ const PRESET_GUIDE_META: Record<GGPreset, PresetGuideMeta> = {
   ishikawa_oee_rul: { domain: "Reliability", title: "Ishikawa 6M, OEE & RUL", required: ["X (category / time)", "Y (weight / health)"], optional: ["Color / Label (cause / asset)"], tip: "Toggle OEE Loss Waterfall, Ishikawa 6M fishbone, or RUL degradation." },
   phylo_tree_ggtree: { domain: "Omics", title: "Phylogenetic Tree (ggtree)", required: ["X (parent)", "Color / Label (child)"], optional: ["Y (branch length)"], tip: "Supports rectangular cladogram and radial/circular tree layouts." },
   scrna_dotplot: { domain: "Omics", title: "scRNA-seq Marker DotPlot", required: ["X (cluster)", "Label (gene)", "Y (expression)"], optional: ["Y2 (% expressing)"], tip: "Encodes mean z-score in color and % cells expressing in dot radius." },
-  calendar_horizon_pyramid: { domain: "Network & Policy", title: "Calendar, Horizon & Pyramid", required: ["X (date / age / time)", "Y (value)"], optional: ["Color (series / cohort)"], tip: "Toggle Calendar Heatmap, Horizon Band Chart, or Population Pyramid." }
+  calendar_horizon_pyramid: { domain: "Network & Policy", title: "Calendar, Horizon & Pyramid", required: ["X (date / age / time)", "Y (value)"], optional: ["Color (series / cohort)"], tip: "Toggle Calendar Heatmap, Horizon Band Chart, or Population Pyramid." },
+  likert_diverging: { domain: "Survey", title: "Likert Diverging Stacked Bar", required: ["X (item)", "Color (response)"], optional: ["Y (count/weight)"], tip: "Splits odd neutral midpoints 50/50 around 0% and sorts by net agreement." },
+  bump_rank_chart: { domain: "Survey", title: "Bump / Rank Trajectory", required: ["X (period)", "Y (metric)", "Color / Label (entity)"], optional: [], tip: "Displays smooth rank ribbons with start-to-end rank delta indicators." },
+  event_study_did: { domain: "Econometrics", title: "Event Study / Diff-in-Diff (DiD)", required: ["X (relative time t)", "Y (estimate)"], optional: ["Y2 (SE)", "Color (group)"], tip: "Includes pre-trend Wald chi-square p-value and post-treatment ATT badge." },
+  coef_multi_model: { domain: "Econometrics", title: "Multi-Model Coefficient Plot", required: ["X / Label (term)", "Y (estimate)", "Y2 (SE)"], optional: ["Color (model)"], tip: "Overlays dodged 90% (thick) and 95% (thin) CIs across nested specifications." },
+  mmm_saturation_curve: { domain: "Econometrics", title: "MMM / Hill Saturation Curve", required: ["X (spend >= 0)", "Y (response >= 0)"], optional: ["Color (channel)"], tip: "Fits diminishing Hill curves with R², marginal ROI, and current spend markers." },
+  parallel_coords: { domain: "Analytics", title: "Parallel Coordinates Plot", required: ["X (dimension)", "Y (value)", "Label (obs ID)"], optional: ["Color (group)"], tip: "Normalizes multi-dimensional profiles with group medians and Canvas2D fallback." },
+  method_comparison_pb: { domain: "Clinical", title: "Passing-Bablok & Deming", required: ["X (reference)", "Y (new method)"], optional: ["Label (sample)"], tip: "CLSI EP09 method comparison with 95% CIs, Cusum linearity & bias flags." },
+  bivariate_hex_map: { domain: "Network & Policy", title: "Bivariate Hex-Tile Cartogram (3×3)", required: ["X / Label (region)", "Y (metric X)", "Y2 (metric Y)"], optional: [], tip: "Reuses all 7 offline hex grids with quantile-binned 3×3 bivariate legend." },
+  taylor_diagram: { domain: "MLOps", title: "Taylor Diagram (Model Skill)", required: ["X (obs or r)", "Y (pred or SD)"], optional: ["Y2 (ref SD)", "Color / Label (model)"], tip: "Visualizes correlation, SD, centered RMSD contours & Taylor Skill Score." },
+  regression_diagnostics: { domain: "Core", title: "Regression Diagnostics 4-Pack", required: ["X (predictor)", "Y (outcome)"], optional: ["Label (obs)"], tip: "Classic R plot.lm 2×2 suite with Normal Q-Q, LOESS & Cook's D contours." }
 };
 
 const PRESET_FIELD_HINTS: Record<GGPreset, string> = Object.fromEntries(
@@ -567,7 +577,8 @@ export class InteractivityController {
   public renderLandingPage(
     container: HTMLElement,
     highContrast?: HighContrastPalette,
-    activePreset?: GGPreset
+    activePreset?: GGPreset,
+    onSelectPreset?: (preset: GGPreset) => void
   ): void {
     while (container.firstChild) {
       container.removeChild(container.firstChild);
@@ -678,6 +689,163 @@ export class InteractivityController {
       }
       panel.appendChild(card);
       panel.appendChild(hint);
+    }
+
+    // In-canvas searchable preset browser (1-click persistProperties switch)
+    if (onSelectPreset) {
+      const allKeys = Object.keys(PRESET_GUIDE_META) as GGPreset[];
+      const uniqueDomains: string[] = ["All"];
+      for (const k of allKeys) {
+        const d = PRESET_GUIDE_META[k].domain;
+        if (!uniqueDomains.includes(d)) {
+          uniqueDomains.push(d);
+        }
+      }
+
+      const browser = document.createElement("div");
+      browser.className = "ggbi-landing-browser";
+      if (isHc && highContrast) {
+        browser.style.backgroundColor = highContrast.background;
+        browser.style.borderColor = highContrast.foreground;
+      }
+
+      const browserHeader = document.createElement("div");
+      browserHeader.className = "ggbi-landing-browser-header";
+      const browserLabel = document.createElement("span");
+      browserLabel.className = "ggbi-landing-browser-title";
+      browserLabel.textContent = `Quick Preset Browser (${allKeys.length})`;
+      if (isHc && highContrast) {
+        browserLabel.style.color = highContrast.foreground;
+      }
+      browserHeader.appendChild(browserLabel);
+
+      const searchInput = document.createElement("input");
+      searchInput.type = "search";
+      searchInput.className = "ggbi-landing-search";
+      searchInput.setAttribute("aria-label", "Search chart presets");
+      searchInput.placeholder = `Search ${allKeys.length} presets (e.g. ROC, SPC, Violin, Funnel)...`;
+      if (isHc && highContrast) {
+        searchInput.style.backgroundColor = highContrast.background;
+        searchInput.style.color = highContrast.foreground;
+        searchInput.style.borderColor = highContrast.foreground;
+      }
+      browserHeader.appendChild(searchInput);
+      browser.appendChild(browserHeader);
+
+      const domainBar = document.createElement("div");
+      domainBar.className = "ggbi-landing-domains";
+      domainBar.setAttribute("role", "tablist");
+      domainBar.setAttribute("aria-label", "Filter presets by domain");
+      browser.appendChild(domainBar);
+
+      const grid = document.createElement("div");
+      grid.className = "ggbi-landing-grid";
+      browser.appendChild(grid);
+
+      let selectedDomain = "All";
+      let searchQuery = "";
+
+      const renderDomainPills = (): void => {
+        while (domainBar.firstChild) {
+          domainBar.removeChild(domainBar.firstChild);
+        }
+        for (const dom of uniqueDomains) {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className =
+            dom === selectedDomain
+              ? "ggbi-landing-domain-pill is-active"
+              : "ggbi-landing-domain-pill";
+          pill.setAttribute("role", "tab");
+          pill.setAttribute("aria-selected", String(dom === selectedDomain));
+          pill.setAttribute("data-domain", dom);
+          pill.textContent = dom;
+          if (isHc && highContrast) {
+            pill.style.backgroundColor =
+              dom === selectedDomain ? (highContrast.hyperlink ?? highContrast.foreground) : highContrast.background;
+            pill.style.color =
+              dom === selectedDomain ? highContrast.background : highContrast.foreground;
+            pill.style.borderColor = highContrast.foreground;
+          }
+          pill.addEventListener("click", (evt) => {
+            evt.stopPropagation();
+            selectedDomain = dom;
+            renderDomainPills();
+            renderPresetGrid();
+          });
+          domainBar.appendChild(pill);
+        }
+      };
+
+      const renderPresetGrid = (): void => {
+        while (grid.firstChild) {
+          grid.removeChild(grid.firstChild);
+        }
+        const q = searchQuery.trim().toLowerCase();
+        let shown = 0;
+        for (const key of allKeys) {
+          const m = PRESET_GUIDE_META[key];
+          if (selectedDomain !== "All" && m.domain !== selectedDomain) {
+            continue;
+          }
+          if (
+            q.length > 0 &&
+            !m.title.toLowerCase().includes(q) &&
+            !m.domain.toLowerCase().includes(q) &&
+            !key.toLowerCase().includes(q) &&
+            !m.tip.toLowerCase().includes(q)
+          ) {
+            continue;
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            key === activePreset
+              ? "ggbi-landing-preset-btn is-selected"
+              : "ggbi-landing-preset-btn";
+          btn.setAttribute("data-preset", key);
+          btn.setAttribute("aria-pressed", String(key === activePreset));
+          if (isHc && highContrast) {
+            btn.style.backgroundColor =
+              key === activePreset ? (highContrast.hyperlink ?? highContrast.foreground) : highContrast.background;
+            btn.style.color = key === activePreset ? highContrast.background : highContrast.foreground;
+            btn.style.borderColor = highContrast.foreground;
+          }
+
+          const domTag = document.createElement("span");
+          domTag.className = "ggbi-landing-preset-dom";
+          domTag.textContent = m.domain;
+          btn.appendChild(domTag);
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "ggbi-landing-preset-name";
+          nameSpan.textContent = m.title;
+          btn.appendChild(nameSpan);
+
+          btn.addEventListener("click", (evt) => {
+            evt.stopPropagation();
+            onSelectPreset(key);
+          });
+          grid.appendChild(btn);
+          shown++;
+        }
+
+        if (shown === 0) {
+          const empty = document.createElement("div");
+          empty.className = "ggbi-landing-empty";
+          empty.textContent = `No presets match "${searchQuery}".`;
+          grid.appendChild(empty);
+        }
+      };
+
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value;
+        renderPresetGrid();
+      });
+
+      renderDomainPills();
+      renderPresetGrid();
+      panel.appendChild(browser);
     }
 
     container.appendChild(panel);

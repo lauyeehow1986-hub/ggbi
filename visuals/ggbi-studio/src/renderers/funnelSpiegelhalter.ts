@@ -7,6 +7,7 @@ import {
   buildLinePath,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
   elSvg,
   extentOf,
@@ -69,7 +70,7 @@ export function renderFunnelSpiegelhalter<TSelectionId>(
   ];
 
   const xScale = createLinearScale(extentOf(allX, 0.04), [panelRect.x, panelRect.x + panelRect.width]);
-  const yScale = createLinearScale(extentOf(allY, 0.08), [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale(extentOf(allY, 0.08), panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks: buildNumericTicks(xScale, panelRect.width),

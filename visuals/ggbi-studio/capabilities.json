@@ -367,6 +367,46 @@
               {
                 "value": "calendar_horizon_pyramid",
                 "displayName": "60. [Policy v6] Calendar, Horizon & Pyramid"
+              },
+              {
+                "value": "likert_diverging",
+                "displayName": "61. [Survey v7] Likert Diverging Stacked Bar"
+              },
+              {
+                "value": "bump_rank_chart",
+                "displayName": "62. [Survey v7] Bump / Rank Trajectory Chart"
+              },
+              {
+                "value": "event_study_did",
+                "displayName": "63. [Econ v7] Event Study / Diff-in-Diff (DiD)"
+              },
+              {
+                "value": "coef_multi_model",
+                "displayName": "64. [Econ v7] Multi-Model Coefficient Plot"
+              },
+              {
+                "value": "mmm_saturation_curve",
+                "displayName": "65. [Econ v7] MMM / Hill Saturation Curve"
+              },
+              {
+                "value": "parallel_coords",
+                "displayName": "66. [Analytics v7] Parallel Coordinates Plot"
+              },
+              {
+                "value": "method_comparison_pb",
+                "displayName": "67. [Clinical v7] Passing-Bablok & Deming"
+              },
+              {
+                "value": "bivariate_hex_map",
+                "displayName": "68. [Geo v7] Bivariate Hex-Tile Cartogram (3x3)"
+              },
+              {
+                "value": "taylor_diagram",
+                "displayName": "69. [MLOps v7] Taylor Diagram (Model Skill)"
+              },
+              {
+                "value": "regression_diagnostics",
+                "displayName": "70. [Stats v7] Regression Diagnostics 4-Pack"
               }
             ]
           }
@@ -452,6 +492,10 @@
               {
                 "value": "jco",
                 "displayName": "JCO"
+              },
+              {
+                "value": "powerbi_theme",
+                "displayName": "Power BI Report Theme"
               }
             ]
           }
@@ -1172,6 +1216,32 @@
         "abAlpha": { "type": { "numeric": true } }
       }
     },
+    "surveyEconV7": {
+      "properties": {
+        "likertNeutralSplit": { "type": { "bool": true } },
+        "didRefPeriod": { "type": { "numeric": true } },
+        "coefNullValue": { "type": { "numeric": true } },
+        "pbMethod": {
+          "type": {
+            "enumeration": [
+              { "value": "passing_bablok", "displayName": "Passing-Bablok (Non-Parametric)" },
+              { "value": "deming", "displayName": "Deming Regression (Orthogonal)" }
+            ]
+          }
+        },
+        "demingLambda": { "type": { "numeric": true } },
+        "bivariatePalette": {
+          "type": {
+            "enumeration": [
+              { "value": "teal_plum", "displayName": "Teal / Plum" },
+              { "value": "blue_orange", "displayName": "Blue / Orange" },
+              { "value": "green_magenta", "displayName": "Green / Magenta" }
+            ]
+          }
+        },
+        "taylorShowNegativeR": { "type": { "bool": true } }
+      }
+    },
     "axisStyling": {
       "properties": {
         "customXTitle": { "type": { "text": true } },
@@ -1193,7 +1263,30 @@
               { "value": "hidden", "displayName": "Hidden" }
             ]
           }
-        }
+        },
+        "yScaleType": {
+          "type": {
+            "enumeration": [
+              { "value": "linear", "displayName": "Linear" },
+              { "value": "log10", "displayName": "Log10 (positive values)" },
+              { "value": "sqrt", "displayName": "Square Root" }
+            ]
+          }
+        },
+        "reverseY": { "type": { "bool": true } },
+        "showDataLabels": { "type": { "bool": true } }
+      }
+    },
+    "dataColors": {
+      "properties": {
+        "series1": { "type": { "fill": { "solid": { "color": true } } } },
+        "series2": { "type": { "fill": { "solid": { "color": true } } } },
+        "series3": { "type": { "fill": { "solid": { "color": true } } } },
+        "series4": { "type": { "fill": { "solid": { "color": true } } } },
+        "series5": { "type": { "fill": { "solid": { "color": true } } } },
+        "series6": { "type": { "fill": { "solid": { "color": true } } } },
+        "series7": { "type": { "fill": { "solid": { "color": true } } } },
+        "series8": { "type": { "fill": { "solid": { "color": true } } } }
       }
     },
     "accessibility": {

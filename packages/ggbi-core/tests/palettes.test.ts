@@ -7,9 +7,12 @@ import {
   NPG_COLORS,
   OKABE_ITO_COLORS,
   PALETTE_NAMES,
+  POWERBI_DEFAULT_THEME_COLORS,
+  clearActivePaletteContext,
   getContinuousColor,
   getDiscreteColor,
-  resolveCategoryColors
+  resolveCategoryColors,
+  setActivePaletteContext
 } from "@ggbi/core";
 
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/;
@@ -128,5 +131,35 @@ describe("@ggbi/core palettes", () => {
     expect(getDiscreteColor("nejm", 2)).toBe("#E18727");
     expect(getDiscreteColor("jama", 3)).toBe("#B24745");
     expect(getDiscreteColor("jco", 4)).toBe("#7AA6DC");
+  });
+
+  it("supports powerbi_theme runtime palette and per-series Data Color overrides with clean reset", () => {
+    expect(PALETTE_NAMES).toContain("powerbi_theme");
+    expect(getDiscreteColor("powerbi_theme", 0)).toBe(POWERBI_DEFAULT_THEME_COLORS[0]);
+    expect(getDiscreteColor("powerbi_theme", 12)).toBe(POWERBI_DEFAULT_THEME_COLORS[0]);
+
+    try {
+      setActivePaletteContext(
+        ["#aa1122", "#11bb44", "#2244dd"],
+        ["#ff00ff", null, "#00cc88"]
+      );
+      expect(getDiscreteColor("powerbi_theme", 0)).toBe("#ff00ff");
+      expect(getDiscreteColor("powerbi_theme", 1)).toBe("#11bb44");
+      expect(getDiscreteColor("powerbi_theme", 2)).toBe("#00cc88");
+      expect(getDiscreteColor("powerbi_theme", 3)).toBe("#aa1122");
+      expect(getDiscreteColor("okabe_ito", 0)).toBe("#ff00ff");
+      expect(getDiscreteColor("okabe_ito", 1)).toBe(OKABE_ITO_COLORS[1]);
+      expect(getContinuousColor("powerbi_theme", 0)).toBe("#aa1122");
+      expect(getContinuousColor("powerbi_theme", 1)).toBe("#2244dd");
+    } finally {
+      clearActivePaletteContext();
+    }
+
+    // Must cleanly restore defaults after clearActivePaletteContext()
+    expect(getDiscreteColor("powerbi_theme", 0)).toBe(POWERBI_DEFAULT_THEME_COLORS[0]);
+    expect(getDiscreteColor("okabe_ito", 0)).toBe(OKABE_ITO_COLORS[0]);
+    expect(getContinuousColor("powerbi_theme", 0)).toBe(
+      POWERBI_DEFAULT_THEME_COLORS[0].toLowerCase()
+    );
   });
 });

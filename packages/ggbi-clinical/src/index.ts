@@ -126,3 +126,10 @@ export {
   type HeorCeacCurvePoint,
   type HeorCeacResult
 } from "./heorCeac.js";
+
+export {
+  computeMethodComparison,
+  type MethodComparisonMode,
+  type MethodComparisonOptions,
+  type MethodComparisonResult
+} from "./passingBablok.js";

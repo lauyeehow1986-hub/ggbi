@@ -14,6 +14,7 @@ import {
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -454,7 +455,7 @@ function renderVintageMode<TSelectionId>(
   const yMin = Math.min(0, yMinRaw);
 
   const xScale = createLinearScale([xMin, xMax], [chartRect.x, chartRect.x + chartRect.width]);
-  const yScale = createLinearScale([yMin, yMax], [chartRect.y + chartRect.height, chartRect.y]);
+  const yScale = createStyledYScale([yMin, yMax], chartRect.y + chartRect.height, chartRect.y, spec.styling);
 
   const xTicks: AxisTick[] = buildNumericTicks(xScale, chartRect.width, 0);
   drawAxesAndGrid(panelGroup, chartRect, theme, {

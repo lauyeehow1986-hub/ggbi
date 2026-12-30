@@ -1,4 +1,4 @@
-import type { GGSpec, GGViewport, HighContrastPalette } from "@ggbi/core";
+import type { GGPreset, GGSpec, GGViewport, HighContrastPalette } from "@ggbi/core";
 import powerbi from "powerbi-visuals-api";
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import {
@@ -198,7 +198,8 @@ export class Visual implements IVisual {
         this.interactivity.renderLandingPage(
           this.root,
           this.getHighContrastPalette(),
-          emptySpec?.preset
+          emptySpec?.preset,
+          (preset) => this.selectPresetFromCanvas(preset)
         );
         this.events.renderingFinished(options);
         return;
@@ -224,7 +225,8 @@ export class Visual implements IVisual {
         this.interactivity.renderLandingPage(
           this.root,
           this.getHighContrastPalette(),
-          spec.preset
+          spec.preset,
+          (preset) => this.selectPresetFromCanvas(preset)
         );
         this.events.renderingFinished(options);
         return;
@@ -262,6 +264,7 @@ export class Visual implements IVisual {
 
   public getFormattingModel(): powerbi.visuals.FormattingModel {
     this.formattingSettings.applyPresetVisibility(this.lastSpec?.preset ?? "scatter_repel");
+    this.formattingSettings.dataColorsCard.applyCategoryLabels(this.extractDistinctCategories());
     this.formattingSettings.applyLocalization(this.localizationManager);
     return this.formattingSettingsService.buildFormattingModel(this.formattingSettings);
   }
@@ -306,13 +309,35 @@ export class Visual implements IVisual {
     });
 
     const highContrast = this.getHighContrastPalette();
+    const reportThemeColors = highContrast.isHighContrast ? [] : this.extractReportThemeColors();
+    const renderSpec: GGSpec =
+      reportThemeColors.length >= 2
+        ? {
+            ...this.lastSpec,
+            styling: {
+              ...(this.lastSpec.styling ?? {
+                customXTitle: "",
+                customYTitle: "",
+                yMin: null,
+                yMax: null,
+                refLineY: null,
+                refLineYLabel: "",
+                refLineX: null,
+                refLineXLabel: "",
+                fontScale: 1,
+                legendPosition: "auto"
+              }),
+              reportThemeColors
+            }
+          }
+        : this.lastSpec;
     this.root.setAttribute("data-ggbi-rendered", "false");
 
     renderChart({
       container: this.root,
       viewport: this.lastViewport,
       rows: rowsToRender,
-      spec: this.lastSpec,
+      spec: renderSpec,
       columnLabels: this.dataCache.columnLabels,
       columnFormats: this.dataCache.columnFormats,
       highContrast,
@@ -346,6 +371,70 @@ export class Visual implements IVisual {
     }
 
     this.root.setAttribute("data-ggbi-rendered", "true");
+  }
+
+  private selectPresetFromCanvas(preset: GGPreset): void {
+    if (this.isDestroyed) {
+      return;
+    }
+    if (typeof this.host.persistProperties === "function") {
+      this.host.persistProperties({
+        merge: [
+          {
+            objectName: "chartConfig",
+            selector: null as unknown as powerbi.data.Selector,
+            properties: { preset }
+          }
+        ]
+      });
+    }
+    const baseSpec = this.lastSpec ?? toGGSpec(this.formattingSettings);
+    this.lastSpec = { ...baseSpec, preset };
+    this.interactivity.renderLandingPage(
+      this.root,
+      this.getHighContrastPalette(),
+      preset,
+      (nextPreset) => this.selectPresetFromCanvas(nextPreset)
+    );
+  }
+
+  private extractDistinctCategories(): string[] {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const rows = this.dataCache.rows;
+    for (let i = 0; i < rows.length && out.length < 8; i++) {
+      const c = rows[i].color;
+      if (c === null || c === undefined) {
+        continue;
+      }
+      const key = String(c).trim();
+      if (key.length > 0 && !seen.has(key)) {
+        seen.add(key);
+        out.push(key);
+      }
+    }
+    return out;
+  }
+
+  private extractReportThemeColors(): string[] {
+    const palette = this.host.colorPalette;
+    if (!palette || palette.isHighContrast || typeof palette.getColor !== "function") {
+      return [];
+    }
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      const swatch = palette.getColor(`ggbi_theme_${i}`);
+      const val = typeof swatch?.value === "string" ? swatch.value.trim() : "";
+      if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
+        const lower = val.toLowerCase();
+        if (!seen.has(lower)) {
+          seen.add(lower);
+          out.push(val);
+        }
+      }
+    }
+    return out;
   }
 
   private getHighContrastPalette(): HighContrastPalette {

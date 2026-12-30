@@ -18,6 +18,7 @@ import {
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   elSvg,
   estimateTextWidth,
@@ -773,9 +774,11 @@ export function renderSpcControlSuite<TSelectionId>(
         : yMax + pad;
   }
 
-  const yScale = createLinearScale(
+  const yScale = createStyledYScale(
     [yMin, yMax],
-    [primaryRect.y + primaryRect.height, primaryRect.y]
+    primaryRect.y + primaryRect.height,
+    primaryRect.y,
+    spec.styling
   );
 
   const primaryXTicks = splitDual ? [] : buildCategoryXTicks(pts, xAt, primaryRect.width);

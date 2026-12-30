@@ -15,7 +15,8 @@ export default defineConfig({
       "@ggbi/omics": path.resolve(__dirname, "packages/ggbi-omics/src/index.ts"),
       "@ggbi/reliability": path.resolve(__dirname, "packages/ggbi-reliability/src/index.ts"),
       "@ggbi/network": path.resolve(__dirname, "packages/ggbi-network/src/index.ts"),
-      "@ggbi/mlops": path.resolve(__dirname, "packages/ggbi-mlops/src/index.ts")
+      "@ggbi/mlops": path.resolve(__dirname, "packages/ggbi-mlops/src/index.ts"),
+      "@ggbi/survey-econ": path.resolve(__dirname, "packages/ggbi-survey-econ/src/index.ts")
     }
   },
   test: {

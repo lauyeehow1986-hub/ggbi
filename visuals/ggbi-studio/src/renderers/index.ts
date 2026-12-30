@@ -1,15 +1,24 @@
 import { reAdjustFacetBrackets, type GroupSignificanceSummary } from "@ggbi/clinical";
-import { computeFacetLayout, resolveTheme, type GGSpec } from "@ggbi/core";
+import {
+  clearActivePaletteContext,
+  computeFacetLayout,
+  resolveTheme,
+  setActivePaletteContext,
+  type GGSpec
+} from "@ggbi/core";
 import { renderAbSequentialTest } from "./abSequentialTest";
 import { renderAlluvialMosaic } from "./alluvialMosaic";
+import { renderBivariateHexMap } from "./bivariateHexMap";
 import { renderBlandAltman } from "./blandAltman";
 import { renderBulletVintageCredit } from "./bulletVintageCredit";
+import { renderBumpRankChart } from "./bumpRankChart";
 import { renderCalendarHorizonPyramid } from "./calendarHorizonPyramid";
 import { renderCalibrationDca } from "./calibrationDca";
 import { renderCandlestickBollinger } from "./candlestickBollinger";
 import { mountCanvasLayer } from "./canvasLayer";
 import { renderCausalDag } from "./causalDag";
 import { renderChordCircos } from "./chordCircos";
+import { renderCoefMultiModel } from "./coefMultiModel";
 import { renderCohortRetention } from "./cohortRetention";
 import { renderCompetingRisksRmst } from "./competingRisksRmst";
 import { renderConfusionLiftGain } from "./confusionLiftGain";
@@ -19,6 +28,7 @@ import { renderDoseResponse4pl } from "./doseResponse4pl";
 import { renderDrawdownVar } from "./drawdownVar";
 import { renderDriftPsiMonitor } from "./driftPsiMonitor";
 import { renderEfficientFrontier } from "./efficientFrontier";
+import { renderEventStudyDid } from "./eventStudyDid";
 import { renderForestPlot } from "./forestPlot";
 import { renderFunnelConversion } from "./funnelConversion";
 import { renderFunnelSpiegelhalter } from "./funnelSpiegelhalter";
@@ -32,14 +42,18 @@ import { renderHexTileCartogram } from "./hexTileCartogram";
 import { renderIbcsVarianceBridge } from "./ibcsVarianceBridge";
 import { renderIshikawaOeeRul } from "./ishikawaOeeRul";
 import { renderKaplanMeier } from "./kaplanMeier";
+import { renderLikertDiverging } from "./likertDiverging";
 import { renderLorenzPareto } from "./lorenzPareto";
 import { renderLossTriangle } from "./lossTriangle";
 import { renderManhattanQq } from "./manhattanQq";
 import { renderMarimekkoMekko } from "./marimekkoMekko";
+import { renderMethodComparisonPb } from "./methodComparisonPb";
+import { renderMmmSaturationCurve } from "./mmmSaturationCurve";
 import { renderMultivariateSpc } from "./multivariateSpc";
 import { renderNetworkGraph } from "./networkGraph";
 import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
 import { renderOncoprintMatrix } from "./oncoprintMatrix";
+import { renderParallelCoords } from "./parallelCoords";
 import { renderPcaUmapBiplot } from "./pcaUmapBiplot";
 import { renderPdpIcePlot } from "./pdpIcePlot";
 import { renderPhyloTreeGgtree } from "./phyloTreeGgtree";
@@ -48,6 +62,7 @@ import { renderPolarWindRose } from "./polarWindRose";
 import { renderProcessCapability } from "./processCapability";
 import { renderProcessMiningDfg } from "./processMiningDfg";
 import { renderRaincloud } from "./raincloud";
+import { renderRegressionDiagnostics } from "./regressionDiagnostics";
 import { renderRidgeline } from "./ridgeline";
 import { renderRocDelong } from "./rocDelong";
 import { renderScatterRepel } from "./scatterRepel";
@@ -60,6 +75,7 @@ import {
 import { renderSpcControlSuite } from "./spcControlSuite";
 import { renderStlAcfTimeseries } from "./stlAcfTimeseries";
 import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
+import { renderTaylorDiagram } from "./taylorDiagram";
 import { renderTernaryDiagram } from "./ternaryDiagram";
 import type {
   GGColumnFormats,
@@ -90,6 +106,77 @@ export type {
 };
 
 let clipCounter = 0;
+
+const ROW_LEVEL_SENSITIVE_PRESETS: ReadonlySet<GGSpec["preset"]> = new Set([
+  "kaplan_meier",
+  "roc_delong",
+  "confusion_lift_gain",
+  "drift_psi_monitor",
+  "competing_risks_rmst",
+  "calibration_dca",
+  "process_capability",
+  "weibull_reliability",
+  "ab_sequential_test"
+]);
+
+function shouldShowDedupHint<TSelectionId>(
+  spec: GGSpec,
+  rows: ReadonlyArray<{ label?: string | null; tooltipExtras: Array<{ displayName: string; value: string }> }>,
+  viewport: { width: number; height: number }
+): boolean {
+  if (!ROW_LEVEL_SENSITIVE_PRESETS.has(spec.preset)) {
+    return false;
+  }
+  if (viewport.width < 360 || viewport.height < 240) {
+    return false;
+  }
+  if (rows.length === 0 || rows.length >= 30) {
+    return false;
+  }
+  const hasTooltips = rows.some((r) => r.tooltipExtras && r.tooltipExtras.length > 0);
+  if (hasTooltips) {
+    return false;
+  }
+  const labelSet = new Set<string>();
+  for (let i = 0; i < rows.length; i++) {
+    const lbl = rows[i].label;
+    if (lbl !== null && lbl !== undefined && String(lbl).trim() !== "") {
+      labelSet.add(String(lbl).trim());
+    }
+  }
+  // If user bound a unique label/ID column matching every row, suppress hint.
+  if (labelSet.size === rows.length && rows.length > 1) {
+    return false;
+  }
+  return true;
+}
+
+function mountDedupDetectorPill(container: HTMLElement, isDark: boolean): void {
+  const pill = document.createElement("div");
+  pill.className = isDark ? "ggbi-dedup-pill ggbi-dedup-pill-dark" : "ggbi-dedup-pill";
+  pill.setAttribute("role", "note");
+  pill.setAttribute("data-ggbi-dedup-hint", "true");
+
+  const text = document.createElement("span");
+  text.textContent =
+    "Tip: Bind a unique Row ID to Tooltips if duplicate rows were collapsed by Power BI.";
+  pill.appendChild(text);
+
+  const dismiss = document.createElement("button");
+  dismiss.type = "button";
+  dismiss.className = "ggbi-dedup-dismiss";
+  dismiss.setAttribute("aria-label", "Dismiss row ID tip");
+  dismiss.textContent = "×";
+  dismiss.addEventListener("click", (evt) => {
+    evt.stopPropagation();
+    if (pill.parentElement) {
+      pill.parentElement.removeChild(pill);
+    }
+  });
+  pill.appendChild(dismiss);
+
+  container.appendChild(pill);
+}
 
 function dispatchPreset<TSelectionId>(
   preset: GGSpec["preset"],
@@ -216,6 +303,26 @@ function dispatchPreset<TSelectionId>(
       return renderScrnaDotplot(ctx);
     case "calendar_horizon_pyramid":
       return renderCalendarHorizonPyramid(ctx);
+    case "likert_diverging":
+      return renderLikertDiverging(ctx);
+    case "bump_rank_chart":
+      return renderBumpRankChart(ctx);
+    case "event_study_did":
+      return renderEventStudyDid(ctx);
+    case "coef_multi_model":
+      return renderCoefMultiModel(ctx);
+    case "mmm_saturation_curve":
+      return renderMmmSaturationCurve(ctx);
+    case "parallel_coords":
+      return renderParallelCoords(ctx);
+    case "method_comparison_pb":
+      return renderMethodComparisonPb(ctx);
+    case "bivariate_hex_map":
+      return renderBivariateHexMap(ctx);
+    case "taylor_diagram":
+      return renderTaylorDiagram(ctx);
+    case "regression_diagnostics":
+      return renderRegressionDiagnostics(ctx);
   }
 }
 
@@ -283,7 +390,12 @@ export function renderChart<TSelectionId = unknown>(
     spec.preset === "process_mining_dfg" ||
     spec.preset === "phylo_tree_ggtree" ||
     spec.preset === "scrna_dotplot" ||
-    spec.preset === "confusion_lift_gain";
+    spec.preset === "confusion_lift_gain" ||
+    spec.preset === "likert_diverging" ||
+    spec.preset === "parallel_coords" ||
+    spec.preset === "bivariate_hex_map" ||
+    spec.preset === "taylor_diagram" ||
+    spec.preset === "regression_diagnostics";
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode
@@ -449,91 +561,96 @@ export function renderChart<TSelectionId = unknown>(
   let totalMarks = 0;
   let totalLabels = 0;
 
-  facetLayout.panels.forEach((panel, panelIndex) => {
-    const clipId = `ggbi-clip-${++clipCounter}`;
-    const clipPath = elSvg("clipPath", { id: clipId });
-    clipPath.appendChild(
-      elSvg("rect", {
-        x: Math.max(0, panel.rect.x - 2),
-        y: Math.max(0, panel.rect.y - 2),
-        width: Math.max(0, panel.rect.width + 4),
-        height: Math.max(0, panel.rect.height + 4)
-      })
-    );
-    defs.appendChild(clipPath);
-
-    // Facet strip header
-    if (panel.stripRect && panel.stripLabel) {
-      const sr = panel.stripRect;
-      svg.appendChild(
+  setActivePaletteContext(spec.styling?.reportThemeColors, spec.styling?.seriesColors);
+  try {
+    facetLayout.panels.forEach((panel, panelIndex) => {
+      const clipId = `ggbi-clip-${++clipCounter}`;
+      const clipPath = elSvg("clipPath", { id: clipId });
+      clipPath.appendChild(
         elSvg("rect", {
-          class: "ggbi-facet-strip",
-          x: sr.x,
-          y: sr.y,
-          width: Math.max(0, sr.width),
-          height: Math.max(0, sr.height),
-          fill: theme.stripBackground,
-          stroke: theme.stripBorder,
-          "stroke-width": 1
+          x: Math.max(0, panel.rect.x - 2),
+          y: Math.max(0, panel.rect.y - 2),
+          width: Math.max(0, panel.rect.width + 4),
+          height: Math.max(0, panel.rect.height + 4)
         })
       );
-      svg.appendChild(
-        elSvg(
-          "text",
-          {
-            class: "ggbi-facet-strip-label",
-            x: sr.x + sr.width * 0.5,
-            y: sr.y + sr.height * 0.5 + (isCompact ? 3 : 3.5),
-            fill: theme.stripText,
-            "font-family": theme.fontFamily,
-            "font-size": isCompact ? 9 : theme.fontSizeStrip,
-            "font-weight": "600",
-            "text-anchor": "middle"
-          },
-          truncateLabel(panel.stripLabel, Math.max(8, Math.floor(sr.width / 6.5)))
-        )
-      );
-    }
+      defs.appendChild(clipPath);
 
-    const panelGroup = elSvg("g", {
-      class: "ggbi-panel",
-      "data-panel-id": panel.id
+      // Facet strip header
+      if (panel.stripRect && panel.stripLabel) {
+        const sr = panel.stripRect;
+        svg.appendChild(
+          elSvg("rect", {
+            class: "ggbi-facet-strip",
+            x: sr.x,
+            y: sr.y,
+            width: Math.max(0, sr.width),
+            height: Math.max(0, sr.height),
+            fill: theme.stripBackground,
+            stroke: theme.stripBorder,
+            "stroke-width": 1
+          })
+        );
+        svg.appendChild(
+          elSvg(
+            "text",
+            {
+              class: "ggbi-facet-strip-label",
+              x: sr.x + sr.width * 0.5,
+              y: sr.y + sr.height * 0.5 + (isCompact ? 3 : 3.5),
+              fill: theme.stripText,
+              "font-family": theme.fontFamily,
+              "font-size": isCompact ? 9 : theme.fontSizeStrip,
+              "font-weight": "600",
+              "text-anchor": "middle"
+            },
+            truncateLabel(panel.stripLabel, Math.max(8, Math.floor(sr.width / 6.5)))
+          )
+        );
+      }
+
+      const panelGroup = elSvg("g", {
+        class: "ggbi-panel",
+        "data-panel-id": panel.id
+      });
+      svg.appendChild(panelGroup);
+
+      const ctx: PanelRenderContext<TSelectionId> = {
+        svg,
+        panelGroup,
+        defs,
+        container,
+        viewport,
+        panelRect: panel.rect,
+        panelId: panel.id,
+        panelIndex,
+        panelCount: facetLayout.panels.length,
+        rows: panel.rows,
+        spec,
+        theme,
+        columnLabels: resolvedColumnLabels,
+        columnFormats,
+        highContrast,
+        canvasThreshold,
+        canvasCtx: sharedCanvasCtx,
+        ensureCanvas,
+        xDomain: panel.xDomain,
+        yDomain: panel.yDomain,
+        callbacks,
+        clipId,
+        precomputedSignificance: adjustedFacetSummaries.get(panelIndex)
+      };
+
+      const res = dispatchPreset(spec.preset, ctx);
+      if (res.renderMode === "hybrid_canvas") {
+        hasHybridCanvas = true;
+      }
+      totalMarks += res.markCount;
+      totalLabels += res.visibleLabelCount;
     });
-    svg.appendChild(panelGroup);
-
-    const ctx: PanelRenderContext<TSelectionId> = {
-      svg,
-      panelGroup,
-      defs,
-      container,
-      viewport,
-      panelRect: panel.rect,
-      panelId: panel.id,
-      panelIndex,
-      panelCount: facetLayout.panels.length,
-      rows: panel.rows,
-      spec,
-      theme,
-      columnLabels: resolvedColumnLabels,
-      columnFormats,
-      highContrast,
-      canvasThreshold,
-      canvasCtx: sharedCanvasCtx,
-      ensureCanvas,
-      xDomain: panel.xDomain,
-      yDomain: panel.yDomain,
-      callbacks,
-      clipId,
-      precomputedSignificance: adjustedFacetSummaries.get(panelIndex)
-    };
-
-    const res = dispatchPreset(spec.preset, ctx);
-    if (res.renderMode === "hybrid_canvas") {
-      hasHybridCanvas = true;
-    }
-    totalMarks += res.markCount;
-    totalLabels += res.visibleLabelCount;
-  });
+  } finally {
+    clearActivePaletteContext();
+  }
 
   const overallMode: "svg" | "hybrid_canvas" = hasHybridCanvas ? "hybrid_canvas" : "svg";
 
@@ -543,6 +660,10 @@ export function renderChart<TSelectionId = unknown>(
     for (let i = 0; i < panelBgs.length; i++) {
       panelBgs[i].setAttribute("fill", "transparent");
     }
+  }
+
+  if (shouldShowDedupHint(spec, rows, viewport)) {
+    mountDedupDetectorPill(container, theme.isDark);
   }
 
   return {

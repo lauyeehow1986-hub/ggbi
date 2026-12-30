@@ -53,3 +53,12 @@ export {
   parseGrammarJsonOverlay,
   type GrammarOverlayResult
 } from "./grammarJson.js";
+
+export {
+  computeParallelCoordinates,
+  type ParallelCoordsInputRow,
+  type ParallelAxisInfo,
+  type ParallelLine,
+  type ParallelGroupMedian,
+  type ParallelCoordsResult
+} from "./parallelCoords.js";

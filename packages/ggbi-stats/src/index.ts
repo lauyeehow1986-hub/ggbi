@@ -18,3 +18,4 @@ export * from "./hclust.js";
 export * from "./survival.js";
 export * from "./forest.js";
 export * from "./blandAltman.js";
+export * from "./lmDiagnostics.js";

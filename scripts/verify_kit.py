@@ -94,9 +94,9 @@ for icon_rel in [
             if (w, h) != (20, 20):
                 errors.append(f"ICON SIZE MISMATCH ({icon_rel}): expected 20x20, got {w}x{h}")
 
-# Verify preset count in both capabilities.json manifests (studio=60, starter skeleton=26)
+# Verify preset count in both capabilities.json manifests (studio=70, starter skeleton=26)
 for cap_rel, expected_presets in [
-    ("visuals/ggbi-studio/capabilities.json", 60),
+    ("visuals/ggbi-studio/capabilities.json", 70),
     ("starter-templates/ggbi-visual-skeleton/capabilities.json", 26),
 ]:
     cap_path = ROOT / cap_rel
@@ -130,4 +130,4 @@ if errors:
         print(" -", e)
     raise SystemExit(1)
 
-print(f"OK: Verified {len(REQUIRED)} required paths, 10 skills, 20x20 PNG icons, 60-preset studio / 26-preset skeleton sync, JSON/resjson manifests, and Python companion scripts in {ROOT.name}.")
+print(f"OK: Verified {len(REQUIRED)} required paths, 10 skills, 20x20 PNG icons, 70-preset studio / 26-preset skeleton sync, JSON/resjson manifests, and Python companion scripts in {ROOT.name}.")

@@ -13,7 +13,27 @@ export const PALETTE_NAMES: readonly GGPaletteName[] = [
   "lancet",
   "nejm",
   "jama",
-  "jco"
+  "jco",
+  "powerbi_theme"
+];
+
+/**
+ * Default Power BI report theme colors used as offline fallback when
+ * `palette === "powerbi_theme"` and the host does not supply custom colors.
+ */
+export const POWERBI_DEFAULT_THEME_COLORS: readonly string[] = [
+  "#118DFF",
+  "#12239E",
+  "#E66C37",
+  "#6B007B",
+  "#E044A7",
+  "#744EC2",
+  "#D9B300",
+  "#D64550",
+  "#197278",
+  "#1AAB40",
+  "#15C6F4",
+  "#4092FF"
 ];
 
 /**
@@ -58,6 +78,23 @@ export const JCO_COLORS: readonly string[] = [
   "#003C67", "#8F7700", "#3B3B3B", "#A73030", "#4A6990"
 ];
 
+function normalizeHex(hex: string | null | undefined): string | null {
+  if (typeof hex !== "string") {
+    return null;
+  }
+  const trimmed = hex.trim();
+  const m3 = /^#([0-9a-fA-F]{3})$/.exec(trimmed);
+  if (m3) {
+    const raw = m3[1];
+    return `#${raw[0]}${raw[0]}${raw[1]}${raw[1]}${raw[2]}${raw[2]}`.toLowerCase();
+  }
+  const m6 = /^#([0-9a-fA-F]{6})$/.exec(trimmed);
+  if (m6) {
+    return `#${m6[1].toLowerCase()}`;
+  }
+  return null;
+}
+
 function hexToRgb(hex: string): RGB {
   const clean = hex.startsWith("#") ? hex.slice(1) : hex;
   return [
@@ -65,6 +102,42 @@ function hexToRgb(hex: string): RGB {
     parseInt(clean.slice(2, 4), 16),
     parseInt(clean.slice(4, 6), 16)
   ];
+}
+
+let activeReportThemeColors: readonly string[] | null = null;
+let activeSeriesColors: readonly (string | null)[] | null = null;
+
+/**
+ * Synchronously bind Power BI report theme colors and per-series Data Color overrides
+ * for the duration of a single `renderChart()` call. Always pair with
+ * `clearActivePaletteContext()` inside a `finally` block.
+ */
+export function setActivePaletteContext(
+  reportThemeColors?: readonly string[] | null,
+  seriesColors?: readonly (string | null)[] | null
+): void {
+  const validTheme = Array.isArray(reportThemeColors)
+    ? reportThemeColors.map((c) => normalizeHex(c)).filter((c): c is string => c !== null)
+    : [];
+  activeReportThemeColors = validTheme.length >= 2 ? validTheme : null;
+
+  if (Array.isArray(seriesColors)) {
+    const normalized = seriesColors.map((c) => normalizeHex(c));
+    activeSeriesColors = normalized.some((c) => c !== null) ? normalized : null;
+  } else {
+    activeSeriesColors = null;
+  }
+}
+
+export function clearActivePaletteContext(): void {
+  activeReportThemeColors = null;
+  activeSeriesColors = null;
+}
+
+function getEffectivePowerBiTheme(): readonly string[] {
+  return activeReportThemeColors && activeReportThemeColors.length > 0
+    ? activeReportThemeColors
+    : POWERBI_DEFAULT_THEME_COLORS;
 }
 
 const DISCRETE_SWATCHES: Readonly<Partial<Record<GGPaletteName, readonly string[]>>> = {
@@ -169,7 +242,8 @@ const PALETTE_LUTS: Readonly<Record<GGPaletteName, readonly RGB[]>> = {
   lancet: LANCET_COLORS.map(hexToRgb),
   nejm: NEJM_COLORS.map(hexToRgb),
   jama: JAMA_COLORS.map(hexToRgb),
-  jco: JCO_COLORS.map(hexToRgb)
+  jco: JCO_COLORS.map(hexToRgb),
+  powerbi_theme: POWERBI_DEFAULT_THEME_COLORS.map(hexToRgb)
 };
 
 const DEFAULT_DISCRETE_SAMPLES = 8;
@@ -240,13 +314,18 @@ function interpolateStops(stops: readonly RGB[], t: number): string {
  * Clamps `t` to `[0, 1]`; `NaN` maps cleanly to midpoint (`0.5`).
  */
 export function getContinuousColor(palette: GGPaletteName, t: number): string {
-  const stops = PALETTE_LUTS[palette] ?? VIRIDIS_STOPS;
+  const stops =
+    palette === "powerbi_theme"
+      ? getEffectivePowerBiTheme().map(hexToRgb)
+      : (PALETTE_LUTS[palette] ?? VIRIDIS_STOPS);
   return interpolateStops(stops, t);
 }
 
 /**
  * Sample a discrete category color.
- * For `okabe_ito`, wraps modulo 8 across the exact Okabe-Ito swatch table.
+ * Honors explicit per-series Data Color overrides (slots 0..7) when active.
+ * For `powerbi_theme`, uses active report theme colors (falling back to Power BI default theme).
+ * For `okabe_ito` and ggsci palettes, wraps across exact swatch tables.
  * For continuous palettes, distributes `total` (default 8) evenly across `[0, 1]`
  * and wraps `index` cleanly modulo `total`.
  */
@@ -255,9 +334,20 @@ export function getDiscreteColor(
   index: number,
   total?: number
 ): string {
+  const safeIndex = Number.isFinite(index) ? Math.trunc(index) : 0;
+  if (activeSeriesColors && safeIndex >= 0 && safeIndex < activeSeriesColors.length) {
+    const override = activeSeriesColors[safeIndex];
+    if (override) {
+      return override;
+    }
+  }
+  if (palette === "powerbi_theme") {
+    const themeSwatches = getEffectivePowerBiTheme();
+    return themeSwatches[wrapIndex(safeIndex, themeSwatches.length)];
+  }
   const swatches = DISCRETE_SWATCHES[palette];
   if (swatches && swatches.length > 0) {
-    return swatches[wrapIndex(index, swatches.length)];
+    return swatches[wrapIndex(safeIndex, swatches.length)];
   }
   const safeTotal =
     total !== undefined && Number.isFinite(total) && Math.trunc(total) >= 1
@@ -266,7 +356,7 @@ export function getDiscreteColor(
   if (safeTotal === 1) {
     return getContinuousColor(palette, 0.5);
   }
-  const wrapped = wrapIndex(index, safeTotal);
+  const wrapped = wrapIndex(safeIndex, safeTotal);
   return getContinuousColor(palette, wrapped / (safeTotal - 1));
 }
 

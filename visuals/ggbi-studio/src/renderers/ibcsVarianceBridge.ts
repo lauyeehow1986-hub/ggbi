@@ -8,6 +8,7 @@ import { computeIbcsBridge, type IbcsBridgeItem, type IbcsItemKind } from "@ggbi
 import {
   attachMarkInteractivity,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -199,7 +200,7 @@ export function renderIbcsVarianceBridge<TSelectionId>(
   const rawMin = Math.min(0, result.yMin);
   const rawMax = Math.max(0, result.yMax);
   const [yMin, yMax] = extentOf([rawMin, rawMax], 0.18);
-  const yScale = createLinearScale([yMin, yMax], [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale([yMin, yMax], panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   const xTicks = result.steps.map((s, idx) => ({
     pos: xBand.center(keys[idx]),

@@ -6,7 +6,15 @@ import type {
   GGThemeTokens,
   HighContrastPalette
 } from "@ggbi/core";
-import { getContinuousColor, getDiscreteColor, resolveCategoryColors } from "@ggbi/core";
+import {
+  createLinearScale,
+  createLog10Scale,
+  createSqrtScale,
+  getContinuousColor,
+  getDiscreteColor,
+  resolveCategoryColors,
+  type ContinuousScale
+} from "@ggbi/core";
 import type {
   GGColumnLabels,
   RenderChartCallbacks,
@@ -979,4 +987,155 @@ export function drawCustomReferenceLines(
     parent.appendChild(group);
   }
   return count;
+}
+
+/**
+ * Create a continuous Y scale honoring Axis & Reference Lines styling:
+ * `yMin` / `yMax` overrides, `yScaleType` (`linear` | `log10` | `sqrt`), and `reverseY`.
+ */
+export function createStyledYScale(
+  autoDomain: readonly [number, number],
+  rangeBottom: number,
+  rangeTop: number,
+  styling?: GGStylingConfig
+): ContinuousScale {
+  let d0 =
+    typeof styling?.yMin === "number" && Number.isFinite(styling.yMin)
+      ? styling.yMin
+      : autoDomain[0];
+  let d1 =
+    typeof styling?.yMax === "number" && Number.isFinite(styling.yMax)
+      ? styling.yMax
+      : autoDomain[1];
+  if (!Number.isFinite(d0) || !Number.isFinite(d1) || d1 <= d0) {
+    d0 = autoDomain[0];
+    d1 = autoDomain[1];
+  }
+
+  const effectiveRange: readonly [number, number] = styling?.reverseY
+    ? [rangeTop, rangeBottom]
+    : [rangeBottom, rangeTop];
+
+  const mode = styling?.yScaleType ?? "linear";
+  if (mode === "log10") {
+    const posMin = d0 > 0 ? d0 : d1 > 0 ? Math.min(d1 * 0.01, 1) : 1;
+    const posMax = d1 > posMin ? d1 : posMin * 10;
+    return createLog10Scale([posMin, posMax], effectiveRange);
+  }
+  if (mode === "sqrt") {
+    const sqMin = d0 >= 0 ? d0 : 0;
+    const sqMax = d1 > sqMin ? d1 : sqMin + 1;
+    return createSqrtScale([sqMin, sqMax], effectiveRange);
+  }
+  return createLinearScale([d0, d1], effectiveRange);
+}
+
+/**
+ * Draw concise numeric value labels above plotted marks when `styling.showDataLabels` is enabled.
+ * Automatically caps at 120 labels and hides on ultra-compact tiles to stay readable.
+ */
+export function drawValueDataLabels(
+  parent: SVGGElement,
+  items: ReadonlyArray<{ x: number; y: number; value: number | string; offsetY?: number }>,
+  rect: GGPanelRect,
+  theme: GGThemeTokens,
+  styling?: GGStylingConfig,
+  highContrast?: HighContrastPalette
+): number {
+  if (!styling?.showDataLabels || rect.width < 120 || rect.height < 80 || items.length === 0) {
+    return 0;
+  }
+  const group = elSvg("g", { class: "ggbi-data-labels", "pointer-events": "none" });
+  const fontSize = Math.max(7.5, Math.min(10, theme.fontSizeLabel - 1));
+  const fill = highContrast?.isHighContrast ? highContrast.foreground : theme.textPrimary;
+  const maxCount = Math.min(items.length, 120);
+  const step = Math.max(1, Math.ceil(items.length / maxCount));
+  let drawn = 0;
+
+  for (let i = 0; i < items.length; i += step) {
+    const it = items[i];
+    if (!Number.isFinite(it.x) || !Number.isFinite(it.y)) {
+      continue;
+    }
+    const text = typeof it.value === "number" ? formatNum(it.value, 2) : it.value;
+    if (!text || text === "—") {
+      continue;
+    }
+    const dy = it.offsetY ?? -6;
+    const ly = Math.max(rect.y + fontSize + 1, Math.min(rect.y + rect.height - 2, it.y + dy));
+    group.appendChild(
+      elSvg(
+        "text",
+        {
+          class: "ggbi-data-label",
+          x: safeNum(it.x),
+          y: safeNum(ly),
+          fill,
+          stroke: theme.panelBackground,
+          "stroke-width": 2.2,
+          "paint-order": "stroke",
+          "font-family": theme.fontFamily,
+          "font-size": fontSize,
+          "font-weight": "600",
+          "text-anchor": "middle"
+        },
+        truncateLabel(text, 10)
+      )
+    );
+    drawn++;
+  }
+
+  if (drawn > 0) {
+    parent.appendChild(group);
+  }
+  return drawn;
+}
+
+/**
+ * Make a discrete legend entry clickable to cross-filter / highlight all rows in that category.
+ */
+export function attachLegendSelection<TSelectionId>(
+  node: Element,
+  categoryLabel: string,
+  matchingIds: readonly TSelectionId[],
+  callbacks: RenderChartCallbacks<TSelectionId>
+): void {
+  if (
+    callbacks.allowInteractions === false ||
+    matchingIds.length === 0 ||
+    typeof callbacks.onSelectMany !== "function"
+  ) {
+    return;
+  }
+  node.setAttribute("role", "button");
+  node.setAttribute("tabindex", "0");
+  node.setAttribute("aria-label", `Filter by ${categoryLabel} (${matchingIds.length} rows)`);
+  node.setAttribute("data-legend-category", categoryLabel);
+  if (node instanceof SVGElement || node instanceof HTMLElement) {
+    node.style.cursor = "pointer";
+  }
+
+  const allSelected =
+    typeof callbacks.isSelected === "function" &&
+    matchingIds.every((id) => callbacks.isSelected!(id));
+  const anyActive = typeof callbacks.hasActiveSelection === "function" && callbacks.hasActiveSelection();
+  if (anyActive && !allSelected) {
+    node.setAttribute("opacity", "0.45");
+  }
+
+  const trigger = (evt: Event, multiSelect: boolean): void => {
+    evt.stopPropagation();
+    callbacks.onSelectMany?.(matchingIds.slice(), multiSelect);
+  };
+  node.addEventListener("click", (evt: Event) => {
+    const me = evt as MouseEvent;
+    trigger(evt, Boolean(me.ctrlKey || me.metaKey));
+  });
+  node.addEventListener("keydown", (evt: Event) => {
+    const ke = evt as KeyboardEvent;
+    if (ke.key === "Enter" || ke.key === " ") {
+      ke.preventDefault();
+      trigger(evt, Boolean(ke.ctrlKey || ke.metaKey));
+    }
+  });
 }

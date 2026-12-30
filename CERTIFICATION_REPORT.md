@@ -8,16 +8,32 @@
 | Display Name | `ggBI Studio (Grammar of Graphics + ggrepel)` |
 | Visual Name | `ggBIStudio` |
 | GUID | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF` |
-| Version | `6.0.1.0` |
+| Version | `7.0.1.0` |
 | Power BI Visuals API | `5.11.0` *(dev dependency `~5.11.2`, 0 mismatch warnings)* |
 | Build Tooling | `powerbi-visuals-tools` `7.2.2` |
 | External Privileges | `[]` *(Zero network access)* |
-| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 60 presets unlocked, zero IAP popups) |
-| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.6.0.1.0.pbiviz` (**329,114 bytes**) |
-| SHA-256 | `9CD2B9EBE6145BA0EE297EF5BAEBD2CA22102ED934A58BA7439D3A1601924947` |
-| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`106` files, aggregate SHA-256 `0822dce26f9993374f5df0b04958ed3b757b2f3094145522629afcb893445cee`) |
-| Live Power BI Verification | **`64 / 64` pages verified live** (`datasets/ggBI_StressTest.pbix`, `1,709,694` B, `66` tables); all 14 new v6 presets + EU-27 auto-detect + Step 1 Axis & Reference Lines + click selection + 8 live `v6.0.1.0` polish fixes re-verified inside Power BI Desktop |
-| Scope | Full **60-Preset Enterprise Suite across 9 Domains** (Core 10 + Clinical v3/v4/v6 + SPC/Quality v3/v4 + Analytics + Finance/Risk v5/v6 + Genomics/Omics v5/v6 + Reliability/Ops v5/v6 + Network/Causal/TS/Policy v5/v6 + **MLOps & Experimentation v6**; Step 1 UX Hardening + WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+| Edition | **Community Free Edition** (`COMMUNITY_FREE_EDITION = true`; all 70 presets unlocked, zero IAP popups) |
+| Compiled Artifact | `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.7.0.1.0.pbiviz` (**357,668 bytes**) |
+| SHA-256 | `7DBA25528EF66B74EEFA0247C0535F8604743A8CB826638DB4F025B0C0A9CCBE` |
+| GxP/CSA Source Manifest | `gxp-csa-dossier/TRACEABILITY_MANIFEST.json` (`119` files, aggregate SHA-256 `c8e9c578fc863e0c0041136cc9625dbeae60d77142674dcf084f7cc72684fadb`) |
+| Live Power BI Verification | **`74 / 74` pages verified live** (`datasets/ggBI_StressTest.pbix`, `1,794,237` B, `76` tables); Option 1 (`v6.1`) UX + all 10 new v7 presets + 8 live `v7.0.1.0` polish fixes re-verified inside Power BI Desktop |
+| Scope | Full **70-Preset Enterprise Suite across 11 Domains** (Core 10 + Clinical v3/v4/v6/v7 + SPC/Quality v3/v4 + Analytics v3/v7 + Finance/Risk v5/v6 + Genomics/Omics v5/v6 + Reliability/Ops v5/v6 + Network/Causal/TS/Policy/Geo v5/v6/v7 + MLOps & Experimentation v6/v7 + **Survey & Econometrics v7**; Option 1 UX Multiplier + WCAG 2.2 AA + 6 Locales + Drilldown + CDISC ADaM & ARD) |
+
+---
+
+## `v7.0.1.0` Live Power BI Desktop Stress-Test & Polish Patch Gates
+| Gate | Command / Tool | Result |
+|---|---|---|
+| Option 1 (`v6.1`) Platform & UX Multiplier | `v61.platform.test.ts` (`5/5`) + live Power BI Desktop (`Quick Preset Browser (70)`, `powerbi_theme`, `Data Colors` overrides) | **PASS** |
+| New `@ggbi/survey-econ` + 5 Existing-Domain v7 Engines | `surveyEcon.test.ts` (`5/5`), `lmDiagnostics.v7.test.ts` (`5/5`), `v7.renderers.test.ts` (`11/11`) | **PASS** (`21/21` new tests) |
+| Live CUA Stress Test (Pages 65–74) | Power BI Desktop `cua-driver` (`7.0.0.0` → `7.0.1.0`) | **PASS** (`74 / 74` pages, `76` tables, Deming secondary mode, all 6 patched pages re-verified) |
+| 8 Live Polish Fixes (incl. `ggrepel-ts` on Q-Q) | `visual.less`, `likertDiverging.ts`, `mmmSaturationCurve.ts`, `parallelCoords.ts`, `bivariateHexMap.ts`, `taylorDiagram.ts`, `regressionDiagnostics.ts` (`v701.regressions.test.ts`: `4/4`) | **PASS** (zero overlap on `Chrysler Imperial` / `Fiat 128` / `Toyota Corolla` in Normal Q-Q!) |
+| Build, Typecheck & ESLint | `npm run build:packages` (13/13) + `npm run typecheck` (14/14) + `eslint src --max-warnings=0` | **PASS** (0 errors, 0 warnings) |
+| Targeted Regression & Studio Tests | `v701.regressions` (`4/4`), `v7.renderers` (`11/11`), `v61.platform` (`5/5`), `visual.integration` (`14/14`), `visual.smoke` (`1/1`) | **PASS** (`35/35` tests; `v701` + `v7.renderers` re-run `15/15` after `ggrepel-ts` edit) |
+| `ggbi-mcp` v4.0 + Kit Check | `node scripts/smoke-test-mcp.mjs` + `python scripts/verify_kit.py` | **PASS** (`16` tools, `70` studio / `26` skeleton, `55` paths, `0` issues) |
+| Static Certification Audit (`ggbi-mcp`) | `audit_powerbi_certification("visuals/ggbi-studio")` | **PASS** (`83` files scanned, `0` blocking findings) |
+| Monorepo Security Audit | `npm audit --audit-level=moderate` | **PASS** (`found 0 vulnerabilities` after `npm audit fix`) |
+| Official `pbiviz` Packaging & Audit | `pbiviz package --certification-audit` (in `.tmp/certification-export`) | **PASS** (`EXIT 0`, **"No external requests found in the visual."**, **`357,668` bytes**) |
 
 ---
 
