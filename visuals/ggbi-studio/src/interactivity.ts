@@ -87,7 +87,17 @@ const PRESET_GUIDE_META: Record<GGPreset, PresetGuideMeta> = {
   method_comparison_pb: { domain: "Clinical", title: "Passing-Bablok & Deming", required: ["X (reference)", "Y (new method)"], optional: ["Label (sample)"], tip: "CLSI EP09 method comparison with 95% CIs, Cusum linearity & bias flags." },
   bivariate_hex_map: { domain: "Network & Policy", title: "Bivariate Hex-Tile Cartogram (3×3)", required: ["X / Label (region)", "Y (metric X)", "Y2 (metric Y)"], optional: [], tip: "Reuses all 7 offline hex grids with quantile-binned 3×3 bivariate legend." },
   taylor_diagram: { domain: "MLOps", title: "Taylor Diagram (Model Skill)", required: ["X (obs or r)", "Y (pred or SD)"], optional: ["Y2 (ref SD)", "Color / Label (model)"], tip: "Visualizes correlation, SD, centered RMSD contours & Taylor Skill Score." },
-  regression_diagnostics: { domain: "Core", title: "Regression Diagnostics 4-Pack", required: ["X (predictor)", "Y (outcome)"], optional: ["Label (obs)"], tip: "Classic R plot.lm 2×2 suite with Normal Q-Q, LOESS & Cook's D contours." }
+  regression_diagnostics: { domain: "Core", title: "Regression Diagnostics 4-Pack", required: ["X (predictor)", "Y (outcome)"], optional: ["Label (obs)"], tip: "Classic R plot.lm 2×2 suite with Normal Q-Q, LOESS & Cook's D contours." },
+  macc_abatement: { domain: "ESG & Energy", title: "Marginal Abatement Cost Curve (MACC)", required: ["X (measure)", "Y (abatement kt)", "Y2 ($/tCO₂e)"], optional: ["Color (category)"], tip: "Variable-width decarbonization bars sorted by cost with carbon price line." },
+  energy_sankey_balance: { domain: "ESG & Energy", title: "Energy / Carbon Sankey Balance", required: ["X (source)", "Color / Label (target)", "Y (flow)"], optional: ["Facet Col (type)"], tip: "Multi-stage topological flow highlighting loss/waste branches & conservation." },
+  load_duration_carpet: { domain: "ESG & Energy", title: "Load Duration & Diurnal Carpet", required: ["X (day)", "Y (load MW)", "Y2 (hour 0–23)"], optional: [], tip: "Switch between Day×Hour carpet heatmap and sorted Load Duration Curve." },
+  hr_nine_box: { domain: "HR & Supply Chain", title: "HR 9-Box Talent Grid", required: ["X (performance)", "Y (potential)"], optional: ["Label (employee)", "Color (dept)"], tip: "Auto-bins 1–3 or continuous terciles with deterministic jitter & % counts." },
+  pay_equity_band: { domain: "HR & Supply Chain", title: "Pay-Equity & Compa-Ratio Band", required: ["X (grade/tenure)", "Y (pay)"], optional: ["Color (cohort)", "Label (staff ID)"], tip: "OLS curve ±15% band, group residual gap p-value & ggrepel-ts outliers." },
+  abc_xyz_matrix: { domain: "HR & Supply Chain", title: "Supply Chain ABC-XYZ Matrix", required: ["X (SKU)", "Y (annual value)", "Y2 (demand CV)"], optional: ["Color (category)"], tip: "Value (A/B/C) × volatility (X/Y/Z) grid with replenishment policies." },
+  edish_hys_law: { domain: "Clinical", title: "FDA eDISH / Hy's Law (DILI)", required: ["X (ALT/ULN > 0)", "Y (TBL/ULN > 0)"], optional: ["Color (arm)", "Label (subject)"], tip: "Log10 safety scatter with 3×/2× ULN FDA thresholds & Hy's Law alerts." },
+  epi_curve_rt: { domain: "Clinical", title: "Epi Curve + Instantaneous Rt", required: ["X (date)", "Y (cases >= 0)"], optional: [], tip: "Dual-panel incidence bars + Cori (2013) sliding-window Rt with 95% CrI." },
+  splom_pairs: { domain: "Analytics", title: "Scatterplot Matrix (SPLOM)", required: ["X (variable)", "Y (value)", "Label (obs ID)"], optional: ["Color (group)"], tip: "GGally::ggpairs grid: upper r+stars, diagonal KDE, lower scatter+OLS." },
+  bode_nyquist_freq: { domain: "Reliability", title: "Bode & Nyquist Frequency Response", required: ["X (freq > 0)", "Y (mag dB)", "Y2 (phase °)"], optional: ["Color (loop)"], tip: "Log-frequency Gain/Phase margins or polar Nyquist complex plane." }
 };
 
 const PRESET_FIELD_HINTS: Record<GGPreset, string> = Object.fromEntries(
@@ -849,6 +859,183 @@ export class InteractivityController {
     }
 
     container.appendChild(panel);
+  }
+
+  public mountFieldGuideDrawer(
+    container: HTMLElement,
+    activePreset: GGPreset,
+    columnLabels: {
+      x?: string;
+      y?: string;
+      y2?: string;
+      color?: string;
+      size?: string;
+      label?: string;
+      facetRow?: string;
+      facetCol?: string;
+    },
+    highContrast?: HighContrastPalette,
+    onSelectPreset?: (preset: GGPreset) => void
+  ): void {
+    const existing = container.querySelector(".ggbi-guide-widget");
+    if (existing?.parentElement) {
+      existing.parentElement.removeChild(existing);
+    }
+    if (!this.allowInteractions) {
+      return;
+    }
+
+    const meta = PRESET_GUIDE_META[activePreset];
+    const isHc = Boolean(highContrast?.isHighContrast);
+
+    const widget = document.createElement("div");
+    widget.className = "ggbi-guide-widget";
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "ggbi-guide-toggle";
+    toggleBtn.setAttribute("data-ggbi-guide-toggle", "true");
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.setAttribute("aria-label", "Toggle field mapping guide and quick preset switcher");
+    toggleBtn.title = "Field Mapping Guide & Preset Switcher";
+    toggleBtn.textContent = "?";
+    if (isHc && highContrast) {
+      toggleBtn.style.backgroundColor = highContrast.background;
+      toggleBtn.style.color = highContrast.foreground;
+      toggleBtn.style.borderColor = highContrast.foreground;
+    }
+
+    const drawer = document.createElement("div");
+    drawer.className = "ggbi-guide-drawer";
+    drawer.hidden = true;
+    drawer.setAttribute("role", "dialog");
+    drawer.setAttribute("aria-label", "Field mapping guide");
+    if (isHc && highContrast) {
+      drawer.style.backgroundColor = highContrast.background;
+      drawer.style.color = highContrast.foreground;
+      drawer.style.borderColor = highContrast.foreground;
+    }
+
+    const header = document.createElement("div");
+    header.className = "ggbi-guide-header";
+    const titleWrap = document.createElement("div");
+    const badge = document.createElement("span");
+    badge.className = "ggbi-landing-badge";
+    badge.textContent = meta.domain;
+    titleWrap.appendChild(badge);
+    const title = document.createElement("span");
+    title.className = "ggbi-guide-title";
+    title.textContent = meta.title;
+    titleWrap.appendChild(title);
+    header.appendChild(titleWrap);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "ggbi-dedup-dismiss";
+    closeBtn.setAttribute("aria-label", "Close guide");
+    closeBtn.textContent = "×";
+    header.appendChild(closeBtn);
+    drawer.appendChild(header);
+
+    const wells = document.createElement("div");
+    wells.className = "ggbi-guide-wells";
+    const entries: Array<[string, string | undefined]> = [
+      ["X", columnLabels.x],
+      ["Y", columnLabels.y],
+      ["Y2", columnLabels.y2],
+      ["Color", columnLabels.color],
+      ["Size", columnLabels.size],
+      ["Label", columnLabels.label],
+      ["Facet Row", columnLabels.facetRow],
+      ["Facet Col", columnLabels.facetCol]
+    ];
+    for (const [role, bound] of entries) {
+      const chip = document.createElement("span");
+      chip.className = bound ? "ggbi-guide-well is-bound" : "ggbi-guide-well";
+      chip.textContent = bound ? `✓ ${role}: ${bound}` : `○ ${role}`;
+      wells.appendChild(chip);
+    }
+    drawer.appendChild(wells);
+
+    const tip = document.createElement("p");
+    tip.className = "ggbi-guide-tip";
+    tip.textContent = `${meta.tip} Recommended: ${PRESET_FIELD_HINTS[activePreset]}`;
+    drawer.appendChild(tip);
+
+    if (onSelectPreset) {
+      const switchWrap = document.createElement("div");
+      switchWrap.className = "ggbi-guide-switch";
+      const allKeys = Object.keys(PRESET_GUIDE_META) as GGPreset[];
+      const search = document.createElement("input");
+      search.type = "search";
+      search.className = "ggbi-landing-search";
+      search.placeholder = `Quick switch (${allKeys.length} presets)...`;
+      search.setAttribute("aria-label", "Quick switch chart preset");
+      switchWrap.appendChild(search);
+
+      const list = document.createElement("div");
+      list.className = "ggbi-guide-list";
+      const renderList = (query: string): void => {
+        while (list.firstChild) {
+          list.removeChild(list.firstChild);
+        }
+        const q = query.trim().toLowerCase();
+        let shown = 0;
+        for (const key of allKeys) {
+          const m = PRESET_GUIDE_META[key];
+          if (
+            q.length > 0 &&
+            !m.title.toLowerCase().includes(q) &&
+            !m.domain.toLowerCase().includes(q) &&
+            !key.toLowerCase().includes(q)
+          ) {
+            continue;
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = key === activePreset ? "ggbi-guide-item is-selected" : "ggbi-guide-item";
+          btn.setAttribute("data-quick-preset", key);
+          btn.textContent = `[${m.domain}] ${m.title}`;
+          btn.addEventListener("click", (evt) => {
+            evt.stopPropagation();
+            drawer.hidden = true;
+            toggleBtn.setAttribute("aria-expanded", "false");
+            onSelectPreset(key);
+          });
+          list.appendChild(btn);
+          shown++;
+          if (shown >= 18 && q.length === 0) {
+            break;
+          }
+        }
+      };
+      search.addEventListener("input", () => renderList(search.value));
+      renderList("");
+      switchWrap.appendChild(list);
+      drawer.appendChild(switchWrap);
+    }
+
+    const toggleDrawer = (open?: boolean): void => {
+      const next = open === undefined ? drawer.hidden : open;
+      drawer.hidden = !next;
+      toggleBtn.setAttribute("aria-expanded", String(next));
+    };
+
+    toggleBtn.addEventListener("click", (evt) => {
+      evt.stopPropagation();
+      toggleDrawer();
+    });
+    closeBtn.addEventListener("click", (evt) => {
+      evt.stopPropagation();
+      toggleDrawer(false);
+    });
+    drawer.addEventListener("click", (evt) => {
+      evt.stopPropagation();
+    });
+
+    widget.appendChild(toggleBtn);
+    widget.appendChild(drawer);
+    container.appendChild(widget);
   }
 
   private rebuildKeyIndex(): void {

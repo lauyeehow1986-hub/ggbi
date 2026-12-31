@@ -1,6 +1,7 @@
 import { createLinearScale, getDiscreteColor, type GGDataRow } from "@ggbi/core";
 import { computeStratifiedKaplanMeier, type SurvivalRecord } from "@ggbi/stats";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildNumericTicks,
   buildRowTooltip,
@@ -202,10 +203,11 @@ export function renderKaplanMeier<TSelectionId>(
     if (stratumKeys.length > 1 && plotRect.width >= 160) {
       const ly = plotRect.y + 12 + sIdx * 13;
       const lx = plotRect.x + plotRect.width - 96;
-      panelGroup.appendChild(
+      const itemG = elSvg("g", { class: "ggbi-km-legend-item" });
+      itemG.appendChild(
         elSvg("line", { x1: lx, y1: ly - 3, x2: lx + 12, y2: ly - 3, stroke, "stroke-width": 2.2 })
       );
-      panelGroup.appendChild(
+      itemG.appendChild(
         elSvg(
           "text",
           {
@@ -218,6 +220,11 @@ export function renderKaplanMeier<TSelectionId>(
           truncateLabel(stratum, 12)
         )
       );
+      const matchingIds = valid
+        .filter((v) => (v.record.stratum ?? "All") === stratum)
+        .map((v) => v.row.selectionId);
+      attachLegendSelection(itemG, stratum, matchingIds, callbacks);
+      panelGroup.appendChild(itemG);
       visibleLabelCount++;
     }
   });

@@ -10,6 +10,7 @@ import {
   buildLinePath,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   formatNum,
   safeNum,
@@ -38,7 +39,7 @@ function kdeEstimate(x: number, values: ReadonlyArray<number>, bandwidth: number
 export function renderProcessCapability<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const q4 = spec.qualityV4 ?? DEFAULT_GG_QUALITY_V4_CONFIG;
   const isNonNormal = q4.capabilityMode === "non_normal";
   const isCompact = panelRect.width < 280 || panelRect.height < 160;
@@ -172,7 +173,7 @@ export function renderProcessCapability<TSelectionId>(
   const yScale = createLinearScale([0, maxCurveY * 1.18], [panelRect.y + panelRect.height, panelRect.y]);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
-    xTicks: buildNumericTicks(xScale, panelRect.width, 2),
+    xTicks: buildNumericTicks(xScale, panelRect.width, 2, columnFormats?.y),
     yTicks: buildNumericTicks(yScale, panelRect.height, 0),
     xTitle: ctx.panelCount === 1 ? measureLabel : undefined,
     yTitle: ctx.panelCount === 1 ? "Count" : undefined
@@ -281,6 +282,18 @@ export function renderProcessCapability<TSelectionId>(
   });
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => xScale.scale(v),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
 
   // Spec line top labels
   specLines.forEach((sl, idx) => {

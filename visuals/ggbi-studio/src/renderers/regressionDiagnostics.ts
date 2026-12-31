@@ -71,7 +71,8 @@ export function renderRegressionDiagnostics<TSelectionId>(
     xs: number[],
     ys: number[],
     extras?: (xScale: ReturnType<typeof createLinearScale>, yScale: ReturnType<typeof createLinearScale>, g: SVGGElement) => void,
-    xDecimals = 1
+    xDecimals = 1,
+    yFormat?: string
   ): void => {
     const r = { x: gx, y: gy + 16, width: cellW, height: cellH };
     const xScale = createLinearScale(extentOf(xs, 0.08), [r.x, r.x + r.width]);
@@ -97,7 +98,7 @@ export function renderRegressionDiagnostics<TSelectionId>(
     const g = elSvg("g", { class: "ggbi-lmdiag-panel" });
     drawAxesAndGrid(g, r, theme, {
       xTicks: buildNumericTicks(xScale, r.width, xDecimals),
-      yTicks: buildNumericTicks(yScale, r.height, 1),
+      yTicks: buildNumericTicks(yScale, r.height, 1, yFormat),
       xTitle,
       yTitle
     });
@@ -199,7 +200,9 @@ export function renderRegressionDiagnostics<TSelectionId>(
       const zy = ys.scale(0);
       g.appendChild(elSvg("line", { x1: xs.range[0], y1: zy, x2: xs.range[1], y2: zy, stroke: theme.textSecondary, "stroke-dasharray": "4,3", "stroke-width": 1 }));
       g.appendChild(elSvg("path", { d: buildLinePath(diag.residSmooth.map((s) => ({ x: xs.scale(s.x), y: ys.scale(s.y) }))), fill: "none", stroke: smoothColor, "stroke-width": 1.8 }));
-    }
+    },
+    1,
+    ctx.columnFormats?.y
   );
 
   // 2. Normal Q-Q

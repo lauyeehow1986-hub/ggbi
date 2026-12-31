@@ -7,6 +7,7 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   formatNum,
   safeNum,
@@ -121,7 +122,7 @@ function createEventGlyph(
 export function renderOncologyWaterfallSwimmer<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnFormats, highContrast, callbacks, clipId } = ctx;
   const dataset = prepareOncologyData(rows);
   const isCompact = panelRect.width < 260 || panelRect.height < 160;
   const showRecist = spec.clinical?.showRecistLines !== false;
@@ -194,7 +195,7 @@ export function renderOncologyWaterfallSwimmer<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, waterfallRect, theme, {
     xTicks: hasSwimmer ? [] : xTicks,
-    yTicks: buildNumericTicks(wfYScale, waterfallRect.height, 0),
+    yTicks: buildNumericTicks(wfYScale, waterfallRect.height, 0, columnFormats?.y),
     xTitle: !hasSwimmer && ctx.panelCount === 1 ? "Patients (sorted by best % change)" : undefined,
     yTitle: ctx.panelCount === 1 ? "% Change" : undefined,
     showXGrid: false,
@@ -387,6 +388,15 @@ export function renderOncologyWaterfallSwimmer<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    waterfallRect,
+    theme,
+    spec.styling,
+    { yScale: (v) => wfYScale.scale(v) },
+    highContrast
+  );
 
   // RECIST threshold labels drawn AFTER bars with halo stroke so they remain crisp over yellow PD bars
   // and shift below the line if placing above would collide with the top-right legend caveat.

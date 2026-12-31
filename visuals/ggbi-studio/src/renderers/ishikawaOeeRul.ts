@@ -18,6 +18,7 @@ import {
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -257,7 +258,7 @@ function renderOeeMode<TSelectionId>(
   }
   steps.push({ label: "OEE", shortLabel: "OEE", start: 0, end: s.oeePct, kind: "total", value: s.oeePct });
 
-  const yScale = createLinearScale([0, 108], [chartRect.y + chartRect.height, chartRect.y]);
+  const yScale = createStyledYScale([0, 108], chartRect.y + chartRect.height, chartRect.y, spec.styling);
   const slotW = chartRect.width / steps.length;
   const barW = Math.max(10, Math.min(82, slotW * 0.62));
   const xTicks: AxisTick[] = steps.map((st, idx) => ({
@@ -267,7 +268,7 @@ function renderOeeMode<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, chartRect, theme, {
     xTicks,
-    yTicks: buildNumericTicks(yScale, chartRect.height, 0),
+    yTicks: buildNumericTicks(yScale, chartRect.height, 0, ctx.columnFormats?.y),
     xTitle: undefined,
     yTitle: isCompact ? undefined : "% of Ideal Time",
     showXGrid: false,
@@ -797,11 +798,11 @@ function renderRulMode<TSelectionId>(
   const [xMin, xMax] = extentOf(allX, 0.05);
   const [yMin, yMax] = extentOf(allY, 0.08);
   const xScale = createLinearScale([xMin, xMax], [chartRect.x, chartRect.x + chartRect.width]);
-  const yScale = createLinearScale([yMin, yMax], [chartRect.y + chartRect.height, chartRect.y]);
+  const yScale = createStyledYScale([yMin, yMax], chartRect.y + chartRect.height, chartRect.y, spec.styling);
 
   drawAxesAndGrid(panelGroup, chartRect, theme, {
     xTicks: buildNumericTicks(xScale, chartRect.width, 1),
-    yTicks: buildNumericTicks(yScale, chartRect.height, 1),
+    yTicks: buildNumericTicks(yScale, chartRect.height, 1, ctx.columnFormats?.y),
     xTitle: columnLabels.x ?? "Time / Cycles",
     yTitle: isCompact ? undefined : (columnLabels.y ?? "Health Index"),
     showXGrid: true,

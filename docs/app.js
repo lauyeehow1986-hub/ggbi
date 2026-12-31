@@ -936,6 +936,160 @@
       desc: "Classic R 2×2 diagnostic suite (Residuals vs Fitted, Normal Q-Q, Scale-Location, Residuals vs Leverage + Cook's D) with 2-decimal ticks and ggrepel-ts influential labels.",
       wells: "X=wt_1000lbs · Y=mpg · Label=car_model",
       rcode: "par(mfrow = c(2, 2)); plot(lm(mpg ~ wt, data = mtcars))"
+    },
+    {
+      id: "v8_ux_guide_drawer",
+      title: "? Field-Mapping & Quick-Switch Drawer",
+      dataset: "v7_lm_diagnostics_mtcars · v7.1 UX",
+      img: "assets/screenshots/v8_ux_guide_drawer.png",
+      categories: ["analytics"],
+      tags: ["v7.1 UX", "Field Guide", "Quick Switch"],
+      desc: "In-canvas ? drawer on bound visuals showing live role checkmarks (✓ X, ✓ Y, ✓ Label), preset tips, and a searchable 80-preset quick switcher (fixed flex sizing in v8.0.1).",
+      wells: "Available on any bound visual >= 360×240 px",
+      rcode: "# Native Power BI in-canvas helper (zero R code)"
+    },
+    {
+      id: "v8_ux_annotations_sort",
+      title: "Data-Bound Callout Annotations & Data Labels",
+      dataset: "v8_macc_decarb · v7.1 UX",
+      img: "assets/screenshots/v8_ux_annotations_sort.png",
+      categories: ["esg_hr", "repel"],
+      tags: ["v7.1 UX", "annotationsJson", "ggrepel-ts"],
+      desc: "Collision-free ggrepel-ts callout annotation ('Net-Zero Tipping Point') plus bar cost data labels via annotationsJson — works without requiring refLineX/refLineY (fixed in v8.0.1).",
+      wells: "Axis & Reference Lines → Show Data Labels + Callout Annotations JSON",
+      rcode: "annotate('text', x = 150, y = 8, label = 'Net-Zero Tipping Point')"
+    },
+    {
+      id: "v8_p75_macc",
+      title: "Marginal Abatement Cost Curve (MACC)",
+      dataset: "v8_macc_decarb · 9 levers",
+      img: "assets/screenshots/v8_p75_macc.png",
+      categories: ["esg_hr", "repel"],
+      tags: ["ESG & Energy", "Decarbonization", "Carbon Price"],
+      desc: "Variable-width decarbonization abatement curve sorted by $/tCO₂e with negative-cost savings, dashed $50/t carbon price breakeven, repelled labels, and summary KPI pill.",
+      wells: "X=measure · Y=abatement_kt · Y2=cost_usd_per_t · Color=category",
+      rcode: "ggplot(macc, aes(xmin=x0, xmax=x1, ymin=0, ymax=cost, fill=cat)) + geom_rect()"
+    },
+    {
+      id: "v8_p76_energy_sankey",
+      title: "Energy / Carbon Sankey Balance",
+      dataset: "v8_energy_sankey · 4 stages",
+      img: "assets/screenshots/v8_p76_energy_sankey.png",
+      categories: ["esg_hr", "network"],
+      tags: ["ESG & Energy", "Loss Tracking", "Eff: 69.5%"],
+      desc: "Multi-stage topological Sankey flow balance separating useful customer output (695 MWh) from dashed orange Heat Loss (305 MWh) for true useful efficiency (Eff: 69.5%).",
+      wells: "X=source_node · Y=mwh_flow · Color=target_node",
+      rcode: "networkD3::sankeyNetwork(Links = links, Nodes = nodes)"
+    },
+    {
+      id: "v8_p77_load_carpet",
+      title: "Diurnal Grid Load Carpet Heatmap",
+      dataset: "v8_grid_load_hourly · 28×24",
+      img: "assets/screenshots/v8_p77_load_carpet.png",
+      categories: ["esg_hr", "analytics"],
+      tags: ["ESG & Energy", "Day × Hour", "Viridis"],
+      desc: "Day × Hour electricity demand carpet heatmap (Peak: 584.1 MW · Mean: 385 · Base95: 265.3 · LF: 65.9%) with grid-aligned KPI pill clear of the colorbar top tick.",
+      wells: "X=day_label · Y=load_mw · Y2=hour_of_day",
+      rcode: "ggplot(load, aes(day, hour, fill = mw)) + geom_tile() + scale_fill_viridis_c()"
+    },
+    {
+      id: "v8_p77_load_duration",
+      title: "Load Duration Curve (Secondary Mode)",
+      dataset: "v8_grid_load_hourly · LDC",
+      img: "assets/screenshots/v8_p77_load_duration.png",
+      categories: ["esg_hr", "statistical"],
+      tags: ["ESG & Energy", "Peak P05", "Baseload P95"],
+      desc: "Sorted % exceedance load duration curve with shaded demand area, right-aligned Peak P05 (540.6 MW), and Baseload P95 (265.3 MW) reference thresholds.",
+      wells: "X=day_label · Y=load_mw · Y2=hour_of_day (Mode: Load Duration Curve)",
+      rcode: "ggplot(ldc, aes(pct_exceed, load_mw)) + geom_area() + geom_line()"
+    },
+    {
+      id: "v8_p78_hr_nine_box",
+      title: "HR 9-Box Talent Grid",
+      dataset: "v8_hr_nine_box · 60 staff",
+      img: "assets/screenshots/v8_p78_hr_nine_box.png",
+      categories: ["esg_hr", "analytics"],
+      tags: ["HR", "9-Box Grid", "Legend Pill"],
+      desc: "3×3 Performance × Potential talent matrix with seeded non-overlapping jitter, department legend pill, highlighted Top Talent cell (6, 10%), and cell headcounts.",
+      wells: "X=perf_score · Y=potential_score · Color=department · Y2/Label=employee_id",
+      rcode: "ggplot(hr, aes(perf, pot, color = dept)) + geom_jitter()"
+    },
+    {
+      id: "v8_p79_pay_equity",
+      title: "Pay-Equity & Compa-Ratio Band",
+      dataset: "v8_pay_equity · 2 cohorts",
+      img: "assets/screenshots/v8_p79_pay_equity.png",
+      categories: ["esg_hr", "statistical"],
+      tags: ["HR", "OLS Band", "Gap Test"],
+      desc: "OLS market trend with shaded 85%–115% compa-ratio band, 6 highlighted out-of-band outliers, and cohort gap significance (R²=0.86 | Max Gap: 7% p<0.001).",
+      wells: "X=job_grade · Y=annual_pay_usd · Color=cohort · Y2/Label=staff_id",
+      rcode: "lm(pay ~ grade + cohort, data = hr) + geom_ribbon(±15%)"
+    },
+    {
+      id: "v8_p80_abc_xyz",
+      title: "Supply Chain ABC-XYZ Matrix",
+      dataset: "v8_supply_abc_xyz · 40 SKUs",
+      img: "assets/screenshots/v8_p80_abc_xyz.png",
+      categories: ["esg_hr", "reliability"],
+      tags: ["Supply Chain", "Pareto × CV", "Policy Matrix"],
+      desc: "3×3 value-Pareto (ABC) × demand-volatility CV (XYZ) SKU segmentation grid highlighting high-review AZ alerts, revenue shares, and stocking policy tips.",
+      wells: "X=sku_id · Y=annual_value_usd · Y2=demand_cv · Color=category",
+      rcode: "# ABC cumulative share × CV demand variability matrix"
+    },
+    {
+      id: "v8_p81_edish_hys_law",
+      title: "FDA eDISH / Hy's Law (DILI Safety)",
+      dataset: "v8_edish_dili · 90 subjects",
+      img: "assets/screenshots/v8_p81_edish_hys_law.png",
+      categories: ["clinical", "repel"],
+      tags: ["FDA Safety", "Log-Log", "ggrepel-ts"],
+      desc: "Log-log peak ALT/ULN vs TBL/ULN drug-induced liver injury screen with 3×/2× ULN thresholds, Hy's Law quadrant alert (2, 2.2%), and auto-repelled subject IDs via y2Label.",
+      wells: "X=alt_x_uln · Y=tbl_x_uln · Color=treatment_arm · Y2/Label=subject_id",
+      rcode: "ggplot(dili, aes(alt_uln, tbl_uln, color=arm)) + scale_x_log10() + scale_y_log10()"
+    },
+    {
+      id: "v8_p82_epi_curve_rt",
+      title: "Epi Curve + Instantaneous Rt (Cori 2013)",
+      dataset: "v8_epi_curve_rt · 45 days",
+      img: "assets/screenshots/v8_p82_epi_curve_rt.png",
+      categories: ["clinical", "statistical"],
+      tags: ["EpiEstim", "95% CrI", "Dual-Panel"],
+      desc: "Dual-panel outbreak surveillance pairing daily incidence bars (Peak: 118) with Cori (2013) 7-day sliding-window Rt & 95% Bayesian CrI ribbon against Rt = 1.0.",
+      wells: "X=epi_date · Y=daily_cases",
+      rcode: "EpiEstim::estimate_R(incid, method = 'parametric_si')"
+    },
+    {
+      id: "v8_p83_splom_pairs",
+      title: "Scatterplot Matrix (SPLOM / ggpairs)",
+      dataset: "v8_splom_iris · 4×4 matrix",
+      img: "assets/screenshots/v8_p83_splom_pairs.png",
+      categories: ["analytics", "statistical"],
+      tags: ["ggpairs", "Diag KDE", "Corr Stars"],
+      desc: "Full 4×4 Iris pairs matrix with diagonal per-species KDE curves, upper signed Pearson r tiles with significance stars, lower scatter + OLS, and 1-click y2Label binding.",
+      wells: "X=feature_name · Y=feature_val · Color=species · Y2/Label=flower_id",
+      rcode: "GGally::ggpairs(iris, columns = 1:4, aes(color = Species))"
+    },
+    {
+      id: "v8_p84_bode",
+      title: "Bode Frequency Response Plot",
+      dataset: "v8_bode_rlc_filter · 2 loops",
+      img: "assets/screenshots/v8_p84_bode.png",
+      categories: ["reliability", "statistical"],
+      tags: ["Control Systems", "PM / GM", "Log Freq"],
+      desc: "Stacked log-frequency Magnitude (dB) and Phase (°) Bode plot with 0 dB / -180° crossover dots, full controller legend names, and PM: 27.3° | GM: 6.1 dB | STABLE badge.",
+      wells: "X=freq_rad_s · Y=mag_db · Y2=phase_deg · Color=controller",
+      rcode: "control::bode(sys) # Magnitude (dB) & Phase (deg)"
+    },
+    {
+      id: "v8_p84_nyquist",
+      title: "Nyquist Complex Plane (Secondary Mode)",
+      dataset: "v8_bode_rlc_filter · Nyquist",
+      img: "assets/screenshots/v8_p84_nyquist.png",
+      categories: ["reliability", "statistical"],
+      tags: ["Control Systems", "Unit Circle", "(-1, 0j)"],
+      desc: "Equal-aspect complex-plane Nyquist contour with dashed unit circle, red (-1, 0j) critical point marker, multi-controller curves, and stability margin pill.",
+      wells: "X=freq_rad_s · Y=mag_db · Y2=phase_deg · Color=controller (Mode: Nyquist)",
+      rcode: "control::nyquist(sys) # Equal-aspect Re(G) vs Im(G)"
     }
   ];
 

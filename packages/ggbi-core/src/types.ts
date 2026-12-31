@@ -68,7 +68,17 @@ export type GGPreset =
   | "method_comparison_pb"
   | "bivariate_hex_map"
   | "taylor_diagram"
-  | "regression_diagnostics";
+  | "regression_diagnostics"
+  | "macc_abatement"
+  | "energy_sankey_balance"
+  | "load_duration_carpet"
+  | "hr_nine_box"
+  | "pay_equity_band"
+  | "abc_xyz_matrix"
+  | "edish_hys_law"
+  | "epi_curve_rt"
+  | "splom_pairs"
+  | "bode_nyquist_freq";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -107,6 +117,7 @@ export interface GGDataRow<TSelectionId = unknown> {
   x?: string | number | Date | null;
   y?: number | null;
   y2?: number | null;
+  y2Label?: string | null;
   color?: string | number | null;
   size?: number | null;
   label?: string | null;
@@ -346,6 +357,7 @@ export const DEFAULT_GG_MLOPS_V6_CONFIG: GGMlopsV6Config = {
 
 export type GGLegendPosition = "auto" | "top" | "right" | "bottom" | "hidden";
 export type GGYScaleType = "linear" | "log10" | "sqrt";
+export type GGCategorySort = "data" | "alpha_asc" | "alpha_desc" | "value_desc" | "value_asc";
 
 export interface GGStylingConfig {
   customXTitle: string;
@@ -361,6 +373,8 @@ export interface GGStylingConfig {
   yScaleType?: GGYScaleType;
   reverseY?: boolean;
   showDataLabels?: boolean;
+  categorySort?: GGCategorySort;
+  annotationsJson?: string;
   seriesColors?: readonly (string | null)[];
   reportThemeColors?: readonly string[];
 }
@@ -378,7 +392,9 @@ export const DEFAULT_GG_STYLING_CONFIG: GGStylingConfig = {
   legendPosition: "auto",
   yScaleType: "linear",
   reverseY: false,
-  showDataLabels: false
+  showDataLabels: false,
+  categorySort: "data",
+  annotationsJson: ""
 };
 
 export interface GGSurveyEconV7Config {
@@ -399,6 +415,20 @@ export const DEFAULT_GG_SURVEY_ECON_V7_CONFIG: GGSurveyEconV7Config = {
   demingLambda: 1.0,
   bivariatePalette: "teal_plum",
   taylorShowNegativeR: false
+};
+
+export interface GGEsgOpsV8Config {
+  carbonPrice: number;
+  loadMode: "carpet" | "duration";
+  freqMode: "bode" | "nyquist";
+  rtWindowDays: number;
+}
+
+export const DEFAULT_GG_ESG_OPS_V8_CONFIG: GGEsgOpsV8Config = {
+  carbonPrice: 50,
+  loadMode: "carpet",
+  freqMode: "bode",
+  rtWindowDays: 7
 };
 
 export interface GGAccessibilityConfig {
@@ -434,6 +464,7 @@ export interface GGSpec {
   networkV5?: GGNetworkV5Config;
   mlopsV6?: GGMlopsV6Config;
   surveyEconV7?: GGSurveyEconV7Config;
+  esgOpsV8?: GGEsgOpsV8Config;
   styling?: GGStylingConfig;
   accessibility?: GGAccessibilityConfig;
 }
@@ -486,6 +517,7 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   networkV5: DEFAULT_GG_NETWORK_V5_CONFIG,
   mlopsV6: DEFAULT_GG_MLOPS_V6_CONFIG,
   surveyEconV7: DEFAULT_GG_SURVEY_ECON_V7_CONFIG,
+  esgOpsV8: DEFAULT_GG_ESG_OPS_V8_CONFIG,
   styling: DEFAULT_GG_STYLING_CONFIG,
   accessibility: DEFAULT_GG_ACCESSIBILITY_CONFIG
 };

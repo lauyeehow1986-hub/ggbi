@@ -1,7 +1,6 @@
 import {
   DEFAULT_GG_FINANCE_V5_CONFIG,
   createBandScale,
-  createLinearScale,
   type GGDataRow
 } from "@ggbi/core";
 import { computeIbcsBridge, type IbcsBridgeItem, type IbcsItemKind } from "@ggbi/finance";
@@ -11,6 +10,7 @@ import {
   createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   extentOf,
   formatNum,
@@ -248,6 +248,7 @@ export function renderIbcsVarianceBridge<TSelectionId>(
   let markCount = 0;
   let visibleLabelCount = 0;
   const labelFontSize = isCompact ? 7.5 : 9;
+  const fallbackLabelItems: Array<{ x: number; y: number; value: string; offsetY?: number }> = [];
 
   for (let i = 0; i < result.steps.length; i++) {
     const step = result.steps[i];
@@ -372,10 +373,30 @@ export function renderIbcsVarianceBridge<TSelectionId>(
           )
         );
       }
+    } else if (spec.styling?.showDataLabels) {
+      const valStr = `${isDelta && mainVal > 0 ? "+" : ""}${formatVal(mainVal)}`;
+      const placeBelow = isNeg || (!isDelta && mainVal < 0);
+      fallbackLabelItems.push({
+        x: bx + bw * 0.5,
+        y: placeBelow ? topY + barH : topY,
+        value: valStr,
+        offsetY: placeBelow ? 10 : -6
+      });
     }
   }
 
   panelGroup.appendChild(clipped);
+
+  if (fallbackLabelItems.length > 0) {
+    visibleLabelCount += drawValueDataLabels(
+      panelGroup,
+      fallbackLabelItems,
+      panelRect,
+      theme,
+      spec.styling,
+      highContrast
+    );
+  }
 
   drawCustomReferenceLines(
     panelGroup,

@@ -274,6 +274,7 @@ function mapSingleRow(
     x: indices.x >= 0 ? toXValue(rawRow[indices.x]) : null,
     y: indices.y >= 0 ? toFiniteNumber(rawRow[indices.y]) : null,
     y2: indices.y2 >= 0 ? toFiniteNumber(rawRow[indices.y2]) : null,
+    y2Label: indices.y2 >= 0 ? toStringOrNull(rawRow[indices.y2]) : null,
     color: indices.color >= 0 ? toColorValue(rawRow[indices.color]) : null,
     size: indices.size >= 0 ? toFiniteNumber(rawRow[indices.size]) : null,
     label: indices.label >= 0 ? toStringOrNull(rawRow[indices.label]) : null,

@@ -81,8 +81,8 @@ export function renderScatterRepel<TSelectionId>(
   const xTitle = flip ? (columnLabels.y ?? "Y") : (columnLabels.x ?? "X");
   const yTitle = flip ? (columnLabels.x ?? "X") : (columnLabels.y ?? "Y");
   drawAxesAndGrid(panelGroup, panelRect, theme, {
-    xTicks: buildNumericTicks(xScale, panelRect.width),
-    yTicks: buildNumericTicks(yScale, panelRect.height),
+    xTicks: buildNumericTicks(xScale, panelRect.width, 2, flip ? ctx.columnFormats?.y : ctx.columnFormats?.x),
+    yTicks: buildNumericTicks(yScale, panelRect.height, 2, flip ? ctx.columnFormats?.x : ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? xTitle : undefined,
     yTitle: ctx.panelCount === 1 ? yTitle : undefined
   });

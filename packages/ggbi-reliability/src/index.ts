@@ -88,3 +88,11 @@ export {
   type RulAssetResult,
   type RulTrajectoryResult
 } from "./ishikawaRul.js";
+
+export {
+  computeBodeNyquist,
+  type BodeInputRow,
+  type BodePoint,
+  type BodeSeriesResult,
+  type BodeNyquistResult
+} from "./bodeNyquist.js";

@@ -4,7 +4,6 @@ import {
 } from "@ggbi/clinical";
 import {
   createBandScale,
-  createLinearScale,
   getDiscreteColor,
   type GGDataRow,
   type GGPanelRect,
@@ -17,11 +16,14 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
   safeNum,
+  sortCategoryEntries,
   toNumericX,
   truncateLabel
 } from "./svgHelpers";
@@ -180,7 +182,7 @@ export function buildGroupSummaryFromRows<TSelectionId>(
 export function renderSignificanceBrackets<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const isCompact = panelRect.width < 260 || panelRect.height < 160;
 
   const grouped = new Map<string, GGDataRow<TSelectionId>[]>();
@@ -201,7 +203,20 @@ export function renderSignificanceBrackets<TSelectionId>(
     allVals.push(val);
   }
 
-  const groups = Array.from(grouped.keys());
+  const groups = sortCategoryEntries(
+    Array.from(grouped.keys()),
+    (g) => g,
+    (g) => {
+      const list = grouped.get(g) ?? [];
+      if (list.length === 0) return 0;
+      let sum = 0;
+      for (const r of list) {
+        sum += typeof r.y === "number" && Number.isFinite(r.y) ? r.y : 0;
+      }
+      return sum / list.length;
+    },
+    spec.styling?.categorySort
+  );
   if (groups.length === 0 || allVals.length === 0) {
     drawAxesAndGrid(panelGroup, panelRect, theme, {
       xTitle: columnLabels.x ?? "Group",
@@ -234,11 +249,11 @@ export function renderSignificanceBrackets<TSelectionId>(
   const valExtent = extentOf(allVals, 0.08);
   const bandScale = createBandScale(groups, [panelRect.x, panelRect.x + panelRect.width], 0.24, 0.12);
   const plotTopY = panelRect.y + reservedTop;
-  const valScale = createLinearScale(valExtent, [panelRect.y + panelRect.height, plotTopY]);
+  const valScale = createStyledYScale(valExtent, panelRect.y + panelRect.height, plotTopY, spec.styling);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks: groups.map((g) => ({ pos: bandScale.center(g), label: g })),
-    yTicks: buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop)),
+    yTicks: buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop), 2, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Group") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Value") : undefined,
     showXGrid: false,
@@ -361,6 +376,15 @@ export function renderSignificanceBrackets<TSelectionId>(
   });
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { yScale: (v) => valScale.scale(v) },
+    highContrast
+  );
 
   let labelCount = 0;
   if (summary && reservedTop > 0) {

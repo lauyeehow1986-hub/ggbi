@@ -407,6 +407,46 @@
               {
                 "value": "regression_diagnostics",
                 "displayName": "70. [Stats v7] Regression Diagnostics 4-Pack"
+              },
+              {
+                "value": "macc_abatement",
+                "displayName": "71. [ESG v8] Marginal Abatement Cost Curve (MACC)"
+              },
+              {
+                "value": "energy_sankey_balance",
+                "displayName": "72. [ESG v8] Multi-Level Energy / Carbon Sankey"
+              },
+              {
+                "value": "load_duration_carpet",
+                "displayName": "73. [ESG v8] Load Duration & Diurnal Carpet"
+              },
+              {
+                "value": "hr_nine_box",
+                "displayName": "74. [HR v8] 9-Box Talent Grid (Perf × Potential)"
+              },
+              {
+                "value": "pay_equity_band",
+                "displayName": "75. [HR v8] Pay-Equity & Compa-Ratio Band"
+              },
+              {
+                "value": "abc_xyz_matrix",
+                "displayName": "76. [Supply Chain v8] ABC-XYZ Inventory Matrix"
+              },
+              {
+                "value": "edish_hys_law",
+                "displayName": "77. [Clinical v8] FDA eDISH / Hy's Law (DILI)"
+              },
+              {
+                "value": "epi_curve_rt",
+                "displayName": "78. [Clinical v8] Epi Curve + Instantaneous Rt"
+              },
+              {
+                "value": "splom_pairs",
+                "displayName": "79. [Analytics v8] Scatterplot Matrix (SPLOM)"
+              },
+              {
+                "value": "bode_nyquist_freq",
+                "displayName": "80. [Engineering v8] Bode & Nyquist Response"
               }
             ]
           }
@@ -1242,6 +1282,28 @@
         "taylorShowNegativeR": { "type": { "bool": true } }
       }
     },
+    "esgOpsV8": {
+      "properties": {
+        "carbonPrice": { "type": { "numeric": true } },
+        "loadMode": {
+          "type": {
+            "enumeration": [
+              { "value": "carpet", "displayName": "Diurnal Carpet Heatmap" },
+              { "value": "duration", "displayName": "Load Duration Curve" }
+            ]
+          }
+        },
+        "freqMode": {
+          "type": {
+            "enumeration": [
+              { "value": "bode", "displayName": "Bode (Mag dB + Phase)" },
+              { "value": "nyquist", "displayName": "Nyquist Complex Plane" }
+            ]
+          }
+        },
+        "rtWindowDays": { "type": { "numeric": true } }
+      }
+    },
     "axisStyling": {
       "properties": {
         "customXTitle": { "type": { "text": true } },
@@ -1274,7 +1336,19 @@
           }
         },
         "reverseY": { "type": { "bool": true } },
-        "showDataLabels": { "type": { "bool": true } }
+        "showDataLabels": { "type": { "bool": true } },
+        "categorySort": {
+          "type": {
+            "enumeration": [
+              { "value": "data", "displayName": "Data Order" },
+              { "value": "alpha_asc", "displayName": "Label A → Z" },
+              { "value": "alpha_desc", "displayName": "Label Z → A" },
+              { "value": "value_desc", "displayName": "Value Descending" },
+              { "value": "value_asc", "displayName": "Value Ascending" }
+            ]
+          }
+        },
+        "annotationsJson": { "type": { "text": true } }
       }
     },
     "dataColors": {

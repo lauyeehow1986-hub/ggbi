@@ -2,9 +2,12 @@ import { getDiscreteColor, type GGDataRow } from "@ggbi/core";
 import {
   attachMarkInteractivity,
   buildRowTooltip,
+  drawValueDataLabels,
   elSvg,
   formatNum,
+  formatPbiValue,
   safeNum,
+  sortCategoryEntries,
   truncateLabel
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -18,7 +21,7 @@ interface StageItem<TSelectionId> {
 export function renderFunnelConversion<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
 
   // Panel background
   panelGroup.appendChild(
@@ -34,7 +37,7 @@ export function renderFunnelConversion<TSelectionId>(
     })
   );
 
-  const stages: StageItem<TSelectionId>[] = rows
+  const rawStages: StageItem<TSelectionId>[] = rows
     .map((row) => {
       const value = typeof row.y === "number" && Number.isFinite(row.y) ? Math.max(0, row.y) : null;
       if (value === null) {
@@ -50,9 +53,18 @@ export function renderFunnelConversion<TSelectionId>(
     })
     .filter((d): d is StageItem<TSelectionId> => d !== null);
 
-  if (stages.length === 0) {
+  if (rawStages.length === 0) {
     return { renderMode: "svg", markCount: 0, visibleLabelCount: 0 };
   }
+
+  const stages = sortCategoryEntries(
+    rawStages,
+    (s) => s.stage,
+    (s) => s.value,
+    spec.styling?.categorySort
+  );
+  const formatStageValue = (v: number): string =>
+    columnFormats?.y ? formatPbiValue(v, columnFormats.y, 0) : formatNum(v, 0);
 
   const maxVal = Math.max(1e-9, ...stages.map((s) => s.value));
   const firstVal = Math.max(1e-9, stages[0].value);
@@ -68,6 +80,7 @@ export function renderFunnelConversion<TSelectionId>(
 
   const clipped = elSvg("g", { class: "ggbi-marks", "clip-path": `url(#${clipId})` });
   const fontSize = panelRect.width < 260 ? Math.max(8, theme.fontSizeLabel - 1.5) : theme.fontSizeLabel;
+  const dataLabelItems: Array<{ x: number; y: number; value: string; offsetY?: number }> = [];
   let visibleLabelCount = 0;
 
   for (let i = 0; i < stages.length; i++) {
@@ -111,7 +124,7 @@ export function renderFunnelConversion<TSelectionId>(
 
     attachMarkInteractivity(poly, {
       rowIndex: s.row.rowIndex,
-      ariaLabel: `${s.stage}: ${formatNum(s.value, 0)} (${formatNum(overallPct, 1)}% overall)`,
+      ariaLabel: `${s.stage}: ${formatStageValue(s.value)} (${formatNum(overallPct, 1)}% overall)`,
       selectionId: s.row.selectionId,
       tooltip,
       callbacks,
@@ -123,10 +136,16 @@ export function renderFunnelConversion<TSelectionId>(
 
     // Centered stage name and value
     const midY = (y0 + y1) * 0.5;
+    dataLabelItems.push({
+      x: funnelCenterX,
+      y: y0,
+      value: `${formatStageValue(s.value)}`,
+      offsetY: -2
+    });
     if (stageH >= 14) {
       const labelStr = stageH >= 28 && panelRect.width >= 200
-        ? `${truncateLabel(s.stage, 20)}: ${formatNum(s.value, 0)}`
-        : `${truncateLabel(s.stage, 12)} (${formatNum(s.value, 0)})`;
+        ? `${truncateLabel(s.stage, 20)}: ${formatStageValue(s.value)}`
+        : `${truncateLabel(s.stage, 12)} (${formatStageValue(s.value)})`;
       const txt = elSvg(
         "text",
         {
@@ -175,5 +194,15 @@ export function renderFunnelConversion<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+  if (spec.styling?.showDataLabels) {
+    visibleLabelCount += drawValueDataLabels(
+      panelGroup,
+      dataLabelItems,
+      panelRect,
+      theme,
+      spec.styling,
+      highContrast
+    );
+  }
   return { renderMode: "svg", markCount: stages.length, visibleLabelCount };
 }

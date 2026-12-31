@@ -21,7 +21,9 @@ import {
   buildLinePath,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -141,7 +143,7 @@ function renderMaMode<TSelectionId>(
     0.08
   );
   const xScale = createLinearScale(xDomain, [panelRect.x, panelRect.x + panelRect.width]);
-  const yScale = createLinearScale(yExt, [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale(yExt, panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   const xTitle = columnLabels.x
     ? `${columnLabels.x}${ma.resolvedLogScale === "raw" ? " (log2)" : ""}`
@@ -150,7 +152,7 @@ function renderMaMode<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks: buildNumericTicks(xScale, panelRect.width, 1),
-    yTicks: buildNumericTicks(yScale, panelRect.height, 1),
+    yTicks: buildNumericTicks(yScale, panelRect.height, 1, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? xTitle : undefined,
     yTitle: ctx.panelCount === 1 ? yTitle : undefined
   });
@@ -269,6 +271,15 @@ function renderMaMode<TSelectionId>(
     }
   }
   panelGroup.appendChild(marksGroup);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
 
   // Summary badge
   if (panelRect.width >= 200) {
@@ -415,7 +426,7 @@ function renderGseaMode<TSelectionId>(
     if (es > maxEs) maxEs = es;
   }
   const esPad = Math.max(0.05, (maxEs - minEs) * 0.12);
-  const esYScale = createLinearScale([minEs - esPad, maxEs + esPad], [topRect.y + topRect.height, topRect.y]);
+  const esYScale = createStyledYScale([minEs - esPad, maxEs + esPad], topRect.y + topRect.height, topRect.y, ctx.spec.styling);
 
   drawAxesAndGrid(panelGroup, topRect, theme, {
     xTicks: [],
@@ -540,6 +551,15 @@ function renderGseaMode<TSelectionId>(
     markCount++;
   }
 
+  drawCustomReferenceLines(
+    panelGroup,
+    topRect,
+    theme,
+    ctx.spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => esYScale.scale(v) },
+    highContrast
+  );
+
   // Summary badge
   if (topRect.width >= 180) {
     const sign = gsea.enrichmentScore >= 0 ? "+" : "";
@@ -617,7 +637,7 @@ function renderGseaMode<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, botRect, theme, {
     xTicks: buildNumericTicks(xScale, botRect.width, 0),
-    yTicks: buildNumericTicks(mYScale, botRect.height, 2),
+    yTicks: buildNumericTicks(mYScale, botRect.height, 2, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? "Rank in ordered list" : undefined,
     yTitle: ctx.panelCount === 1 && botRect.height >= 40 ? "Metric" : undefined,
     showXGrid: false

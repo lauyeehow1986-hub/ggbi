@@ -4,6 +4,8 @@ import { attachHorizontalBrush } from "./brushHelper";
 import {
   attachMarkInteractivity,
   buildLinePath,
+  buildNumericTicks,
+  createStyledYScale,
   drawCustomReferenceLines,
   elSvg,
   extentOf,
@@ -397,9 +399,15 @@ export function renderStlAcfTimeseries<TSelectionId>(
     const vals = stl.points.map((pt) => pt[comp.key]);
     if (comp.zeroLine) vals.push(0);
     const [yMin, yMax] = extentOf(vals, 0.1);
+    const obsYScale =
+      comp.key === "observed"
+        ? createStyledYScale([yMin, yMax], py0 + subH, py0, spec.styling)
+        : null;
     const spanY = Math.max(1e-9, yMax - yMin);
     const scaleY = (v: number): number =>
-      safeNum(py0 + (1 - (v - yMin) / spanY) * subH, py0 + subH * 0.5);
+      obsYScale
+        ? safeNum(obsYScale.scale(v), py0 + subH * 0.5)
+        : safeNum(py0 + (1 - (v - yMin) / spanY) * subH, py0 + subH * 0.5);
 
     const subG = elSvg("g", { class: `ggbi-stl-panel ggbi-stl-${comp.key}` });
     subG.appendChild(
@@ -432,35 +440,55 @@ export function renderStlAcfTimeseries<TSelectionId>(
     );
     visibleLabelCount += 1;
 
-    // Compact Y min/max ticks
-    subG.appendChild(
-      elSvg(
-        "text",
-        {
-          x: chartX - 4,
-          y: py0 + tickFont,
-          fill: theme.textSecondary,
-          "font-family": theme.fontFamily,
-          "font-size": tickFont,
-          "text-anchor": "end"
-        },
-        formatNum(yMax, 1)
-      )
-    );
-    subG.appendChild(
-      elSvg(
-        "text",
-        {
-          x: chartX - 4,
-          y: py0 + subH - 1,
-          fill: theme.textSecondary,
-          "font-family": theme.fontFamily,
-          "font-size": tickFont,
-          "text-anchor": "end"
-        },
-        formatNum(yMin, 1)
-      )
-    );
+    // Compact Y ticks (formatted with columnFormats?.y on Observed panel)
+    if (obsYScale) {
+      const obsTicks = buildNumericTicks(obsYScale, subH, 1, ctx.columnFormats?.y);
+      for (const t of obsTicks) {
+        subG.appendChild(
+          elSvg(
+            "text",
+            {
+              x: chartX - 4,
+              y: safeNum(Math.max(py0 + tickFont, Math.min(py0 + subH - 1, t.pos + tickFont * 0.34))),
+              fill: theme.textSecondary,
+              "font-family": theme.fontFamily,
+              "font-size": tickFont,
+              "text-anchor": "end"
+            },
+            t.label
+          )
+        );
+      }
+    } else {
+      subG.appendChild(
+        elSvg(
+          "text",
+          {
+            x: chartX - 4,
+            y: py0 + tickFont,
+            fill: theme.textSecondary,
+            "font-family": theme.fontFamily,
+            "font-size": tickFont,
+            "text-anchor": "end"
+          },
+          formatNum(yMax, 1)
+        )
+      );
+      subG.appendChild(
+        elSvg(
+          "text",
+          {
+            x: chartX - 4,
+            y: py0 + subH - 1,
+            fill: theme.textSecondary,
+            "font-family": theme.fontFamily,
+            "font-size": tickFont,
+            "text-anchor": "end"
+          },
+          formatNum(yMin, 1)
+        )
+      );
+    }
 
     if (comp.zeroLine) {
       const zy = scaleY(0);
@@ -602,8 +630,8 @@ export function renderStlAcfTimeseries<TSelectionId>(
   // Custom reference lines on the Observed (top) sub-panel
   const obsVals = stl.points.map((pt) => pt.observed);
   const [obsMin, obsMax] = extentOf(obsVals, 0.1);
-  const obsSpan = Math.max(1e-9, obsMax - obsMin);
   const obsRect = { x: chartX, y: panelRect.y + headerH, width: chartW, height: subH };
+  const obsRefScale = createStyledYScale([obsMin, obsMax], obsRect.y + obsRect.height, obsRect.y, spec.styling);
   drawCustomReferenceLines(
     panelGroup,
     obsRect,
@@ -611,7 +639,7 @@ export function renderStlAcfTimeseries<TSelectionId>(
     spec.styling,
     {
       xScale: (v) => scaleX(v),
-      yScale: (v) => safeNum(obsRect.y + (1 - (v - obsMin) / obsSpan) * obsRect.height, obsRect.y + obsRect.height * 0.5)
+      yScale: (v) => obsRefScale.scale(v)
     },
     highContrast
   );

@@ -13,7 +13,7 @@
       <a class="brand" href="#top" aria-label="ggBI Studio Home">
         <span class="brand-mark" aria-hidden="true">gg</span>
         <span class="brand-text">ggBI <strong>Studio</strong></span>
-        <span class="version-pill">v7.0.1</span>
+        <span class="version-pill">v8.0.1</span>
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <a href="#gallery">Gallery</a>
@@ -34,7 +34,7 @@
           <h1>Publication-grade <code>ggplot2</code> visuals in Power BI — 100% pure TypeScript.</h1>
           <p class="hero-copy">
             <strong>ggBI Studio</strong> replaces static 72-DPI R visuals with native, interactive
-            Power BI custom visuals featuring <strong>70 publication-grade presets across 11 domains</strong>:
+            Power BI custom visuals featuring <strong>80 publication-grade presets across 13 domains</strong>:
             Core 10 (<code>ggrepel-ts</code>, Spiegelhalter funnel, clustered heatmaps, KM, forest, Bland-Altman),
             Clinical v3/v4/v6 (Fast DeLong ROC, RECIST Waterfall+Swimmer, UpSet, Aalen-Johansen CIF/RMST,
             Calibration+DCA, 4PL/5PL Hill Dose-Response, CONSORT Flow, PK/PD VPC &amp; Spider, HEOR CE Plane/CEAC),
@@ -48,16 +48,18 @@
             <strong>Network, Causal, TS, Policy &amp; Geo v5/v6</strong> (Louvain Force Graph, Causal DAG, Marimekko,
             STL/ACF/PACF, Cohort Retention, 7 Offline Hex Cartograms, Calendar/Horizon/Pyramid), and
             <strong>MLOps &amp; Experimentation v6/v7</strong> (Confusion/Gain/Lift/KS, PDP &amp; ICE, Data Drift PSI/KS, Sequential A/B, Taylor Diagram),
-            <strong>Survey, Econometrics &amp; Diagnostics v7</strong> (Likert Diverging, Bump Rank, Event Study/DiD, Multi-Model Coef, MMM Hill Saturation, Parallel Coords, Passing-Bablok/Deming, Bivariate Hex Map, 4-Panel <code>plot(lm)</code> Diagnostics).
+            <strong>Survey, Econometrics &amp; Diagnostics v7</strong> (Likert Diverging, Bump Rank, Event Study/DiD, Multi-Model Coef, MMM Hill Saturation, Parallel Coords, Passing-Bablok/Deming, Bivariate Hex Map, 4-Panel <code>plot(lm)</code> Diagnostics),
+            <strong>ESG, Energy, HR &amp; Supply Chain v8</strong> (MACC Abatement, Energy Sankey Balance, Load Duration/Carpet, HR 9-Box Grid, Pay-Equity Band, ABC-XYZ Matrix), plus
+            <strong>FDA eDISH/Hy's Law, Epi Curve + R<sub>t</sub>, SPLOM (<code>ggpairs</code>), and Bode/Nyquist v8</strong>.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1" target="_blank" rel="noopener noreferrer">
-              Download v7.0.1 (.pbiviz)
+            <a class="btn btn-primary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1" target="_blank" rel="noopener noreferrer">
+              Download v8.0.1 (.pbiviz)
             </a>
-            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary" href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1" target="_blank" rel="noopener noreferrer">
               Demo Workbook (.pbix)
             </a>
-            <a class="btn btn-ghost" href="#gallery">Explore 85 Live Charts →</a>
+            <a class="btn btn-ghost" href="#gallery">Explore 99 Live Charts →</a>
           </div>
           <p class="hero-footnote">MIT Licensed · Power BI Visuals API v5.11 · Zero R · Zero Python · Zero Network</p>
         </div>
@@ -88,7 +90,7 @@
           <span class="metric-label"><code>eslint-plugin-powerbi-visuals</code></span>
         </div>
         <div class="metric-card">
-          <span class="metric-val">74 / 74</span>
+          <span class="metric-val">84 / 84</span>
           <span class="metric-label">Live Power BI pages verified</span>
         </div>
         <div class="metric-card">
@@ -110,7 +112,8 @@
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter charts by category">
-            <button class="filter-btn active" type="button" data-filter="all">All (85)</button>
+            <button class="filter-btn active" type="button" data-filter="all">All (99)</button>
+            <button class="filter-btn" type="button" data-filter="esg_hr">ESG &amp; HR</button>
             <button class="filter-btn" type="button" data-filter="survey_econ">Survey &amp; Econ</button>
             <button class="filter-btn" type="button" data-filter="mlops">MLOps v6/v7</button>
             <button class="filter-btn" type="button" data-filter="finance">Finance</button>
@@ -569,6 +572,66 @@
                 <td><code>regression_diagnostics</code></td>
                 <td><code>X</code> (Predictor), <code>Y</code> (Outcome), <code>Repel Label</code> (Obs ID)</td>
               </tr>
+              <tr>
+                <td>71</td>
+                <td>Decarbonization MACC (Variable-Width Bars)</td>
+                <td><code>macc_abatement</code></td>
+                <td><code>X</code> (Measure), <code>Y</code> (Abatement kt), <code>Y2</code> ($/tCO₂e), <code>Color</code> (Category)</td>
+              </tr>
+              <tr>
+                <td>72</td>
+                <td><code>networkD3::sankeyNetwork</code> Energy Balance</td>
+                <td><code>energy_sankey_balance</code></td>
+                <td><code>X</code> (Source), <code>Y</code> (Flow MWh), <code>Color</code> (Target)</td>
+              </tr>
+              <tr>
+                <td>73</td>
+                <td>Grid Load Carpet &amp; Load Duration Curve</td>
+                <td><code>load_duration_carpet</code></td>
+                <td><code>X</code> (Day), <code>Y</code> (Load MW), <code>Y2</code> (Hour 0–23)</td>
+              </tr>
+              <tr>
+                <td>74</td>
+                <td>HR 9-Box Performance × Potential Talent Grid</td>
+                <td><code>hr_nine_box</code></td>
+                <td><code>X</code> (Perf), <code>Y</code> (Potential), <code>Color</code> (Dept), <code>Y2</code>/<code>Label</code> (ID)</td>
+              </tr>
+              <tr>
+                <td>75</td>
+                <td>Pay-Equity &amp; 85–115% Compa-Ratio Band</td>
+                <td><code>pay_equity_band</code></td>
+                <td><code>X</code> (Grade), <code>Y</code> (Annual Pay), <code>Color</code> (Cohort), <code>Y2</code>/<code>Label</code> (ID)</td>
+              </tr>
+              <tr>
+                <td>76</td>
+                <td>Supply Chain ABC-XYZ Segmentation Matrix</td>
+                <td><code>abc_xyz_matrix</code></td>
+                <td><code>X</code> (SKU), <code>Y</code> (Annual Value), <code>Y2</code> (Demand CV), <code>Color</code> (Category)</td>
+              </tr>
+              <tr>
+                <td>77</td>
+                <td>FDA eDISH / Hy's Law DILI Liver Safety</td>
+                <td><code>edish_hys_law</code></td>
+                <td><code>X</code> (ALT/ULN), <code>Y</code> (TBL/ULN), <code>Color</code> (Arm), <code>Y2</code>/<code>Label</code> (Subject ID)</td>
+              </tr>
+              <tr>
+                <td>78</td>
+                <td><code>EpiEstim::estimate_R</code> Epi Curve + R<sub>t</sub></td>
+                <td><code>epi_curve_rt</code></td>
+                <td><code>X</code> (Date), <code>Y</code> (Daily Cases)</td>
+              </tr>
+              <tr>
+                <td>79</td>
+                <td><code>GGally::ggpairs</code> Scatterplot Matrix (SPLOM)</td>
+                <td><code>splom_pairs</code></td>
+                <td><code>X</code> (Variable), <code>Y</code> (Value), <code>Color</code> (Group), <code>Y2</code>/<code>Label</code> (Obs ID)</td>
+              </tr>
+              <tr>
+                <td>80</td>
+                <td><code>control::bode</code> / <code>nyquist</code> Frequency Response</td>
+                <td><code>bode_nyquist_freq</code></td>
+                <td><code>X</code> (Freq rad/s), <code>Y</code> (Mag dB), <code>Y2</code> (Phase °), <code>Color</code> (Loop)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -586,8 +649,8 @@
         <ol class="install-steps">
           <li>
             <strong>Download the visual:</strong> Grab
-            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.7.0.1.0.pbiviz</code> from
-            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1" target="_blank" rel="noopener noreferrer">Release v7.0.1</a>.
+            <code>ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.8.0.1.0.pbiviz</code> from
+            <a href="https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1" target="_blank" rel="noopener noreferrer">Release v8.0.1</a>.
           </li>
           <li>
             <strong>Open Power BI Desktop</strong> and navigate to the <strong>Visualizations</strong> pane.
@@ -602,8 +665,8 @@
             <code>Facet Row</code>, <code>Facet Column</code>, or <code>Tooltips</code>.
           </li>
           <li>
-            <strong>Style like <code>ggplot2</code>:</strong> Use the in-canvas <strong>Quick Preset Browser (70)</strong>
-            or open <strong>Format visual → Grammar &amp; Theme</strong> to pick a preset, theme (<code>minimal</code>,
+            <strong>Style like <code>ggplot2</code>:</strong> Use the in-canvas <strong>Quick Preset Browser (80)</strong>
+            or the bound <strong><code>?</code> Field-Mapping Drawer</strong>, or open <strong>Format visual → Grammar &amp; Theme</strong> to pick a preset, theme (<code>minimal</code>,
             <code>bw</code>, <code>classic</code>, <code>light</code>, <code>dark</code>, <code>pubr</code>), and palette
             (<code>Power BI Report Theme</code> + dynamic series overrides, <code>viridis</code>, <code>cividis</code>,
             <code>inferno</code>, <code>plasma</code>, <code>Okabe-Ito</code>, <code>RdBu</code>, and <code>ggsci</code> journal palettes).
@@ -641,12 +704,16 @@
             <p>Louvain force graph, Causal DAG, Marimekko, STL/ACF/PACF, Cohort retention, 7 offline hex + 3×3 bivariate cartograms, Calendar/Horizon/Pyramid, Confusion/Gain/KS, PDP/ICE, PSI/KS drift, Sequential A/B, Taylor diagram, Likert, Bump, Event Study DiD, Multi-Model Coef, and MMM Hill saturation.</p>
           </article>
           <article class="arch-card">
+            <h3><code>@ggbi/esg-ops</code></h3>
+            <p>ESG, Energy, HR &amp; Supply Chain v8 engines: variable-width MACC decarbonization curve, multi-stage Energy/Carbon Sankey balance (true useful efficiency excluding losses), diurnal load carpet &amp; Load Duration Curve, HR 9-Box talent grid, Pay-Equity compa-ratio OLS band, and ABC-XYZ Pareto × CV matrix.</p>
+          </article>
+          <article class="arch-card">
             <h3><code>@ggbi/migrator</code> &amp; <code>ggbi-mcp</code></h3>
             <p>Enterprise Node CLI scanning <code>.pbip</code>/PBIR reports for retiring R/Python visuals and emitting valid <code>ggBI</code> patches, paired with the 16-tool <code>ggbi-mcp</code> v4.0 verification &amp; certification server.</p>
           </article>
           <article class="arch-card">
             <h3><code>visuals/ggbi-studio</code></h3>
-            <p>Power BI <code>IVisual</code> (API v5.11), all 70 preset renderers across 11 domains, Quick Preset Browser, <code>powerbi_theme</code> + dynamic series colors, Hybrid SVG + Canvas2D, <code>d3-brush</code> lasso, JSON <code>IBasicFilter</code> cross-filtering, WCAG 2.2 AA accessible data table, 6-locale <code>ILocalizationManager</code>, drilldown, <code>FormattingSettingsModel</code>, and Landing Page.</p>
+            <p>Power BI <code>IVisual</code> (API v5.11), all 80 preset renderers across 13 domains, Quick Preset Browser + bound <code>?</code> Field-Mapping Drawer, universal <code>formatPbiValue()</code>, <code>annotationsJson</code> callouts, DAX hex conditional colors, <code>powerbi_theme</code> + dynamic series colors, Hybrid SVG + Canvas2D (10 renderers), <code>d3-brush</code> lasso, WCAG 2.2 AA accessible data table, 6 locales, drilldown, <code>FormattingSettingsModel</code>, and Landing Page.</p>
           </article>
         </div>
 

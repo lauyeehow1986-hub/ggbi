@@ -7,10 +7,12 @@ import { computeEfficientFrontier, type AssetInput } from "@ggbi/finance";
 import type { RepelObstacle } from "@ggbi/repel";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -457,6 +459,18 @@ export function renderEfficientFrontier<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => xScale.scale(v),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
+
   // Add frontier line beads as repel obstacles
   const step = Math.max(1, Math.floor(result.frontier.length / 18));
   for (let i = 0; i < result.frontier.length; i += step) {
@@ -527,6 +541,64 @@ export function renderEfficientFrontier<TSelectionId>(
     )
   );
   panelGroup.appendChild(badgeGroup);
+
+  // Compact interactive asset legend (bottom-right) for cross-filtering by asset
+  if (!isCompact && panelRect.width >= 360 && result.assets.length >= 2 && result.assets.length <= 8) {
+    const lf = 8.5;
+    const lh = 12;
+    const legW = Math.min(126, panelRect.width * 0.28);
+    const legH = result.assets.length * lh + 8;
+    const lx = panelRect.x + panelRect.width - legW - 6;
+    const ly = panelRect.y + panelRect.height - legH - 6;
+    if (ly > badgeY + badgeH + 6) {
+      const leg = elSvg("g", { class: "ggbi-ef-legend" });
+      leg.appendChild(
+        elSvg("rect", {
+          x: safeNum(lx),
+          y: safeNum(ly),
+          width: safeNum(legW),
+          height: safeNum(legH),
+          rx: 3,
+          fill: theme.panelBackground,
+          stroke: hc ? (highContrast?.foreground ?? theme.panelBorder) : theme.panelBorder,
+          "stroke-width": 0.8,
+          opacity: 0.9
+        })
+      );
+      result.assets.forEach((asset, i) => {
+        const iy = ly + 9 + i * lh;
+        const color = hc
+          ? (highContrast?.foreground ?? theme.textPrimary)
+          : getHighContrastSeriesColor(spec.palette, i, result.assets.length, theme.isDark);
+        const itemG = elSvg("g", { class: "ggbi-ef-legend-item" });
+        itemG.appendChild(
+          elSvg("circle", {
+            cx: safeNum(lx + 9),
+            cy: safeNum(iy - 2.5),
+            r: 3,
+            fill: color
+          })
+        );
+        itemG.appendChild(
+          elSvg(
+            "text",
+            {
+              x: safeNum(lx + 16),
+              y: safeNum(iy + 0.5),
+              fill: theme.textPrimary,
+              "font-family": theme.fontFamily,
+              "font-size": lf
+            },
+            truncateLabel(asset.name, Math.max(8, Math.floor((legW - 22) / (lf * 0.56))))
+          )
+        );
+        const matchingIds = (grouped.get(asset.name) ?? []).map((e) => e.row.selectionId);
+        attachLegendSelection(itemG, asset.name, matchingIds, callbacks);
+        leg.appendChild(itemG);
+      });
+      panelGroup.appendChild(leg);
+    }
+  }
 
   return { renderMode: "svg", markCount, visibleLabelCount };
 }

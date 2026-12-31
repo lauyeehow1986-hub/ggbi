@@ -17,12 +17,14 @@ import {
   createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   extentOf,
   formatNum,
   getHighContrastSeriesColor,
   getStatusPalette,
   safeNum,
+  sortCategoryEntries,
   toNumericX,
   truncateLabel,
   type AxisTick
@@ -135,7 +137,16 @@ function renderBulletMode<TSelectionId>(
     );
   }
 
-  const result = computeBulletMetrics(inputs);
+  const paired = sortCategoryEntries(
+    inputs.map((input, idx) => ({ input, row: validRows[idx] })),
+    (p) => p.input.category,
+    (p) => p.input.actual,
+    spec.styling?.categorySort
+  );
+  const sortedInputs = paired.map((p) => p.input);
+  const sortedRows = paired.map((p) => p.row);
+
+  const result = computeBulletMetrics(sortedInputs);
   const items = result.items;
   const n = items.length;
 
@@ -186,12 +197,13 @@ function renderBulletMode<TSelectionId>(
   const barH = Math.max(3, Math.min(16, bandH * 0.46));
   const fontSize = isCompact ? 8 : Math.min(10.5, theme.fontSizeLabel);
 
+  const dataLabelItems: Array<{ x: number; y: number; value: number; offsetY?: number }> = [];
   let markCount = 0;
   let visibleLabelCount = 0;
 
   for (let i = 0; i < n; i++) {
     const item = items[i];
-    const row = validRows[i];
+    const row = sortedRows[i];
     const cy = chartRect.y + slotH * (i + 0.5);
     const bandY = safeNum(cy - bandH * 0.5);
     const barY = safeNum(cy - barH * 0.5);
@@ -202,6 +214,7 @@ function renderBulletMode<TSelectionId>(
     const xGood = safeNum(xScale.scale(Math.max(0, item.good)));
     const xActual = safeNum(xScale.scale(Math.max(0, item.actual)));
     const xTarget = safeNum(xScale.scale(Math.max(0, item.target)));
+    dataLabelItems.push({ x: xActual, y: barY, value: item.actual, offsetY: -4 });
 
     // Qualitative bands (good -> satisfactory -> poor)
     const bandLayers: Array<{ xEnd: number; fill: string; cls: string }> = [
@@ -335,6 +348,15 @@ function renderBulletMode<TSelectionId>(
     theme,
     spec.styling,
     { xScale: (v) => xScale.scale(v) },
+    highContrast
+  );
+
+  visibleLabelCount += drawValueDataLabels(
+    panelGroup,
+    dataLabelItems,
+    chartRect,
+    theme,
+    spec.styling,
     highContrast
   );
 
@@ -472,6 +494,7 @@ function renderVintageMode<TSelectionId>(
     "clip-path": `url(#${vClipId})`
   });
 
+  const vintageDataLabels: Array<{ x: number; y: number; value: number; offsetY?: number }> = [];
   let markCount = 0;
   let visibleLabelCount = 0;
 
@@ -508,6 +531,9 @@ function renderVintageMode<TSelectionId>(
       const matchedRow = rowLookup.get(`${curve.vintage}::${pt.age}`) ?? rows[0];
       const cx = safeNum(xScale.scale(pt.age));
       const cy = safeNum(yScale.scale(pt.cumulative));
+      if (pi === curve.points.length - 1 || isPeak) {
+        vintageDataLabels.push({ x: cx, y: cy, value: pt.cumulative, offsetY: -7 });
+      }
       const dot = elSvg("circle", {
         class: "ggbi-vintage-point",
         cx,
@@ -568,6 +594,15 @@ function renderVintageMode<TSelectionId>(
     theme,
     spec.styling,
     { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
+
+  visibleLabelCount += drawValueDataLabels(
+    panelGroup,
+    vintageDataLabels,
+    chartRect,
+    theme,
+    spec.styling,
     highContrast
   );
 

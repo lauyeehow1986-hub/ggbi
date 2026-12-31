@@ -8,6 +8,7 @@ import {
   elSvg,
   formatNum,
   safeNum,
+  sortCategoryEntries,
   truncateLabel
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -74,12 +75,17 @@ export function renderLikertDiverging<TSelectionId>(
     height: Math.max(50, panelRect.height - legendH - 6)
   };
 
+  const sortedItems =
+    spec.styling?.categorySort && spec.styling.categorySort !== "data"
+      ? sortCategoryEntries(result.items, (it) => it.item, (it) => it.netAgreement, spec.styling.categorySort)
+      : result.items;
+
   const xScale = createLinearScale(
     [result.minDiverging, result.maxDiverging],
     [plotRect.x, plotRect.x + plotRect.width]
   );
   const yScale = createBandScale(
-    result.items.map((it) => it.item),
+    sortedItems.map((it) => it.item),
     [plotRect.y, plotRect.y + plotRect.height],
     0.26
   );
@@ -90,7 +96,7 @@ export function renderLikertDiverging<TSelectionId>(
   }));
   drawAxesAndGrid(panelGroup, plotRect, theme, {
     xTicks,
-    yTicks: result.items.map((it) => ({
+    yTicks: sortedItems.map((it) => ({
       pos: yScale.center(it.item),
       label: truncateLabel(it.item, maxItemChars)
     })),
@@ -164,7 +170,7 @@ export function renderLikertDiverging<TSelectionId>(
   const bw = Math.max(4, yScale.bandwidth());
   let marks = 0;
 
-  result.items.forEach((it) => {
+  sortedItems.forEach((it) => {
     const by = yScale.scale(it.item);
     it.segments.forEach((seg) => {
       const px0 = xScale.scale(seg.x0);

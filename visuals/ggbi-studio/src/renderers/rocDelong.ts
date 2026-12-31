@@ -11,6 +11,7 @@ import {
 } from "@ggbi/core";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
@@ -206,7 +207,7 @@ export function renderRocDelong<TSelectionId>(
     : null;
 
   const repelRequests: RepelTextRequest[] = [];
-  const legendEntries: Array<{ name: string; color: string; dash: string; metricText: string }> = [];
+  const legendEntries: Array<{ name: string; color: string; dash: string; metricText: string; matchingIds: TSelectionId[] }> = [];
 
   validModels.forEach((model, idx) => {
     const hcPalette = highContrast?.isHighContrast
@@ -279,7 +280,8 @@ export function renderRocDelong<TSelectionId>(
         name: model.name,
         color: strokeColor,
         dash,
-        metricText: `PR-AUC ${formatNum(pr.prAuc, 3)}`
+        metricText: `PR-AUC ${formatNum(pr.prAuc, 3)}`,
+        matchingIds: model.rows.map((r) => r.selectionId)
       });
     } else {
       const roc = computeRocCurve(model.labels, model.scores);
@@ -376,7 +378,8 @@ export function renderRocDelong<TSelectionId>(
         name: model.name,
         color: strokeColor,
         dash,
-        metricText: `AUC ${formatNum(deLong.auc, 3)} (${formatNum(deLong.ciLower95, 2)}–${formatNum(deLong.ciUpper95, 2)})`
+        metricText: `AUC ${formatNum(deLong.auc, 3)} (${formatNum(deLong.ciLower95, 2)}–${formatNum(deLong.ciUpper95, 2)})`,
+        matchingIds: model.rows.map((r) => r.selectionId)
       });
     }
   });
@@ -431,7 +434,8 @@ export function renderRocDelong<TSelectionId>(
 
     legendEntries.forEach((entry, idx) => {
       const cy = ly + 10 + idx * rowH;
-      legendGroup.appendChild(
+      const itemG = elSvg("g", { class: "ggbi-roc-legend-item" });
+      itemG.appendChild(
         elSvg("line", {
           x1: lx + 8,
           y1: cy,
@@ -443,7 +447,7 @@ export function renderRocDelong<TSelectionId>(
         })
       );
       const label = truncateLabel(`${entry.name}: ${entry.metricText}`, isCompact ? 30 : 48);
-      legendGroup.appendChild(
+      itemG.appendChild(
         elSvg(
           "text",
           {
@@ -456,6 +460,8 @@ export function renderRocDelong<TSelectionId>(
           label
         )
       );
+      attachLegendSelection(itemG, entry.name, entry.matchingIds, callbacks);
+      legendGroup.appendChild(itemG);
     });
 
     if (hasComparison && pairedComparison?.comparison) {

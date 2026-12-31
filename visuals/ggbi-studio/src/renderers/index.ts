@@ -7,9 +7,11 @@ import {
   type GGSpec
 } from "@ggbi/core";
 import { renderAbSequentialTest } from "./abSequentialTest";
+import { renderAbcXyzMatrix } from "./abcXyzMatrix";
 import { renderAlluvialMosaic } from "./alluvialMosaic";
 import { renderBivariateHexMap } from "./bivariateHexMap";
 import { renderBlandAltman } from "./blandAltman";
+import { renderBodeNyquistFreq } from "./bodeNyquistFreq";
 import { renderBulletVintageCredit } from "./bulletVintageCredit";
 import { renderBumpRankChart } from "./bumpRankChart";
 import { renderCalendarHorizonPyramid } from "./calendarHorizonPyramid";
@@ -27,7 +29,10 @@ import { renderCorrplotClustered } from "./corrplotClustered";
 import { renderDoseResponse4pl } from "./doseResponse4pl";
 import { renderDrawdownVar } from "./drawdownVar";
 import { renderDriftPsiMonitor } from "./driftPsiMonitor";
+import { renderEdishHysLaw } from "./edishHysLaw";
 import { renderEfficientFrontier } from "./efficientFrontier";
+import { renderEnergySankeyBalance } from "./energySankeyBalance";
+import { renderEpiCurveRt } from "./epiCurveRt";
 import { renderEventStudyDid } from "./eventStudyDid";
 import { renderForestPlot } from "./forestPlot";
 import { renderFunnelConversion } from "./funnelConversion";
@@ -39,12 +44,15 @@ import { renderHeatmapClustered } from "./heatmapClustered";
 import { renderHeorCePlaneCeac } from "./heorCePlaneCeac";
 import { renderHexbinContour } from "./hexbinContour";
 import { renderHexTileCartogram } from "./hexTileCartogram";
+import { renderHrNineBox } from "./hrNineBox";
 import { renderIbcsVarianceBridge } from "./ibcsVarianceBridge";
 import { renderIshikawaOeeRul } from "./ishikawaOeeRul";
 import { renderKaplanMeier } from "./kaplanMeier";
 import { renderLikertDiverging } from "./likertDiverging";
+import { renderLoadDurationCarpet } from "./loadDurationCarpet";
 import { renderLorenzPareto } from "./lorenzPareto";
 import { renderLossTriangle } from "./lossTriangle";
+import { renderMaccAbatement } from "./maccAbatement";
 import { renderManhattanQq } from "./manhattanQq";
 import { renderMarimekkoMekko } from "./marimekkoMekko";
 import { renderMethodComparisonPb } from "./methodComparisonPb";
@@ -54,6 +62,7 @@ import { renderNetworkGraph } from "./networkGraph";
 import { renderOncologyWaterfallSwimmer } from "./oncologyWaterfallSwimmer";
 import { renderOncoprintMatrix } from "./oncoprintMatrix";
 import { renderParallelCoords } from "./parallelCoords";
+import { renderPayEquityBand } from "./payEquityBand";
 import { renderPcaUmapBiplot } from "./pcaUmapBiplot";
 import { renderPdpIcePlot } from "./pdpIcePlot";
 import { renderPhyloTreeGgtree } from "./phyloTreeGgtree";
@@ -73,8 +82,15 @@ import {
   renderSignificanceBrackets
 } from "./significanceBrackets";
 import { renderSpcControlSuite } from "./spcControlSuite";
+import { renderSplomPairs } from "./splomPairs";
 import { renderStlAcfTimeseries } from "./stlAcfTimeseries";
-import { elSvg, safeNum, truncateLabel } from "./svgHelpers";
+import {
+  clearActiveColumnFormats,
+  elSvg,
+  safeNum,
+  setActiveColumnFormats,
+  truncateLabel
+} from "./svgHelpers";
 import { renderTaylorDiagram } from "./taylorDiagram";
 import { renderTernaryDiagram } from "./ternaryDiagram";
 import type {
@@ -323,6 +339,26 @@ function dispatchPreset<TSelectionId>(
       return renderTaylorDiagram(ctx);
     case "regression_diagnostics":
       return renderRegressionDiagnostics(ctx);
+    case "macc_abatement":
+      return renderMaccAbatement(ctx);
+    case "energy_sankey_balance":
+      return renderEnergySankeyBalance(ctx);
+    case "load_duration_carpet":
+      return renderLoadDurationCarpet(ctx);
+    case "hr_nine_box":
+      return renderHrNineBox(ctx);
+    case "pay_equity_band":
+      return renderPayEquityBand(ctx);
+    case "abc_xyz_matrix":
+      return renderAbcXyzMatrix(ctx);
+    case "edish_hys_law":
+      return renderEdishHysLaw(ctx);
+    case "epi_curve_rt":
+      return renderEpiCurveRt(ctx);
+    case "splom_pairs":
+      return renderSplomPairs(ctx);
+    case "bode_nyquist_freq":
+      return renderBodeNyquistFreq(ctx);
   }
 }
 
@@ -562,6 +598,7 @@ export function renderChart<TSelectionId = unknown>(
   let totalLabels = 0;
 
   setActivePaletteContext(spec.styling?.reportThemeColors, spec.styling?.seriesColors);
+  setActiveColumnFormats(columnFormats);
   try {
     facetLayout.panels.forEach((panel, panelIndex) => {
       const clipId = `ggbi-clip-${++clipCounter}`;
@@ -649,6 +686,7 @@ export function renderChart<TSelectionId = unknown>(
       totalLabels += res.visibleLabelCount;
     });
   } finally {
+    clearActiveColumnFormats();
     clearActivePaletteContext();
   }
 

@@ -62,3 +62,11 @@ export {
   type ParallelGroupMedian,
   type ParallelCoordsResult
 } from "./parallelCoords.js";
+
+export {
+  computeSplomPairs,
+  type SplomTidyRow,
+  type SplomPairStat,
+  type SplomKdeCurve,
+  type SplomResult
+} from "./splomPairs.js";

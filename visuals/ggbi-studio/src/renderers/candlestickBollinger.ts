@@ -10,6 +10,7 @@ import {
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -213,7 +214,7 @@ export function renderCandlestickBollinger<TSelectionId>(
     priceRect.x,
     priceRect.x + priceRect.width
   ]);
-  const priceYScale = createLinearScale([pMin, pMax], [priceRect.y + priceRect.height, priceRect.y]);
+  const priceYScale = createStyledYScale([pMin, pMax], priceRect.y + priceRect.height, priceRect.y, spec.styling);
 
   const maxTicks = isCompact ? 3 : Math.max(3, Math.min(8, Math.floor(priceRect.width / 82)));
   const xStep = Math.max(1, Math.ceil(n / maxTicks));
@@ -232,7 +233,7 @@ export function renderCandlestickBollinger<TSelectionId>(
   // Draw axes for Price panel
   drawAxesAndGrid(panelGroup, priceRect, theme, {
     xTicks: showRsiPanel ? [] : xTicks,
-    yTicks: buildNumericTicks(priceYScale, priceRect.height, 2),
+    yTicks: buildNumericTicks(priceYScale, priceRect.height, 2, ctx.columnFormats?.y),
     xTitle: showRsiPanel ? undefined : (columnLabels.x ?? "Period"),
     yTitle: isCompact ? undefined : (columnLabels.y ?? "Price"),
     showXAxis: !showRsiPanel,

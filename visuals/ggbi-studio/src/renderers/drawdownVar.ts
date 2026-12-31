@@ -11,6 +11,7 @@ import {
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -380,7 +381,7 @@ export function renderDrawdownVar<TSelectionId>(
     [0, Math.max(1, result.series.length - 1)],
     [botRect.x, botRect.x + botRect.width]
   );
-  const dyScale = createLinearScale([ddMin, 0], [botRect.y + botRect.height, botRect.y]);
+  const dyScale = createStyledYScale([ddMin, 0], botRect.y + botRect.height, botRect.y, spec.styling);
 
   const dxTickCount = Math.max(2, Math.min(6, Math.floor(botRect.width / 80)));
   const dxTicks: Array<{ pos: number; label: string }> = [];

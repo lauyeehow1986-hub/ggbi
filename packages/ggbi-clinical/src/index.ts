@@ -133,3 +133,20 @@ export {
   type MethodComparisonOptions,
   type MethodComparisonResult
 } from "./passingBablok.js";
+
+export {
+  classifyEdishQuadrant,
+  computeEdishHysLaw,
+  type EdishQuadrant,
+  type EdishInputRow,
+  type EdishPoint,
+  type EdishCounts,
+  type EdishResult
+} from "./edishHysLaw.js";
+
+export {
+  computeEpiCurveRt,
+  type EpiInputRow,
+  type EpiRtPoint,
+  type EpiCurveRtResult
+} from "./epiCurveRt.js";

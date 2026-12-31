@@ -11,6 +11,7 @@ import {
 } from "@ggbi/core";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
@@ -92,7 +93,7 @@ function evalHillCurve(fit: DoseResponseFitResult, log10X: number): number {
 export function renderDoseResponse4pl<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const v4 = spec.clinicalV4 ?? DEFAULT_GG_CLINICAL_V4_CONFIG;
   const use5pl = v4.doseResponseModel === "5pl";
   const molarScale =
@@ -154,8 +155,8 @@ export function renderDoseResponse4pl<TSelectionId>(
   const yScale = createLinearScale(yDomain, [panelRect.y + panelRect.height, panelRect.y]);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
-    xTicks: buildNumericTicks(xScale, panelRect.width, 2),
-    yTicks: buildNumericTicks(yScale, panelRect.height, 1),
+    xTicks: buildNumericTicks(xScale, panelRect.width, 2, columnFormats?.x),
+    yTicks: buildNumericTicks(yScale, panelRect.height, 1, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? `${columnLabels.x ?? "Concentration"} (log₁₀)` : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Response") : undefined
   });
@@ -369,7 +370,8 @@ export function renderDoseResponse4pl<TSelectionId>(
     );
     fits.forEach((f, idx) => {
       const y = ly + 10 + idx * lh;
-      leg.appendChild(
+      const itemG = elSvg("g", { class: "ggbi-dose-legend-item" });
+      itemG.appendChild(
         elSvg("line", {
           x1: lx + 6,
           y1: y,
@@ -380,13 +382,18 @@ export function renderDoseResponse4pl<TSelectionId>(
           "stroke-dasharray": f.dash || undefined
         })
       );
-      leg.appendChild(
+      itemG.appendChild(
         elSvg(
           "text",
           { x: lx + 22, y: y + lf * 0.34, fill: theme.textPrimary, "font-family": theme.fontFamily, "font-size": lf },
           truncateLabel(`${f.group}: EC50=${formatNum(f.fit.ec50, 2)}`, 28)
         )
       );
+      const matchingIds = valid
+        .filter((v) => v.group === f.group)
+        .map((v) => v.row.selectionId);
+      attachLegendSelection(itemG, f.group, matchingIds, callbacks);
+      leg.appendChild(itemG);
     });
     panelGroup.appendChild(leg);
   }

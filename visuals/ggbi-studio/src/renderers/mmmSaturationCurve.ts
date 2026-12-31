@@ -7,6 +7,8 @@ import {
   buildNumericTicks,
   createStyledYScale,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   formatNum,
   getHighContrastSeriesColor,
@@ -66,7 +68,7 @@ export function renderMmmSaturationCurve<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, plotRect, theme, {
     xTicks: buildNumericTicks(xScale, plotRect.width, 0),
-    yTicks: buildNumericTicks(yScale, plotRect.height, 0),
+    yTicks: buildNumericTicks(yScale, plotRect.height, 0, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Channel Spend") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Incremental Response") : undefined
   });
@@ -93,6 +95,7 @@ export function renderMmmSaturationCurve<TSelectionId>(
 
   const clipped = elSvg("g", { class: "ggbi-mmm-layer", "clip-path": `url(#${clipId})` });
   let marks = 0;
+  const dataLabelItems: Array<{ x: number; y: number; value: number }> = [];
 
   res.channels.forEach((ch, idx) => {
     const color = highContrast?.isHighContrast
@@ -149,6 +152,7 @@ export function renderMmmSaturationCurve<TSelectionId>(
     // Current spend diamond marker
     const curX = xScale.scale(ch.currentSpend);
     const curY = yScale.scale(ch.currentResponse);
+    dataLabelItems.push({ x: curX, y: curY, value: ch.currentResponse });
     clipped.appendChild(
       elSvg("polygon", {
         class: "ggbi-mmm-current",
@@ -161,5 +165,14 @@ export function renderMmmSaturationCurve<TSelectionId>(
   });
 
   panelGroup.appendChild(clipped);
+  drawValueDataLabels(panelGroup, dataLabelItems, plotRect, theme, spec.styling, highContrast);
+  drawCustomReferenceLines(
+    panelGroup,
+    plotRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
   return { renderMode: "svg", markCount: marks, visibleLabelCount: res.channels.length };
 }

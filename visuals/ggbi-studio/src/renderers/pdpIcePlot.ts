@@ -5,10 +5,12 @@ import {
 } from "@ggbi/core";
 import { computePdpIce, type PdpIceInputRow } from "@ggbi/mlops";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -156,24 +158,18 @@ export function renderPdpIcePlot<TSelectionId>(
   const rawYMin = Math.min(...yVals);
   const rawYMax = Math.max(...yVals);
   const ySpan = rawYMax - rawYMin > 1e-9 ? rawYMax - rawYMin : 1;
-  const yMin =
-    typeof spec.styling?.yMin === "number" && Number.isFinite(spec.styling.yMin)
-      ? spec.styling.yMin
-      : rawYMin - ySpan * 0.08;
-  const yMax =
-    typeof spec.styling?.yMax === "number" && Number.isFinite(spec.styling.yMax)
-      ? spec.styling.yMax
-      : rawYMax + ySpan * 0.1;
 
   const xScale = createLinearScale([xMin, xMax], [safeRect.x, safeRect.x + safeW]);
-  const yScale = createLinearScale(
-    [yMin, yMax > yMin ? yMax : yMin + 1],
-    [safeRect.y + safeH, safeRect.y]
+  const yScale = createStyledYScale(
+    [rawYMin - ySpan * 0.08, rawYMax + ySpan * 0.1],
+    safeRect.y + safeH,
+    safeRect.y,
+    spec.styling
   );
 
   drawAxesAndGrid(panelGroup, safeRect, theme, {
     xTicks: buildNumericTicks(xScale, safeW, 2),
-    yTicks: buildNumericTicks(yScale, safeH, 2),
+    yTicks: buildNumericTicks(yScale, safeH, 2, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 && !isCompact ? xTitle : undefined,
     yTitle: ctx.panelCount === 1 && !isCompact ? yTitle : undefined
   });
@@ -254,50 +250,90 @@ export function renderPdpIcePlot<TSelectionId>(
     );
   }
 
-  // Subtle individual ICE curves
-  for (let ci = 0; ci < result.iceCurves.length; ci++) {
-    const curve = result.iceCurves[ci];
-    const pts = curve.points
-      .filter((pt): pt is { x: number; y: number; rawY: number } => pt.y !== null && Number.isFinite(pt.y))
-      .map((pt) => ({
-        x: safeNum(xScale.scale(pt.x)),
-        y: safeNum(yScale.scale(pt.y))
-      }));
-    const d = buildLinePath(pts);
-    if (!d) {
-      continue;
+  // Subtle individual ICE curves (Hybrid Canvas2D when point volume exceeds canvasThreshold)
+  const totalIcePoints = result.iceCurves.reduce((acc, c) => acc + c.points.length, 0);
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const c2d = totalIcePoints > ctx.canvasThreshold ? ctx.ensureCanvas(result.iceCurves.length) : null;
+
+  if (c2d) {
+    renderMode = "hybrid_canvas";
+    c2d.save();
+    c2d.beginPath();
+    c2d.rect(safeRect.x, safeRect.y, safeW, safeH);
+    c2d.clip();
+    c2d.strokeStyle = iceColor;
+    c2d.lineWidth = isCompact ? 0.9 : 1.15;
+    c2d.globalAlpha = hc ? 0.55 : 0.3;
+    if (hc) {
+      c2d.setLineDash([4, 3]);
     }
-    const repRow = groupRowMap.get(curve.group) ?? fallbackRow;
-    const icePath = elSvg("path", {
-      class: "ggbi-ice-curve",
-      d,
-      fill: "none",
-      stroke: iceColor,
-      "stroke-width": isCompact ? 0.9 : 1.15,
-      "stroke-dasharray": hc ? "4,3" : undefined,
-      opacity: hc ? 0.55 : 0.3
-    });
-    attachMarkInteractivity(icePath, {
-      rowIndex: repRow.rowIndex,
-      ariaLabel: `ICE curve ${curve.group}, ${pts.length} points`,
-      selectionId: repRow.selectionId,
-      tooltip: {
-        items: [
-          { displayName: "ICE Curve", value: curve.group },
-          { displayName: "Mode", value: centered ? "Centered (Δ from baseline)" : "Raw" },
-          { displayName: "Baseline Y", value: formatNum(curve.baselineY, 3) },
-          { displayName: "Grid Points", value: String(pts.length) }
-        ],
-        selectionId: repRow.selectionId
-      },
-      callbacks,
-      theme,
-      highContrast,
-      baseOpacity: hc ? 0.55 : 0.3,
-      applyOpacity: false
-    });
-    clipped.appendChild(icePath);
-    markCount++;
+    for (let ci = 0; ci < result.iceCurves.length; ci++) {
+      const curve = result.iceCurves[ci];
+      c2d.beginPath();
+      let started = false;
+      for (let pi = 0; pi < curve.points.length; pi++) {
+        const pt = curve.points[pi];
+        if (pt.y === null || !Number.isFinite(pt.y)) continue;
+        const px = safeNum(xScale.scale(pt.x));
+        const py = safeNum(yScale.scale(pt.y));
+        if (!started) {
+          c2d.moveTo(px, py);
+          started = true;
+        } else {
+          c2d.lineTo(px, py);
+        }
+      }
+      if (started) {
+        c2d.stroke();
+        markCount++;
+      }
+    }
+    c2d.restore();
+  } else {
+    for (let ci = 0; ci < result.iceCurves.length; ci++) {
+      const curve = result.iceCurves[ci];
+      const pts = curve.points
+        .filter((pt): pt is { x: number; y: number; rawY: number } => pt.y !== null && Number.isFinite(pt.y))
+        .map((pt) => ({
+          x: safeNum(xScale.scale(pt.x)),
+          y: safeNum(yScale.scale(pt.y))
+        }));
+      const d = buildLinePath(pts);
+      if (!d) {
+        continue;
+      }
+      const repRow = groupRowMap.get(curve.group) ?? fallbackRow;
+      const icePath = elSvg("path", {
+        class: "ggbi-ice-curve",
+        d,
+        fill: "none",
+        stroke: iceColor,
+        "stroke-width": isCompact ? 0.9 : 1.15,
+        "stroke-dasharray": hc ? "4,3" : undefined,
+        opacity: hc ? 0.55 : 0.3
+      });
+      attachMarkInteractivity(icePath, {
+        rowIndex: repRow.rowIndex,
+        ariaLabel: `ICE curve ${curve.group}, ${pts.length} points`,
+        selectionId: repRow.selectionId,
+        tooltip: {
+          items: [
+            { displayName: "ICE Curve", value: curve.group },
+            { displayName: "Mode", value: centered ? "Centered (Δ from baseline)" : "Raw" },
+            { displayName: "Baseline Y", value: formatNum(curve.baselineY, 3) },
+            { displayName: "Grid Points", value: String(pts.length) }
+          ],
+          selectionId: repRow.selectionId
+        },
+        callbacks,
+        theme,
+        highContrast,
+        baseOpacity: hc ? 0.55 : 0.3,
+        applyOpacity: false
+      });
+      clipped.appendChild(icePath);
+      markCount++;
+    }
   }
 
   // Bold PDP mean curve
@@ -423,8 +459,68 @@ export function renderPdpIcePlot<TSelectionId>(
   });
   panelGroup.appendChild(badge);
 
+  // Interactive legend chips for ICE curves when a small number of groups exist
+  if (!isCompact && safeW >= 360 && result.iceCurves.length >= 2 && result.iceCurves.length <= 6) {
+    const legG = elSvg("g", { class: "ggbi-pdp-legend" });
+    let cursorRight = safeRect.x + safeW - 6;
+    const ly = safeRect.y + 15;
+    for (let i = result.iceCurves.length - 1; i >= 0; i--) {
+      const grp = result.iceCurves[i].group;
+      const lbl = truncateLabel(grp, 10);
+      const chipW = lbl.length * 5.2 + 18;
+      if (cursorRight - chipW < bx + badgeW + 8) {
+        break;
+      }
+      const x0 = cursorRight - chipW;
+      const itemG = elSvg("g", { class: "ggbi-legend-item" });
+      itemG.appendChild(
+        elSvg("rect", {
+          x: safeNum(x0),
+          y: safeNum(safeRect.y + 6),
+          width: safeNum(chipW),
+          height: 16,
+          rx: 3,
+          fill: theme.panelBackground,
+          "fill-opacity": 0.9,
+          stroke: theme.panelBorder,
+          "stroke-width": 0.8
+        })
+      );
+      itemG.appendChild(
+        elSvg("line", {
+          x1: safeNum(x0 + 4),
+          y1: safeNum(ly - 1),
+          x2: safeNum(x0 + 11),
+          y2: safeNum(ly - 1),
+          stroke: iceColor,
+          "stroke-width": 1.6
+        })
+      );
+      itemG.appendChild(
+        elSvg(
+          "text",
+          {
+            x: safeNum(x0 + 14),
+            y: safeNum(ly + 2),
+            fill: theme.textSecondary,
+            "font-family": theme.fontFamily,
+            "font-size": 8.5
+          },
+          lbl
+        )
+      );
+      const matchingIds = parsed
+        .filter((p) => p.groupKey === grp)
+        .map((p) => p.row.selectionId);
+      attachLegendSelection(itemG, grp, matchingIds, callbacks);
+      legG.appendChild(itemG);
+      cursorRight = x0 - 4;
+    }
+    panelGroup.appendChild(legG);
+  }
+
   return {
-    renderMode: "svg",
+    renderMode,
     markCount,
     visibleLabelCount: badgeLines.length
   };

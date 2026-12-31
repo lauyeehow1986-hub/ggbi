@@ -1,4 +1,5 @@
 import type {
+  GGCategorySort,
   GGDataRow,
   GGPaletteName,
   GGPanelRect,
@@ -15,12 +16,128 @@ import {
   resolveCategoryColors,
   type ContinuousScale
 } from "@ggbi/core";
+import { solveRepelWithMetrics, type LabelNodeInput } from "@ggbi/repel";
 import type {
+  GGColumnFormats,
   GGColumnLabels,
   RenderChartCallbacks,
   TooltipItem,
   TooltipPayload
 } from "./types";
+
+let activeColumnFormats: GGColumnFormats | undefined;
+
+export function setActiveColumnFormats(formats?: GGColumnFormats): void {
+  activeColumnFormats = formats;
+}
+
+export function clearActiveColumnFormats(): void {
+  activeColumnFormats = undefined;
+}
+
+export function getActiveColumnFormats(): GGColumnFormats | undefined {
+  return activeColumnFormats;
+}
+
+export function formatRoleValue(
+  role: keyof GGColumnFormats,
+  value: number | null | undefined,
+  maxDecimals = 2,
+  explicitFormat?: string
+): string {
+  const fmt = explicitFormat ?? activeColumnFormats?.[role];
+  return fmt ? formatPbiValue(value, fmt, maxDecimals) : formatNum(value, maxDecimals);
+}
+
+const HEX_COLOR_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+export function isHexColor(value: unknown): value is string {
+  return typeof value === "string" && HEX_COLOR_RE.test(value.trim());
+}
+
+/**
+ * Deterministic category sorter shared across bar, distribution, and matrix renderers.
+ * Respects `GGCategorySort` from the Axis & Reference Lines card.
+ */
+export function sortCategoryEntries<T>(
+  items: readonly T[],
+  getLabel: (item: T) => string,
+  getValue: (item: T) => number,
+  sortMode?: GGCategorySort
+): T[] {
+  const copy = items.slice();
+  if (!sortMode || sortMode === "data") {
+    return copy;
+  }
+  if (sortMode === "alpha_asc") {
+    return copy.sort((a, b) =>
+      getLabel(a).localeCompare(getLabel(b), undefined, { numeric: true, sensitivity: "base" })
+    );
+  }
+  if (sortMode === "alpha_desc") {
+    return copy.sort((a, b) =>
+      getLabel(b).localeCompare(getLabel(a), undefined, { numeric: true, sensitivity: "base" })
+    );
+  }
+  if (sortMode === "value_desc") {
+    return copy.sort((a, b) => {
+      const va = Number.isFinite(getValue(a)) ? getValue(a) : -Infinity;
+      const vb = Number.isFinite(getValue(b)) ? getValue(b) : -Infinity;
+      return vb - va;
+    });
+  }
+  return copy.sort((a, b) => {
+    const va = Number.isFinite(getValue(a)) ? getValue(a) : Infinity;
+    const vb = Number.isFinite(getValue(b)) ? getValue(b) : Infinity;
+    return va - vb;
+  });
+}
+
+export interface DataAnnotationSpec {
+  x: number;
+  y: number;
+  text: string;
+  color?: string;
+}
+
+/**
+ * Strictly parses CSP-safe JSON annotation specs capped at 25 callouts.
+ * Malformed JSON or invalid items silently return an empty array.
+ */
+export function parseAnnotationsJson(raw?: string): DataAnnotationSpec[] {
+  if (typeof raw !== "string") {
+    return [];
+  }
+  const trimmed = raw.trim();
+  if (trimmed.length < 2 || !trimmed.startsWith("[")) {
+    return [];
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) {
+    return [];
+  }
+  const out: DataAnnotationSpec[] = [];
+  for (let i = 0; i < parsed.length && out.length < 25; i++) {
+    const item = parsed[i] as Record<string, unknown> | null;
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const x = typeof item.x === "number" ? item.x : Number(item.x);
+    const y = typeof item.y === "number" ? item.y : Number(item.y);
+    const text = typeof item.text === "string" ? item.text.trim() : "";
+    if (!Number.isFinite(x) || !Number.isFinite(y) || text.length === 0) {
+      continue;
+    }
+    const color = isHexColor(item.color) ? item.color.trim() : undefined;
+    out.push({ x, y, text: text.slice(0, 60), color });
+  }
+  return out;
+}
 
 export const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -277,22 +394,22 @@ export function buildRowTooltip<TSelectionId>(
       row.x instanceof Date
         ? row.x.toISOString().slice(0, 10)
         : typeof row.x === "number"
-          ? formatNum(row.x, 3)
+          ? formatRoleValue("x", row.x, 3)
           : String(row.x);
     items.push({ displayName: columnLabels.x ?? "X", value: xVal });
   }
   if (typeof row.y === "number" && Number.isFinite(row.y)) {
-    items.push({ displayName: columnLabels.y ?? "Y", value: formatNum(row.y, 4) });
+    items.push({ displayName: columnLabels.y ?? "Y", value: formatRoleValue("y", row.y, 4) });
   }
   if (typeof row.y2 === "number" && Number.isFinite(row.y2)) {
-    items.push({ displayName: columnLabels.y2 ?? "Y2", value: formatNum(row.y2, 4) });
+    items.push({ displayName: columnLabels.y2 ?? "Y2", value: formatRoleValue("y2", row.y2, 4) });
   }
   if (row.color !== null && row.color !== undefined) {
-    const cVal = typeof row.color === "number" ? formatNum(row.color, 3) : String(row.color);
+    const cVal = typeof row.color === "number" ? formatRoleValue("color", row.color, 3) : String(row.color);
     items.push({ displayName: columnLabels.color ?? "Group", value: cVal });
   }
   if (typeof row.size === "number" && Number.isFinite(row.size)) {
-    items.push({ displayName: columnLabels.size ?? "Size", value: formatNum(row.size, 2) });
+    items.push({ displayName: columnLabels.size ?? "Size", value: formatRoleValue("size", row.size, 2) });
   }
   if (row.tooltipExtras.length > 0) {
     for (const extra of row.tooltipExtras) {
@@ -452,12 +569,16 @@ export function compactTickCount(spanPx: number, targetPx = 68, maxTicks = 7): n
 export function buildNumericTicks(
   scale: { scale(v: number): number; ticks(count?: number): number[] },
   spanPx: number,
-  maxDecimals = 2
+  maxDecimals = 2,
+  formatString?: string
 ): AxisTick[] {
   const count = compactTickCount(spanPx);
   const raw = scale.ticks(count);
   return raw
-    .map((v) => ({ pos: scale.scale(v), label: formatNum(v, maxDecimals) }))
+    .map((v) => ({
+      pos: scale.scale(v),
+      label: formatString ? formatPbiValue(v, formatString, maxDecimals) : formatNum(v, maxDecimals)
+    }))
     .filter((t) => Number.isFinite(t.pos));
 }
 
@@ -760,6 +881,16 @@ export function buildColorScaleFn(
   const allNumeric = nonNull.every((v) => typeof v === "number" && Number.isFinite(v));
   const uniqueStrings = Array.from(new Set(nonNull.map(String)));
 
+  // DAX SWITCH / conditional-format hex color pass-through (>= 80% valid CSS hex)
+  const hexCount = nonNull.filter((v) => isHexColor(v)).length;
+  if (hexCount > 0 && hexCount / nonNull.length >= 0.8) {
+    return {
+      isContinuous: false,
+      categories: [],
+      getColor: (v) => (isHexColor(v) ? v.trim() : theme.textMuted)
+    };
+  }
+
   if (allNumeric && uniqueStrings.length > 8) {
     const nums = nonNull as number[];
     const min = Math.min(...nums);
@@ -888,7 +1019,8 @@ export function drawCustomReferenceLines(
   }
   const hasY = typeof styling.refLineY === "number" && Number.isFinite(styling.refLineY) && typeof scales.yScale === "function";
   const hasX = typeof styling.refLineX === "number" && Number.isFinite(styling.refLineX) && typeof scales.xScale === "function";
-  if (!hasY && !hasX) {
+  const hasAnn = Boolean(styling.annotationsJson && styling.annotationsJson.trim().length > 0);
+  if (!hasY && !hasX && !hasAnn) {
     return 0;
   }
 
@@ -986,7 +1118,139 @@ export function drawCustomReferenceLines(
   if (count > 0) {
     parent.appendChild(group);
   }
+  count += renderDataAnnotations(parent, rect, theme, styling, scales, highContrast);
   return count;
+}
+
+/**
+ * Renders data-bound callout annotations (`styling.annotationsJson`) anchored to
+ * `(xScale(x), yScale(y))` and positioned collision-free using `@ggbi/repel`.
+ */
+export function renderDataAnnotations(
+  parent: SVGGElement,
+  rect: GGPanelRect,
+  theme: GGThemeTokens,
+  styling: GGStylingConfig | undefined,
+  scales: CustomRefLineScales,
+  highContrast?: HighContrastPalette
+): number {
+  if (!styling?.annotationsJson || !scales.xScale || !scales.yScale) {
+    return 0;
+  }
+  const specs = parseAnnotationsJson(styling.annotationsJson);
+  if (specs.length === 0) {
+    return 0;
+  }
+  const fontSize = Math.max(8.5, Math.min(11, theme.fontSizeLabel));
+  const defaultColor = highContrast?.isHighContrast
+    ? (highContrast.hyperlink ?? highContrast.foreground)
+    : theme.isDark
+      ? "#FBBF24"
+      : "#0F172A";
+
+  const valid: Array<{ spec: DataAnnotationSpec; ax: number; ay: number; display: string }> = [];
+  for (const spec of specs) {
+    const ax = scales.xScale(spec.x);
+    const ay = scales.yScale(spec.y);
+    if (!Number.isFinite(ax) || !Number.isFinite(ay)) {
+      continue;
+    }
+    if (ax < rect.x - 2 || ax > rect.x + rect.width + 2 || ay < rect.y - 2 || ay > rect.y + rect.height + 2) {
+      continue;
+    }
+    valid.push({ spec, ax, ay, display: truncateLabel(spec.text, 28) });
+  }
+  if (valid.length === 0) {
+    return 0;
+  }
+
+  const nodes: LabelNodeInput[] = valid.map((v, idx) => ({
+    id: `ann-${idx}`,
+    anchorX: v.ax,
+    anchorY: v.ay,
+    width: estimateTextWidth(v.display, fontSize),
+    height: fontSize + 5,
+    pointRadius: 5,
+    priority: valid.length - idx
+  }));
+
+  const metrics = solveRepelWithMetrics(
+    nodes,
+    {
+      left: rect.x + 2,
+      top: rect.y + 2,
+      right: rect.x + rect.width - 2,
+      bottom: rect.y + rect.height - 2
+    },
+    {
+      boxPadding: 5,
+      pointPadding: 6,
+      force: 1.2,
+      forcePull: 0.9,
+      maxIter: 400,
+      maxTimeMs: 40,
+      maxOverlaps: 25,
+      minSegmentLength: 4,
+      direction: "both",
+      seed: 1337
+    },
+    valid.map((v) => ({ x: v.ax, y: v.ay, radius: 5 }))
+  );
+
+  const annGroup = elSvg("g", { class: "ggbi-data-annotations" });
+  valid.forEach((v, idx) => {
+    const placed = metrics.labels.find((l) => l.id === `ann-${idx}`);
+    const col = highContrast?.isHighContrast ? defaultColor : (v.spec.color ?? defaultColor);
+    annGroup.appendChild(
+      elSvg("circle", {
+        class: "ggbi-annotation-anchor",
+        cx: safeNum(v.ax),
+        cy: safeNum(v.ay),
+        r: 3.2,
+        fill: col,
+        stroke: theme.panelBackground,
+        "stroke-width": 1.2
+      })
+    );
+    if (!placed || !placed.visible || !Number.isFinite(placed.x) || !Number.isFinite(placed.y)) {
+      return;
+    }
+    if (placed.segment) {
+      annGroup.appendChild(
+        elSvg("line", {
+          class: "ggbi-annotation-leader",
+          x1: safeNum(placed.segment.x1),
+          y1: safeNum(placed.segment.y1),
+          x2: safeNum(placed.segment.x2),
+          y2: safeNum(placed.segment.y2),
+          stroke: col,
+          "stroke-width": 1.1,
+          "stroke-dasharray": "2,2"
+        })
+      );
+    }
+    const label = elSvg(
+      "text",
+      {
+        class: "ggbi-repel-text ggbi-annotation-text",
+        x: safeNum(placed.x),
+        y: safeNum(placed.y + fontSize * 0.34),
+        fill: col,
+        stroke: theme.panelBackground,
+        "stroke-width": 3,
+        "font-family": theme.fontFamily,
+        "font-size": fontSize,
+        "font-weight": "700",
+        "text-anchor": "middle"
+      },
+      v.display
+    );
+    label.style.paintOrder = "stroke fill";
+    annGroup.appendChild(label);
+  });
+
+  parent.appendChild(annGroup);
+  return valid.length;
 }
 
 /**

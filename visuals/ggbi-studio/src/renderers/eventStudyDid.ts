@@ -1,11 +1,13 @@
 import { createLinearScale } from "@ggbi/core";
 import { computeEventStudyDid, type EventStudyInputRow } from "@ggbi/survey-econ";
+import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
   attachMarkInteractivity,
   buildNumericTicks,
   createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   extentOf,
   formatNum,
@@ -109,6 +111,8 @@ export function renderEventStudyDid<TSelectionId>(
 
   const groups = Array.from(new Set(res.points.map((p) => p.group)));
   let marks = 0;
+  const dataLabelItems: Array<{ x: number; y: number; value: number }> = [];
+  const labelRequests: RepelTextRequest[] = [];
 
   groups.forEach((g, gIdx) => {
     const gPts = res.points.filter((p) => p.group === g);
@@ -184,12 +188,44 @@ export function renderEventStudyDid<TSelectionId>(
         baseOpacity: 1
       });
       clipped.appendChild(shape);
+      dataLabelItems.push({ x: px, y: py, value: pt.estimate });
+      const rawLbl = matchRow?.label !== null && matchRow?.label !== undefined ? String(matchRow.label).trim() : "";
+      if (rawLbl !== "") {
+        labelRequests.push({
+          id: `did-${gIdx}-${pt.t}-${marks}`,
+          text: rawLbl,
+          anchorX: px,
+          anchorY: py,
+          pointRadius: pt.significant ? 5 : 4,
+          priority: Math.abs(pt.estimate) + (pt.significant ? 10 : 0),
+          color
+        });
+      }
       marks++;
     });
   });
 
   panelGroup.appendChild(clipped);
 
+  const visibleLabelCount =
+    labelRequests.length > 0
+      ? renderRepelLabels(
+          panelGroup,
+          labelRequests,
+          {
+            left: panelRect.x + 2,
+            top: panelRect.y + 2,
+            right: panelRect.x + panelRect.width - 2,
+            bottom: panelRect.y + panelRect.height - 2
+          },
+          spec,
+          theme,
+          labelRequests.map((lr) => ({ x: lr.anchorX, y: lr.anchorY, radius: lr.pointRadius ?? 4 })),
+          { maxLabels: 40 }
+        )
+      : 0;
+
+  drawValueDataLabels(panelGroup, dataLabelItems, panelRect, theme, spec.styling, highContrast);
   drawCustomReferenceLines(panelGroup, panelRect, theme, spec.styling, {
     xScale: (v) => xScale.scale(v),
     yScale: (v) => yScale.scale(v)
@@ -227,5 +263,5 @@ export function renderEventStudyDid<TSelectionId>(
     panelGroup.appendChild(badge);
   }
 
-  return { renderMode: "svg", markCount: marks, visibleLabelCount: 0 };
+  return { renderMode: "svg", markCount: marks, visibleLabelCount };
 }

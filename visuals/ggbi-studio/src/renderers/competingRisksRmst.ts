@@ -10,6 +10,7 @@ import {
   type GGDataRow
 } from "@ggbi/core";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildNumericTicks,
   buildRowTooltip,
@@ -399,13 +400,21 @@ export function renderCompetingRisksRmst<TSelectionId>(
 
     const row1Y = ly + (isCompact ? 12 : 14);
     const row2Y = ly + (isCompact ? 25 : 29);
-    legend.appendChild(
+    const causeIds = parsed
+      .filter((p) => p.status === causeOfInterest)
+      .map((p) => p.row.selectionId);
+    const compIds = parsed
+      .filter((p) => p.status > 0 && p.status !== causeOfInterest)
+      .map((p) => p.row.selectionId);
+
+    const causeLegItem = elSvg("g", { class: "ggbi-cif-legend-item" });
+    causeLegItem.appendChild(
       elSvg("line", { x1: lx + 8, y1: row1Y, x2: lx + 24, y2: row1Y, stroke: colorPrimary, "stroke-width": 2.2 })
     );
-    legend.appendChild(
+    causeLegItem.appendChild(
       elSvg("circle", { cx: lx + 16, cy: row1Y, r: 2.8, fill: colorPrimary })
     );
-    legend.appendChild(
+    causeLegItem.appendChild(
       elSvg(
         "text",
         {
@@ -418,8 +427,11 @@ export function renderCompetingRisksRmst<TSelectionId>(
         truncateLabel(`Cause ${causeOfInterest} CIF (n=${cif.totalEventsInterest})`, isCompact ? 22 : 30)
       )
     );
+    attachLegendSelection(causeLegItem, `Cause ${causeOfInterest} CIF`, causeIds, callbacks);
+    legend.appendChild(causeLegItem);
 
-    legend.appendChild(
+    const compLegItem = elSvg("g", { class: "ggbi-cif-legend-item" });
+    compLegItem.appendChild(
       elSvg("line", {
         x1: lx + 8,
         y1: row2Y,
@@ -430,13 +442,13 @@ export function renderCompetingRisksRmst<TSelectionId>(
         "stroke-dasharray": "5,3"
       })
     );
-    legend.appendChild(
+    compLegItem.appendChild(
       elSvg("polygon", {
         points: `${lx + 16},${row2Y - 3} ${lx + 19},${row2Y + 3} ${lx + 13},${row2Y + 3}`,
         fill: colorSecondary
       })
     );
-    legend.appendChild(
+    compLegItem.appendChild(
       elSvg(
         "text",
         {
@@ -449,6 +461,8 @@ export function renderCompetingRisksRmst<TSelectionId>(
         truncateLabel(`Competing CIF (n=${cif.totalCompeting})`, isCompact ? 22 : 30)
       )
     );
+    attachLegendSelection(compLegItem, "Competing CIF", compIds, callbacks);
+    legend.appendChild(compLegItem);
     panelGroup.appendChild(legend);
 
     // Non-color-only warning badge if competing risks >= 10%
@@ -658,17 +672,21 @@ export function renderCompetingRisksRmst<TSelectionId>(
   // Annotation card (bottom-left)
   const cardFont = isCompact ? 7.5 : 9.5;
   const lineH = isCompact ? 11 : 14;
-  const lines: Array<{ text: string; color: string; dash?: string; bold?: boolean }> = [
+  const lines: Array<{ text: string; color: string; dash?: string; bold?: boolean; armLabel?: string; matchingIds?: TSelectionId[] }> = [
     {
       text: `${truncateLabel(arm0Name, 10)}: RMST ${formatNum(rmst.arm0.rmst, 2)}`,
-      color: colorPrimary
+      color: colorPrimary,
+      armLabel: arm0Name,
+      matchingIds: arm0Rows.map((p) => p.row.selectionId)
     }
   ];
   if (rmst.arm1 && arm1Name) {
     lines.push({
       text: `${truncateLabel(arm1Name, 10)}: RMST ${formatNum(rmst.arm1.rmst, 2)}`,
       color: colorSecondary,
-      dash: "4,2"
+      dash: "4,2",
+      armLabel: arm1Name,
+      matchingIds: arm1Rows.map((p) => p.row.selectionId)
     });
   }
   if (rmst.contrast) {
@@ -703,8 +721,9 @@ export function renderCompetingRisksRmst<TSelectionId>(
   lines.forEach((ln, idx) => {
     const ly = cy + 10 + idx * lineH;
     const isContrastLine = Boolean(ln.bold);
+    const targetG = !isContrastLine ? elSvg("g", { class: "ggbi-rmst-legend-item" }) : card;
     if (!isContrastLine) {
-      card.appendChild(
+      targetG.appendChild(
         elSvg("line", {
           x1: cx + 7,
           y1: ly,
@@ -716,7 +735,7 @@ export function renderCompetingRisksRmst<TSelectionId>(
         })
       );
     }
-    card.appendChild(
+    targetG.appendChild(
       elSvg(
         "text",
         {
@@ -730,6 +749,10 @@ export function renderCompetingRisksRmst<TSelectionId>(
         truncateLabel(ln.text, isCompact ? 28 : 48)
       )
     );
+    if (!isContrastLine && ln.armLabel && ln.matchingIds) {
+      attachLegendSelection(targetG, ln.armLabel, ln.matchingIds, callbacks);
+      card.appendChild(targetG);
+    }
   });
   panelGroup.appendChild(card);
 

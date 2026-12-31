@@ -301,7 +301,7 @@ describe("dataMapper", () => {
 describe("settings", () => {
   it("exposes all 17 formatting cards and clamps numeric/enum inputs safely", () => {
     const model = new VisualFormattingSettingsModel();
-    expect(model.cards).toHaveLength(19);
+    expect(model.cards).toHaveLength(20);
 
     model.repelConfigCard.force.value = -5;
     model.repelConfigCard.forcePull.value = Number.NaN;

@@ -13,8 +13,10 @@ import {
   buildAreaPath,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   formatNum,
   formatPEquation,
@@ -166,7 +168,7 @@ export function renderAbSequentialTest<TSelectionId>(
   const yMin = -yMax;
 
   const xScale = createLinearScale([xMin, xMax], [safeRect.x, safeRect.x + safeW]);
-  const yScale = createLinearScale([yMin, yMax], [safeRect.y + safeH, safeRect.y]);
+  const yScale = createStyledYScale([yMin, yMax], safeRect.y + safeH, safeRect.y, spec.styling);
 
   const maxXTicks = isCompact ? 4 : Math.min(8, steps.length);
   const tickStride = Math.max(1, Math.ceil(steps.length / maxXTicks));
@@ -348,6 +350,14 @@ export function renderAbSequentialTest<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  drawValueDataLabels(
+    panelGroup,
+    zPts.map((p, i) => ({ x: p.x, y: p.y, value: steps[i].zStat })),
+    safeRect,
+    theme,
+    spec.styling,
+    highContrast
+  );
   drawCustomReferenceLines(
     panelGroup,
     safeRect,

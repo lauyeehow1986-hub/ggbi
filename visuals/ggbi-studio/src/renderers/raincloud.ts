@@ -3,6 +3,11 @@ import { createBandScale, createLinearScale, getDiscreteColor, type GGDataRow } 
 import { mulberry32 } from "@ggbi/repel";
 import { computeBoxplotStats, computeKde } from "@ggbi/stats";
 import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
+import {
   drawSignificanceBrackets,
   estimateBracketTopMarginPx
 } from "./significanceBrackets";
@@ -10,11 +15,14 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
   safeNum,
+  sortCategoryEntries,
   toNumericX
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -22,7 +30,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderRaincloud<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const flip = spec.coordFlip;
 
   const grouped = new Map<string, GGDataRow<TSelectionId>[]>();
@@ -43,7 +51,20 @@ export function renderRaincloud<TSelectionId>(
     allVals.push(val);
   }
 
-  const groups = Array.from(grouped.keys());
+  const groups = sortCategoryEntries(
+    Array.from(grouped.keys()),
+    (g) => g,
+    (g) => {
+      const list = grouped.get(g) ?? [];
+      if (list.length === 0) return 0;
+      let sum = 0;
+      for (const r of list) {
+        sum += typeof r.y === "number" && Number.isFinite(r.y) ? r.y : 0;
+      }
+      return sum / list.length;
+    },
+    spec.styling?.categorySort
+  );
   if (groups.length === 0 || allVals.length === 0) {
     drawAxesAndGrid(panelGroup, panelRect, theme, {
       xTitle: columnLabels.x ?? "Group",
@@ -81,14 +102,14 @@ export function renderRaincloud<TSelectionId>(
     : createBandScale(groups, [panelRect.x, panelRect.x + panelRect.width], 0.18, 0.1);
   const valScale = flip
     ? createLinearScale(valExtent, [panelRect.x, panelRect.x + panelRect.width])
-    : createLinearScale(valExtent, [panelRect.y + panelRect.height, plotTopY]);
+    : createStyledYScale(valExtent, panelRect.y + panelRect.height, plotTopY, spec.styling);
 
   const xTicks = flip
-    ? buildNumericTicks(valScale, panelRect.width)
+    ? buildNumericTicks(valScale, panelRect.width, 2, columnFormats?.y)
     : groups.map((g) => ({ pos: bandScale.center(g), label: g }));
   const yTicks = flip
     ? groups.map((g) => ({ pos: bandScale.center(g), label: g }))
-    : buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop));
+    : buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop), 2, columnFormats?.y);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks,
@@ -102,6 +123,9 @@ export function renderRaincloud<TSelectionId>(
   const clipped = elSvg("g", { class: "ggbi-marks", "clip-path": `url(#${clipId})` });
   const rng = mulberry32(spec.repel.seed);
   const bw = bandScale.bandwidth();
+  const useCanvas = rows.length > ctx.canvasThreshold;
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
+  const canvasR = rows.length > 5000 ? 1.7 : 2.1;
   let markCount = 0;
 
   groups.forEach((groupName, gIdx) => {
@@ -229,31 +253,59 @@ export function renderRaincloud<TSelectionId>(
       const px = flip ? valScale.scale(val) : center - offset;
       const py = flip ? center + offset : valScale.scale(val);
 
-      const dot = elSvg("circle", {
-        class: "ggbi-raindrop",
-        cx: safeNum(px),
-        cy: safeNum(py),
-        r: 2.8,
-        fill
-      });
-      attachMarkInteractivity(dot, {
-        rowIndex: r.rowIndex,
-        ariaLabel: `${groupName}: ${formatNum(val, 2)}`,
-        selectionId: r.selectionId,
-        tooltip: buildRowTooltip(r, columnLabels, [
-          { displayName: "Median (IQR)", value: `${formatNum(stats.median, 2)} (${formatNum(stats.iqr, 2)})` }
-        ]),
-        callbacks,
-        theme,
-        highContrast,
-        baseOpacity: 0.72
-      });
-      clipped.appendChild(dot);
+      if (useCanvas) {
+        canvasItems.push({
+          x: safeNum(px),
+          y: safeNum(py),
+          r: canvasR,
+          fill,
+          opacity: 0.45,
+          rowIndex: r.rowIndex,
+          selectionId: r.selectionId,
+          tooltip: buildRowTooltip(r, columnLabels, [
+            { displayName: "Median (IQR)", value: `${formatNum(stats.median, 2)} (${formatNum(stats.iqr, 2)})` }
+          ])
+        });
+      } else {
+        const dot = elSvg("circle", {
+          class: "ggbi-raindrop",
+          cx: safeNum(px),
+          cy: safeNum(py),
+          r: 2.8,
+          fill
+        });
+        attachMarkInteractivity(dot, {
+          rowIndex: r.rowIndex,
+          ariaLabel: `${groupName}: ${formatNum(val, 2)}`,
+          selectionId: r.selectionId,
+          tooltip: buildRowTooltip(r, columnLabels, [
+            { displayName: "Median (IQR)", value: `${formatNum(stats.median, 2)} (${formatNum(stats.iqr, 2)})` }
+          ]),
+          callbacks,
+          theme,
+          highContrast,
+          baseOpacity: 0.72
+        });
+        clipped.appendChild(dot);
+      }
       markCount++;
     }
   });
 
+  if (useCanvas && canvasItems.length > 0) {
+    const c2d = ctx.ensureCanvas(canvasItems.length);
+    drawCanvasPoints(c2d, canvasItems);
+    attachCanvasPointHitOverlay(panelGroup, panelRect, canvasItems, callbacks);
+  }
   panelGroup.appendChild(clipped);
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    flip ? { xScale: (v) => valScale.scale(v) } : { yScale: (v) => valScale.scale(v) },
+    highContrast
+  );
   let visibleLabelCount = 0;
   if (showBrackets && sigSummary && reservedTop > 0) {
     visibleLabelCount = drawSignificanceBrackets(panelGroup, sigSummary, {
@@ -267,5 +319,5 @@ export function renderRaincloud<TSelectionId>(
       showGlobalKw: true
     });
   }
-  return { renderMode: "svg", markCount, visibleLabelCount };
+  return { renderMode: useCanvas ? "hybrid_canvas" : "svg", markCount, visibleLabelCount };
 }

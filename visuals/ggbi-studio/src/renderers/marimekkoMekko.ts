@@ -6,6 +6,7 @@ import {
   elSvg,
   formatNum,
   safeNum,
+  sortCategoryEntries,
   truncateLabel
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -105,6 +106,23 @@ export function renderMarimekkoMekko<TSelectionId>(
     );
   }
 
+  let orderedColumns = mekko.columns;
+  if (spec.styling?.categorySort && spec.styling.categorySort !== "data") {
+    const sorted = sortCategoryEntries(
+      mekko.columns,
+      (c) => c.column,
+      (c) => c.total,
+      spec.styling.categorySort
+    );
+    let cursor = 0;
+    orderedColumns = sorted.map((c) => {
+      const x0 = cursor;
+      const x1 = cursor + c.widthShare;
+      cursor = x1;
+      return { ...c, x0, x1 };
+    });
+  }
+
   panelGroup.appendChild(
     elSvg("rect", {
       class: "ggbi-panel-bg",
@@ -170,8 +188,8 @@ export function renderMarimekkoMekko<TSelectionId>(
   let markCount = 0;
   let visibleLabelCount = 0;
 
-  for (let c = 0; c < mekko.columns.length; c++) {
-    const col = mekko.columns[c];
+  for (let c = 0; c < orderedColumns.length; c++) {
+    const col = orderedColumns[c];
     const cx = safeNum(mx + col.x0 * mw);
     const cw = safeNum(Math.max(0, (col.x1 - col.x0) * mw));
     if (cw < 0.5) continue;

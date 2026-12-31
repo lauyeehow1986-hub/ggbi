@@ -313,6 +313,132 @@
   padding: 0 2px;
 }
 
+.ggbi-guide-widget {
+  position: absolute;
+  bottom: 4px;
+  left: 10px;
+  z-index: 8;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.ggbi-guide-toggle {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid #94a3b8;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.ggbi-guide-toggle:hover {
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+.ggbi-guide-drawer {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  width: 310px;
+  max-width: 82vw;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.98);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  box-sizing: border-box;
+}
+
+.ggbi-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ggbi-guide-title {
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ggbi-guide-wells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ggbi-guide-well {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 9.5px;
+}
+
+.ggbi-guide-well.is-bound {
+  border-color: #7dd3fc;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  font-weight: 600;
+}
+
+.ggbi-guide-tip {
+  margin: 0 0 8px 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #475569;
+}
+
+.ggbi-guide-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ggbi-guide-switch .ggbi-landing-search {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+}
+
+.ggbi-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.ggbi-guide-item {
+  border: 1px solid transparent;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 10px;
+  text-align: left;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ggbi-guide-item:hover,
+.ggbi-guide-item.is-selected {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
 .ggbi-risk-table {
   font-size: 10px;
   font-variant-numeric: tabular-nums;

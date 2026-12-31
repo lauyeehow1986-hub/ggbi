@@ -3,7 +3,7 @@
 **Pure TypeScript Grammar-of-Graphics & `ggrepel-ts` Power BI Custom Visual Suite**  
 Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — zero R, zero Python, zero network calls (`privileges: []`).
 
-[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1)
+[![Release](https://img.shields.io/github/v/release/lauyeehow1986-hub/ggbi?color=0072B2)](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009E73.svg)](LICENSE)
 [![Power BI API](https://img.shields.io/badge/Power%20BI%20API-v5.11-F2C811?logo=powerbi&logoColor=000)](visuals/ggbi-studio/pbiviz.json)
 [![Privileges](https://img.shields.io/badge/privileges-%5B%5D%20Zero%20Network-10b981)](CERTIFICATION_REPORT.md)
@@ -12,11 +12,11 @@ Built for the **May 2027 Microsoft Power BI R & Python Visuals Retirement** — 
 
 ---
 
-## Downloads (Release `v7.0.1` — 70-Preset Suite Across 11 Domains, Live-Verified 74/74 Pages)
+## Downloads (Release `v8.0.1` — 80-Preset Suite Across 13 Domains, Live-Verified 84/84 Pages)
 
-- **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/) *(85 live Power BI Desktop screenshots · [Privacy Policy](https://lauyeehow1986-hub.github.io/ggbi/privacy.html) · [EULA](https://lauyeehow1986-hub.github.io/ggbi/eula.html))*
-- **Power BI Custom Visual (`.pbiviz` v7.0.1.0):** [Download `ggBIStudio...7.0.1.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1) *(357,668 B — SHA-256 `7DBA25528EF66B74EEFA0247C0535F8604743A8CB826638DB4F025B0C0A9CCBE`; 100% Free MIT Community Edition; **70 presets across 11 domains** adding `@ggbi/survey-econ`, Parallel Coords, Passing-Bablok/Deming, Bivariate Hex Map, Taylor Diagram, and 4-Panel `plot(lm)` Diagnostics w/ `ggrepel-ts`; Option 1 UX Multiplier with searchable `Quick Preset Browser (70)`, `powerbi_theme` + dynamic `Data Colors`, `log10`/`sqrt`/`reverseY`/data labels, legend highlight, and dedup pill; **8 live `v7.0.1.0` polish fixes**; `apiVersion: 5.11.0`; 6 locales; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
-- **74-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1) *(76 open-source/synthetic non-PHI tables preloaded, `1,794,237` B)*
+- **Interactive Showcase & Gallery:** [https://lauyeehow1986-hub.github.io/ggbi/](https://lauyeehow1986-hub.github.io/ggbi/) *(99 live Power BI Desktop screenshots · [Privacy Policy](https://lauyeehow1986-hub.github.io/ggbi/privacy.html) · [EULA](https://lauyeehow1986-hub.github.io/ggbi/eula.html))*
+- **Power BI Custom Visual (`.pbiviz` v8.0.1.0):** [Download `ggBIStudio...8.0.1.0.pbiviz`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1) *(398,300 B — SHA-256 `E0D576B6A82ED5B2BFF9536D25A2D8F8B067A2D10C0B652567A0CE0F44E69C8D`; 100% Free MIT Community Edition; **80 presets across 13 domains** adding `@ggbi/esg-ops`, FDA eDISH/Hy's Law, Epi Curve + `Rt`, SPLOM (`ggpairs`), and Bode & Nyquist; `v7.1` universal depth sweep w/ `?` Field-Mapping Drawer, `annotationsJson` callouts, `formatPbiValue()`, DAX hex conditional colors, `categorySort`, 10 Hybrid Canvas2D renderers; **8 live `v8.0.1.0` polish fixes** incl. `y2Label` 1-click binding; `apiVersion: 5.11.0`; 6 locales; audited with `pbiviz package --certification-audit`: **0 errors**, `"No external requests found in the visual."`)*
+- **84-Page Demo & Stress-Test Workbook (`.pbix`):** [Download `ggBI_StressTest.pbix`](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1) *(86 open-source/synthetic non-PHI tables preloaded, `1,899,590` B)*
 - **AppSource Submission Guide:** [APPSOURCE_SUBMISSION_GUIDE.md](APPSOURCE_SUBMISSION_GUIDE.md) *(with `appsource-assets/logo-300x300.png` & 5× `1366×768` PNG screenshots)*
 
 ---
@@ -32,7 +32,7 @@ Microsoft announced on **November 9, 2026** that built-in Power BI R and Python 
 
 ---
 
-## Live Power BI Desktop Showcase (`v7.0.1`)
+## Live Power BI Desktop Showcase (`v8.0.1`)
 
 Every screenshot below was captured live inside **Power BI Desktop `v2.157.1354.0`** executing inside its CSP sandbox (`cvSandboxPack.html`):
 
@@ -52,11 +52,11 @@ Every screenshot below was captured live inside **Power BI Desktop `v2.157.1354.
 | :---: | :---: |
 | ![Bland-Altman plot with bias and limits of agreement CI bands](docs/assets/screenshots/bland_altman.png) | ![Gapminder 20-country dumbbell slopegraph with full country names and delta labels](docs/assets/screenshots/slopegraph_gapminder.png) |
 
-*Explore all **85 live screenshots** (covering all 70 presets across 11 domains, Option 1 UX features, Canvas2D large-N benchmarks, and secondary modes) on the [GitHub Pages Gallery →](https://lauyeehow1986-hub.github.io/ggbi/)*
+*Explore all **99 live screenshots** (covering all 80 presets across 13 domains, `v7.1` UX features, Canvas2D large-N benchmarks, and secondary modes) on the [GitHub Pages Gallery →](https://lauyeehow1986-hub.github.io/ggbi/)*
 
 ---
 
-## All 70 Presets Across 11 Domains (`ggplot2` → `ggBI Studio`)
+## All 80 Presets Across 13 Domains (`ggplot2` → `ggBI Studio`)
 
 | # | Domain / Track | R / `ggplot2` Equivalent | Preset (`chartConfig.preset`) | Recommended Field Wells |
 |---|---|---|---|---|
@@ -130,6 +130,16 @@ Every screenshot below was captured live inside **Power BI Desktop `v2.157.1354.
 | 68 | Geo v7 | `biscale` Bivariate 3×3 Hex Map | `bivariate_hex_map` | `X` (State / Area), `Y` (Metric X), `Y2` (Metric Y) |
 | 69 | MLOps v7 | `plotrix::taylor.diagram` Skill Plot | `taylor_diagram` | `X` (Observed), `Y` (Predicted), `Repel Label` (Model) |
 | 70 | Stats v7 | `plot(lm(...))` 4-Panel Diagnostics | `regression_diagnostics` | `X` (Predictor), `Y` (Outcome), `Repel Label` (Obs ID) |
+| 71 | ESG v8 | Decarbonization MACC | `macc_abatement` | `X` (Measure), `Y` (Abatement kt), `Y2` ($/tCO₂e), `Color` (Category) |
+| 72 | ESG v8 | `networkD3::sankeyNetwork` Balance | `energy_sankey_balance` | `X` (Source), `Y` (Flow MWh), `Color` (Target) |
+| 73 | ESG v8 | Grid Load Carpet & Duration Curve | `load_duration_carpet` | `X` (Day), `Y` (Load MW), `Y2` (Hour 0–23) |
+| 74 | HR v8 | HR 9-Box Talent Grid | `hr_nine_box` | `X` (Perf), `Y` (Potential), `Color` (Dept), `Y2`/`Label` (ID) |
+| 75 | HR v8 | Pay-Equity & Compa-Ratio Band | `pay_equity_band` | `X` (Grade), `Y` (Annual Pay), `Color` (Cohort), `Y2`/`Label` (ID) |
+| 76 | Supply v8 | Supply Chain ABC-XYZ Matrix | `abc_xyz_matrix` | `X` (SKU), `Y` (Annual Value), `Y2` (Demand CV), `Color` (Category) |
+| 77 | Clinical v8 | FDA eDISH / Hy's Law (DILI) | `edish_hys_law` | `X` (ALT/ULN), `Y` (TBL/ULN), `Color` (Arm), `Y2`/`Label` (Subject ID) |
+| 78 | Clinical v8 | `EpiEstim::estimate_R` Epi Curve + `Rt` | `epi_curve_rt` | `X` (Date), `Y` (Daily Cases) |
+| 79 | Analytics v8 | `GGally::ggpairs` SPLOM Matrix | `splom_pairs` | `X` (Variable), `Y` (Value), `Color` (Group), `Y2`/`Label` (Obs ID) |
+| 80 | Eng v8 | `control::bode` / `nyquist` | `bode_nyquist_freq` | `X` (Freq rad/s), `Y` (Mag dB), `Y2` (Phase °), `Color` (Loop) |
 
 Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_TO_GGBI_MIGRATION_GUIDE.md).
 
@@ -137,7 +147,7 @@ Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_T
 
 ## 5-Step Install in Power BI Desktop
 
-1. Download `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.7.0.1.0.pbiviz` from the [v7.0.1 Release](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v7.0.1).
+1. Download `ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF.8.0.1.0.pbiviz` from the [v8.0.1 Release](https://github.com/lauyeehow1986-hub/ggbi/releases/tag/v8.0.1).
 2. Open **Power BI Desktop**.
 3. In the **Visualizations** pane, select **`...`** → **Import a visual from a file** → confirm **Import**.
 4. Drag fields into `X`, `Y`, `Y2`, `Color`, `Size`, `Repel Label`, `Label Priority`, `Facet Row`, `Facet Column`, and `Tooltips`.
@@ -161,12 +171,13 @@ Full side-by-side R migration recipes live in [R_TO_GGBI_MIGRATION_GUIDE.md](R_T
 | `packages/ggbi-network/` | Network, Causal, TS, Policy & Geo v5/v6/v7: Louvain Force Graph, Causal DAG (Sugiyama), Marimekko, STL/ACF/PACF, Cohort Retention, 7 offline hex + 3×3 bivariate cartograms, and Calendar/Horizon/Pyramid |
 | `packages/ggbi-mlops/` | MLOps & Experimentation v6/v7: Confusion/Gain/Lift/KS, PDP & ICE/c-ICE, Data Drift (PSI & 2-sample KS), Sequential A/B (O'Brien-Fleming), and Taylor Skill Diagram |
 | `packages/ggbi-survey-econ/` | Survey & Econometrics v7: Likert Diverging Stacked Bar, Bump Rank Chart, Event Study / DiD (Wald pre-trend + ATT), Multi-Model Coef Plot (90%/95% CI), and MMM Hill Saturation Response Curves |
+| `packages/ggbi-esg-ops/` | ESG, Energy, HR & Supply Chain v8: variable-width MACC, Energy/Carbon Sankey balance (true useful efficiency), Load Duration & diurnal carpet, HR 9-Box talent grid, Pay-Equity compa-ratio OLS band, and ABC-XYZ Pareto × CV matrix |
 | `packages/ggbi-migrator/` | Enterprise Node CLI scanning `.pbip`/`PBIR` for retiring `scriptVisual`/`pythonVisual` and emitting schema-valid `visualContainer/2.0.0` `ggBI` migration patches |
-| `visuals/ggbi-studio/` | Power BI `IVisual` (API `v5.11`), all **70 preset renderers across 11 domains**, `Quick Preset Browser (70)`, `powerbi_theme` + dynamic `Data Colors`, `yScaleType`/`reverseY`/`showDataLabels`, `d3-brush` lasso, Hybrid SVG+Canvas2D, WCAG 2.2 AA table, 6 locales, Bookmarks, Visual Calculations, and `IVisualLicenseManager` |
+| `visuals/ggbi-studio/` | Power BI `IVisual` (API `v5.11`), all **80 preset renderers across 13 domains**, `Quick Preset Browser (80)` + bound `?` Field-Mapping Drawer, universal `formatPbiValue()`, `annotationsJson` callouts, DAX hex conditional colors, `powerbi_theme` + dynamic `Data Colors`, `yScaleType`/`reverseY`/`showDataLabels`, `d3-brush` lasso, Hybrid SVG+Canvas2D (10 renderers), WCAG 2.2 AA table, 6 locales, Bookmarks, Visual Calculations, and `IVisualLicenseManager` |
 | `scripts/export-certification-branch.mjs` | Exports a standalone single-visual `certification` snapshot (vendoring `@ggbi/*` under `src/vendor/`) ready for Microsoft Partner Center submission |
-| `mcp-server/` | Companion TypeScript MCP server (`ggbi-mcp` v4.0, `16` tools, `70` presets) for `ggrepel-ts` benchmarking, statistical oracle validation, capabilities scaffolding, certification auditing, and R migration analysis |
-| `gxp-csa-dossier/` | GxP / FDA CSA / EMA GCP Rev.1 Qualification Dossier and SHA-256 `TRACEABILITY_MANIFEST.json` generator (`119` files) |
-| `docs/` | Self-contained GitHub Pages showcase site + **85** curated live Power BI Desktop screenshots |
+| `mcp-server/` | Companion TypeScript MCP server (`ggbi-mcp` v4.0, `16` tools, `80` presets) for `ggrepel-ts` benchmarking, statistical oracle validation, capabilities scaffolding, certification auditing, and R migration analysis |
+| `gxp-csa-dossier/` | GxP / FDA CSA / EMA GCP Rev.1 Qualification Dossier and SHA-256 `TRACEABILITY_MANIFEST.json` generator (`132` files) |
+| `docs/` | Self-contained GitHub Pages showcase site + **99** curated live Power BI Desktop screenshots |
 
 ---
 
@@ -189,9 +200,10 @@ npx pbiviz package --certification-audit
 
 ---
 
-## Release History Highlights (`v2.0` → `v7.0.1`)
+## Release History Highlights (`v2.0` → `v8.0.1`)
 
-- **`v7.0.1` (Current — 70 Presets, 11 Domains, 74/74 Live Pages):** Option 1 (`v6.1`) Platform & UX Multiplier (`Quick Preset Browser (70)`, `powerbi_theme` + dynamic `Data Colors`, `log10`/`sqrt`/`reverseY`/data labels, legend highlight, dedup pill), `@ggbi/survey-econ` (Presets 61–65), 5 existing-domain upgrades (Presets 66–70), and 8 live polish fixes (incl. `ggrepel-ts` on `regression_diagnostics`).
+- **`v8.0.1` (Current — 80 Presets, 13 Domains, 14 Packages, 84/84 Live Pages):** `v7.1` Universal Depth & UX Sweep (`?` Field-Mapping Drawer, `annotationsJson` callouts, `formatPbiValue()`, DAX hex colors, `categorySort`, 10 Hybrid Canvas2D renderers), `@ggbi/esg-ops` (Presets 71–76), FDA eDISH / Epi Curve + `Rt` / SPLOM / Bode & Nyquist (Presets 77–80), and 8 live polish fixes (incl. `drawCustomReferenceLines` early-return fix & `y2Label` 1-click binding).
+- **`v7.0.1` (70 Presets, 11 Domains, 74/74 Live Pages):** Option 1 (`v6.1`) Platform & UX Multiplier (`Quick Preset Browser (70)`, `powerbi_theme` + dynamic `Data Colors`, `log10`/`sqrt`/`reverseY`/data labels, legend highlight, dedup pill), `@ggbi/survey-econ` (Presets 61–65), 5 existing-domain upgrades (Presets 66–70), and 8 live polish fixes (incl. `ggrepel-ts` on `regression_diagnostics`).
 - **`v6.0.1` (60 Presets, 9 Domains, 64/64 Live Pages):** Added `@ggbi/mlops`, Clinical/Finance/Ops/Omics/Policy v6 presets, `Axis & Reference Lines` card, 4 new offline hex grids (incl. EU-27 auto-detect), and 8 live polish fixes.
 - **`v5.0.1` (46 Presets, 49/49 Live Pages):** Added `@ggbi/finance`, `@ggbi/omics`, `@ggbi/reliability`, and `@ggbi/network` (Presets 27–46) plus 10 live polish fixes.
 - **`v4.0.0`–`v4.1.0` (26 Presets):** Regulated Clinical v4 (CIF/RMST, Calibration+DCA, 4PL/5PL), Quality v4 (Capability, Hotelling `T²`/MEWMA, Gage R&R), WCAG 2.2 AA, 6 locales, CDISC ADaM & ARD, GxP/CSA dossier, and AppSource hardening.
@@ -203,7 +215,7 @@ See [MIGRATION_AND_BENCHMARK_REPORT.md](MIGRATION_AND_BENCHMARK_REPORT.md), [ROA
 
 ## Reports & Documentation
 
-- [POWERBI_STRESS_TEST_REPORT.md](POWERBI_STRESS_TEST_REPORT.md) — 74-page live Power BI Desktop stress test covering all 70 presets, Option 1 UX, and live polish patches (`v1.1` → `v7.0.1`)
+- [POWERBI_STRESS_TEST_REPORT.md](POWERBI_STRESS_TEST_REPORT.md) — 84-page live Power BI Desktop stress test covering all 80 presets, `v7.1` UX, and live polish patches (`v1.1` → `v8.0.1`)
 - [CERTIFICATION_REPORT.md](CERTIFICATION_REPORT.md) — Microsoft certification audit gates, `npm audit`, and `pbiviz --certification-audit` status
 - [R_TO_GGBI_MIGRATION_GUIDE.md](R_TO_GGBI_MIGRATION_GUIDE.md) — 5 R/`ggplot2` script migrations with exact Power BI drag-and-drop field mappings
 - [ARCHITECTURE_PLAN.md](ARCHITECTURE_PLAN.md) — Full architecture specification for the Grammar IR, `ggrepel-ts` physics, and 10 geoms

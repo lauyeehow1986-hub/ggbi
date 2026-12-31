@@ -8,6 +8,7 @@ import {
   buildNumericTicks,
   buildRowTooltip,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -20,7 +21,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderBlandAltman<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const palette = getStatusPalette(theme, highContrast);
 
   const validPairs = rows
@@ -67,8 +68,8 @@ export function renderBlandAltman<TSelectionId>(
   const yScale = createLinearScale(extentOf(allY, 0.1), [panelRect.y + panelRect.height, panelRect.y]);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
-    xTicks: buildNumericTicks(xScale, panelRect.width),
-    yTicks: buildNumericTicks(yScale, panelRect.height),
+    xTicks: buildNumericTicks(xScale, panelRect.width, 2, columnFormats?.x),
+    yTicks: buildNumericTicks(yScale, panelRect.height, 2, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? `Mean of ${columnLabels.y ?? "A"} & ${columnLabels.y2 ?? "B"}` : undefined,
     yTitle: ctx.panelCount === 1 ? `Diff (${columnLabels.y ?? "A"} − ${columnLabels.y2 ?? "B"})` : undefined
   });
@@ -204,6 +205,15 @@ export function renderBlandAltman<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
+
   // Add lightweight obstacle beads along horizontal Bias and LoA lines
   if (panelRect.width >= 60) {
     const beadCount = Math.min(36, Math.max(2, Math.floor(panelRect.width / 32)));
@@ -241,7 +251,7 @@ function renderDumbbellSlopegraph<TSelectionId>(
   validPairs: Array<{ row: GGDataRow<TSelectionId>; y1: number; y2: number }>,
   palette: { ok: string; warning: string; alarm: string; accent: string; secondary: string }
 ): PanelRenderResult {
-  const { panelGroup, panelRect, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
 
   const categories = Array.from(
     new Set(validPairs.map((p) => (p.row.x !== null && p.row.x !== undefined ? String(p.row.x) : `Item ${p.row.rowIndex + 1}`)))
@@ -252,7 +262,7 @@ function renderDumbbellSlopegraph<TSelectionId>(
   const xScale = createLinearScale(extentOf(allVals, 0.12), [panelRect.x, panelRect.x + panelRect.width]);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
-    xTicks: buildNumericTicks(xScale, panelRect.width),
+    xTicks: buildNumericTicks(xScale, panelRect.width, 2, columnFormats?.y),
     yTicks: categories.map((c) => ({ pos: yBand.center(c), label: c })),
     xTitle: ctx.panelCount === 1 ? `${columnLabels.y ?? "A"} → ${columnLabels.y2 ?? "B"}` : undefined,
     showYGrid: false
@@ -333,6 +343,15 @@ function renderDumbbellSlopegraph<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v) },
+    highContrast
+  );
 
   const visibleLabelCount = renderRepelLabels(
     panelGroup,

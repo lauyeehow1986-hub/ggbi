@@ -13,8 +13,10 @@ import {
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   extentOf,
   formatNum,
@@ -217,7 +219,7 @@ export function renderYieldCurveNss<TSelectionId>(
       0.18
     );
     const [yMin, yMax] = extentOf([0, ...spreads.map((s) => s.value)], 0.25);
-    const yScale = createLinearScale([yMin, yMax], [panelRect.y + panelRect.height, panelRect.y + 24]);
+    const yScale = createStyledYScale([yMin, yMax], panelRect.y + panelRect.height, panelRect.y + 24, spec.styling);
 
     drawAxesAndGrid(panelGroup, panelRect, theme, {
       xTicks: spreads.map((s) => ({ pos: xBand.center(s.label), label: s.label })),
@@ -315,6 +317,14 @@ export function renderYieldCurveNss<TSelectionId>(
     }
 
     panelGroup.appendChild(clipped);
+    drawCustomReferenceLines(
+      panelGroup,
+      panelRect,
+      theme,
+      spec.styling,
+      { yScale: (v) => yScale.scale(v) },
+      highContrast
+    );
     drawStatusBadges();
     return { renderMode: "svg", markCount, visibleLabelCount };
   }
@@ -336,7 +346,7 @@ export function renderYieldCurveNss<TSelectionId>(
     [Math.max(0, xDomain[0]), Math.max(0.1, xDomain[1])],
     [panelRect.x, panelRect.x + panelRect.width]
   );
-  const yScale = createLinearScale(yDomain, [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale(yDomain, panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   const xTicks = buildNumericTicks(xScale, panelRect.width).map((t) => ({
     pos: t.pos,
@@ -395,6 +405,7 @@ export function renderYieldCurveNss<TSelectionId>(
 
   // Residual stems + observed dots
   const dotColor = hc ? (highContrast?.hyperlink ?? highContrast?.foreground ?? status.alarm) : status.warning;
+  const dataLabelItems: Array<{ x: number; y: number; value: string; offsetY?: number }> = [];
   let markCount = 0;
 
   for (let i = 0; i < result.observed.length; i++) {
@@ -404,6 +415,7 @@ export function renderYieldCurveNss<TSelectionId>(
     const pyObs = yScale.scale(obs.observed);
     const pyFit = yScale.scale(obs.fitted);
     if (!Number.isFinite(px) || !Number.isFinite(pyObs)) continue;
+    dataLabelItems.push({ x: px, y: pyObs, value: formatYield(obs.observed), offsetY: -8 });
 
     if (Number.isFinite(pyFit) && Math.abs(pyObs - pyFit) > 1.5) {
       clipped.appendChild(
@@ -454,6 +466,14 @@ export function renderYieldCurveNss<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+  const labelDrawn = drawValueDataLabels(
+    panelGroup,
+    dataLabelItems,
+    panelRect,
+    theme,
+    spec.styling,
+    highContrast
+  );
   drawCustomReferenceLines(
     panelGroup,
     panelRect,
@@ -467,5 +487,5 @@ export function renderYieldCurveNss<TSelectionId>(
   );
   drawStatusBadges();
 
-  return { renderMode: "svg", markCount, visibleLabelCount: 2 };
+  return { renderMode: "svg", markCount, visibleLabelCount: 2 + labelDrawn };
 }

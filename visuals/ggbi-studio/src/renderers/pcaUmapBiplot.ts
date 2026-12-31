@@ -1,12 +1,19 @@
 import { computePcaBiplot, computeSeededUmap } from "@ggbi/analytics";
 import { createLinearScale } from "@ggbi/core";
 import { attachBrushLasso } from "./brushLasso";
+import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildColorScaleFn,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -213,20 +220,23 @@ export function renderPcaUmapBiplot<TSelectionId>(
     );
   }
 
-  // Sample points
+  // Sample points (Hybrid Canvas2D when exceeding canvasThreshold)
   const marksGroup = elSvg("g", { class: "ggbi-marks", "clip-path": `url(#${clipId})` });
   const r = panelRect.width < 260 ? 3.5 : 4.5;
-  for (const item of pxSamples) {
-    const stroke = isHC ? (highContrast?.background ?? "#000") : theme.panelBackground;
-    const shapeEl = createShapeElement(item.shape, item.px, item.py, r, {
-      class: "ggbi-proj-point",
+  const stroke = isHC ? (highContrast?.background ?? "#000") : theme.panelBackground;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const c2d = pxSamples.length > ctx.canvasThreshold ? ctx.ensureCanvas(pxSamples.length) : null;
+
+  if (c2d) {
+    renderMode = "hybrid_canvas";
+    const canvasItems: CanvasPointItem<TSelectionId>[] = pxSamples.map((item) => ({
+      x: item.px,
+      y: item.py,
+      r: Math.max(1.8, r * 0.78),
       fill: item.fill,
       stroke,
-      "stroke-width": isHC ? 1.2 : 0.8
-    });
-    attachMarkInteractivity(shapeEl, {
+      opacity: 0.78,
       rowIndex: item.rowIndex,
-      ariaLabel: `${item.sample.label} (${item.sample.group}): ${formatNum(item.sample.pc1, 2)}, ${formatNum(item.sample.pc2, 2)}`,
       selectionId: item.sample.selectionId,
       tooltip: {
         selectionId: item.sample.selectionId,
@@ -236,15 +246,54 @@ export function renderPcaUmapBiplot<TSelectionId>(
           { displayName: method === "umap" ? "UMAP 1" : "PC1", value: formatNum(item.sample.pc1, 3) },
           { displayName: method === "umap" ? "UMAP 2" : "PC2", value: formatNum(item.sample.pc2, 3) }
         ]
-      },
-      callbacks,
-      theme,
-      highContrast,
-      baseOpacity: 0.9
-    });
-    marksGroup.appendChild(shapeEl);
+      }
+    }));
+    c2d.save();
+    c2d.beginPath();
+    c2d.rect(panelRect.x, panelRect.y, panelRect.width, panelRect.height);
+    c2d.clip();
+    drawCanvasPoints(c2d, canvasItems);
+    c2d.restore();
+    attachCanvasPointHitOverlay(marksGroup, panelRect, canvasItems, callbacks);
+  } else {
+    for (const item of pxSamples) {
+      const shapeEl = createShapeElement(item.shape, item.px, item.py, r, {
+        class: "ggbi-proj-point",
+        fill: item.fill,
+        stroke,
+        "stroke-width": isHC ? 1.2 : 0.8
+      });
+      attachMarkInteractivity(shapeEl, {
+        rowIndex: item.rowIndex,
+        ariaLabel: `${item.sample.label} (${item.sample.group}): ${formatNum(item.sample.pc1, 2)}, ${formatNum(item.sample.pc2, 2)}`,
+        selectionId: item.sample.selectionId,
+        tooltip: {
+          selectionId: item.sample.selectionId,
+          items: [
+            { displayName: "Sample", value: item.sample.label },
+            { displayName: "Group", value: item.sample.group },
+            { displayName: method === "umap" ? "UMAP 1" : "PC1", value: formatNum(item.sample.pc1, 3) },
+            { displayName: method === "umap" ? "UMAP 2" : "PC2", value: formatNum(item.sample.pc2, 3) }
+          ]
+        },
+        callbacks,
+        theme,
+        highContrast,
+        baseOpacity: 0.9
+      });
+      marksGroup.appendChild(shapeEl);
+    }
   }
   panelGroup.appendChild(marksGroup);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
 
   // PCA loading arrows + ggrepel-ts labels
   let visibleLabelCount = 0;
@@ -327,7 +376,7 @@ export function renderPcaUmapBiplot<TSelectionId>(
 
   // Compact group legend (color + shape) inside semi-opaque pill so ellipses never bleed through
   if (groupNames.length > 1 && groupNames.length <= 6 && panelRect.width >= 300) {
-    const legG = elSvg("g", { class: "ggbi-proj-legend", "pointer-events": "none" });
+    const legG = elSvg("g", { class: "ggbi-proj-legend" });
     const entries: Array<{ name: string; txt: string; fill: string; shape: ShapeKind; width: number }> = [];
     let totalW = 10;
     for (const g of groupNames) {
@@ -357,14 +406,15 @@ export function renderPcaUmapBiplot<TSelectionId>(
       let lx = panelRect.x + 15;
       const ly = panelRect.y + 16;
       for (const e of entries) {
-        legG.appendChild(
+        const itemG = elSvg("g", { class: "ggbi-legend-item" });
+        itemG.appendChild(
           createShapeElement(e.shape, lx, ly - 3, 4, {
             fill: e.fill,
             stroke: theme.panelBackground,
             "stroke-width": 0.6
           })
         );
-        legG.appendChild(
+        itemG.appendChild(
           elSvg(
             "text",
             {
@@ -377,6 +427,11 @@ export function renderPcaUmapBiplot<TSelectionId>(
             e.txt
           )
         );
+        const matchingIds = proj.samples
+          .filter((s) => s.group === e.name)
+          .map((s) => s.selectionId);
+        attachLegendSelection(itemG, e.name, matchingIds, callbacks);
+        legG.appendChild(itemG);
         lx += e.width;
       }
       panelGroup.appendChild(legG);
@@ -384,7 +439,7 @@ export function renderPcaUmapBiplot<TSelectionId>(
   }
 
   return {
-    renderMode: "svg",
+    renderMode,
     markCount: pxSamples.length,
     visibleLabelCount
   };

@@ -15,11 +15,13 @@ import {
   buildNumericTicks,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   formatNum,
   formatPValue,
   getStatusPalette,
   safeNum,
+  sortCategoryEntries,
   truncateLabel,
   type AxisTick
 } from "./svgHelpers";
@@ -182,7 +184,11 @@ export function renderDriftPsiMonitor<TSelectionId>(
       );
     }
 
-    const orderedFeatures = summary.map((s) => s.feature);
+    const orderedSummary =
+      spec.styling?.categorySort && spec.styling.categorySort !== "data"
+        ? sortCategoryEntries(summary, (s) => s.feature, (s) => s.psi, spec.styling.categorySort)
+        : summary;
+    const orderedFeatures = orderedSummary.map((s) => s.feature);
     const maxFeatChars = orderedFeatures.reduce((acc, f) => Math.max(acc, f.length), 6);
     const desiredLeftMargin = isCompact
       ? safeRect.x
@@ -266,8 +272,9 @@ export function renderDriftPsiMonitor<TSelectionId>(
     }
 
     const fallbackRow = rows[0];
-    for (let i = 0; i < summary.length; i++) {
-      const item = summary[i];
+    const barDataLabels: Array<{ x: number; y: number; value: number }> = [];
+    for (let i = 0; i < orderedSummary.length; i++) {
+      const item = orderedSummary[i];
       const by = safeNum(yScale.scale(item.feature));
       const bx0 = safeNum(xScale.scale(0));
       const bx1 = safeNum(xScale.scale(item.psi));
@@ -275,6 +282,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
       const fill = statusColor(item.status, palette);
       const glyph = statusGlyph(item.status);
       const repRow = featureRepRow.get(item.feature) ?? fallbackRow;
+      barDataLabels.push({ x: bx1, y: by + bh * 0.5, value: item.psi });
 
       const bar = elSvg("rect", {
         class: `ggbi-drift-bar ggbi-drift-${item.status}`,
@@ -337,6 +345,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
 
     panelGroup.appendChild(clipped);
 
+    drawValueDataLabels(panelGroup, barDataLabels, barRect, theme, spec.styling, highContrast);
     drawCustomReferenceLines(
       panelGroup,
       barRect,
@@ -465,6 +474,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
   const curColor = statusColor(res.status, palette);
   const repRow = featureRepRow.get(featureName) ?? rows[0];
   let markCount = 0;
+  const densityLabels: Array<{ x: number; y: number; value: string }> = [];
 
   for (let i = 0; i < res.bins.length; i++) {
     const b = res.bins[i];
@@ -475,6 +485,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
     const curPct100 = b.curPct * 100;
     const refY = safeNum(yScale.scale(refPct100));
     const curY = safeNum(yScale.scale(curPct100));
+    densityLabels.push({ x: bx + bw * 0.5, y: curY, value: `${formatNum(curPct100, 1)}%` });
 
     const refBar = elSvg("rect", {
       class: "ggbi-drift-ref-bar",
@@ -541,6 +552,7 @@ export function renderDriftPsiMonitor<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  drawValueDataLabels(panelGroup, densityLabels, safeRect, theme, spec.styling, highContrast);
   drawCustomReferenceLines(
     panelGroup,
     safeRect,

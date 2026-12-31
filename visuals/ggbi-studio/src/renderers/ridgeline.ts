@@ -5,9 +5,11 @@ import {
   buildNumericTicks,
   buildRowTooltip,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   safeNum,
+  sortCategoryEntries,
   toNumericX
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -15,7 +17,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderRidgeline<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
 
   const grouped = new Map<string, GGDataRow<TSelectionId>[]>();
   const allVals: number[] = [];
@@ -35,7 +37,20 @@ export function renderRidgeline<TSelectionId>(
     allVals.push(val);
   }
 
-  const groups = Array.from(grouped.keys());
+  const groups = sortCategoryEntries(
+    Array.from(grouped.keys()),
+    (g) => g,
+    (g) => {
+      const list = grouped.get(g) ?? [];
+      if (list.length === 0) return 0;
+      let sum = 0;
+      for (const r of list) {
+        sum += typeof r.y === "number" && Number.isFinite(r.y) ? r.y : 0;
+      }
+      return sum / list.length;
+    },
+    spec.styling?.categorySort
+  );
   if (groups.length === 0 || allVals.length === 0) {
     drawAxesAndGrid(panelGroup, panelRect, theme, {
       xTitle: columnLabels.y ?? "Value",
@@ -51,7 +66,7 @@ export function renderRidgeline<TSelectionId>(
   const bandScale = createBandScale(groups, [panelRect.y + topHeadroom, panelRect.y + panelRect.height - 2], 0.08, 0.04);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
-    xTicks: buildNumericTicks(xScale, panelRect.width),
+    xTicks: buildNumericTicks(xScale, panelRect.width, 2, columnFormats?.x),
     yTicks: groups.map((g) => ({ pos: bandScale.scale(g) + bandScale.bandwidth(), label: g })),
     xTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Value") : undefined,
     yTitle: undefined,
@@ -172,5 +187,13 @@ export function renderRidgeline<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v) },
+    highContrast
+  );
   return { renderMode: "svg", markCount, visibleLabelCount: 0 };
 }

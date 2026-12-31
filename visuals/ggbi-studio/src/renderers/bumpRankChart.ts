@@ -1,8 +1,11 @@
 import { createLinearScale } from "@ggbi/core";
 import { computeBumpRankings, type BumpInputRow } from "@ggbi/survey-econ";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   formatNum,
   getHighContrastSeriesColor,
@@ -90,6 +93,7 @@ export function renderBumpRankChart<TSelectionId>(
   let marks = 0;
   let labels = 0;
   const totalSeries = res.series.length;
+  const dataLabelItems: Array<{ x: number; y: number; value: number }> = [];
 
   res.series.forEach((s, idx) => {
     const color = highContrast?.isHighContrast
@@ -162,30 +166,44 @@ export function renderBumpRankChart<TSelectionId>(
         baseOpacity: 1
       });
       panelGroup.appendChild(circle);
+      dataLabelItems.push({ x: c.x, y: c.y, value: c.pt.value });
       marks++;
     });
 
     if (!isCompact) {
       const last = coords[coords.length - 1];
       const deltaStr = s.rankDelta > 0 ? ` ▲${s.rankDelta}` : s.rankDelta < 0 ? ` ▼${Math.abs(s.rankDelta)}` : "";
-      panelGroup.appendChild(
-        elSvg(
-          "text",
-          {
-            class: "ggbi-bump-label",
-            x: safeNum(last.x + 10),
-            y: safeNum(last.y + 3.5),
-            fill: theme.textPrimary,
-            "font-family": theme.fontFamily,
-            "font-size": 10.5,
-            "font-weight": "600"
-          },
-          `${truncateLabel(s.entity, 14)}${deltaStr}`
-        )
+      const labelEl = elSvg(
+        "text",
+        {
+          class: "ggbi-bump-label",
+          x: safeNum(last.x + 10),
+          y: safeNum(last.y + 3.5),
+          fill: theme.textPrimary,
+          "font-family": theme.fontFamily,
+          "font-size": 10.5,
+          "font-weight": "600"
+        },
+        `${truncateLabel(s.entity, 14)}${deltaStr}`
       );
+      const matchingIds = rows
+        .filter((r) => String(r.color ?? r.label ?? "").trim() === s.entity)
+        .map((r) => r.selectionId);
+      attachLegendSelection(labelEl, s.entity, matchingIds, callbacks);
+      panelGroup.appendChild(labelEl);
       labels++;
     }
   });
+
+  drawValueDataLabels(panelGroup, dataLabelItems, plotRect, theme, spec.styling, highContrast);
+  drawCustomReferenceLines(
+    panelGroup,
+    plotRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
 
   return { renderMode: "svg", markCount: marks, visibleLabelCount: labels };
 }

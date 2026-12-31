@@ -12,6 +12,7 @@ import {
   formatPValue,
   getStatusPalette,
   safeNum,
+  sortCategoryEntries,
   truncateLabel
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -19,7 +20,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderForestPlot<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, theme, columnLabels, highContrast, callbacks } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks } = ctx;
 
   const valid: Array<{ row: GGDataRow<TSelectionId>; input: ForestStudyInput }> = [];
   for (const row of rows) {
@@ -49,8 +50,19 @@ export function renderForestPlot<TSelectionId>(
     return { renderMode: "svg", markCount: 0, visibleLabelCount: 0 };
   }
 
-  // Upgrade lexicographically sorted numbered labels (e.g. Study 1, Study 10, Study 2) to natural order
-  if (valid.length >= 2) {
+  // Explicit user category sort takes precedence; otherwise upgrade lex-sorted labels to natural order
+  if (spec.styling?.categorySort && spec.styling.categorySort !== "data") {
+    const sorted = sortCategoryEntries(
+      valid,
+      (v) => v.input.label ?? "",
+      (v) => v.input.effect,
+      spec.styling.categorySort
+    );
+    valid.length = 0;
+    for (const item of sorted) {
+      valid.push(item);
+    }
+  } else if (valid.length >= 2) {
     let isLexSorted = true;
     let differsFromNatural = false;
     for (let i = 1; i < valid.length; i++) {

@@ -17,8 +17,10 @@ import {
   buildLinePath,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   extentOf,
   formatNum,
@@ -223,11 +225,11 @@ function renderVpcMode<TSelectionId>(
   const yDomain: [number, number] = [rawYDomain[0], rawYDomain[1] + (rawYDomain[1] - rawYDomain[0]) * 0.1];
 
   const xScale = createLinearScale(xDomain, [plotRect.x, plotRect.x + plotRect.width]);
-  const yScale = createLinearScale(yDomain, [plotRect.y + plotRect.height, plotRect.y]);
+  const yScale = createStyledYScale(yDomain, plotRect.y + plotRect.height, plotRect.y, spec.styling);
 
   drawAxesAndGrid(panelGroup, plotRect, theme, {
     xTicks: buildNumericTicks(xScale, plotRect.width, 1),
-    yTicks: buildNumericTicks(yScale, plotRect.height, 2),
+    yTicks: buildNumericTicks(yScale, plotRect.height, 2, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Time") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Observed / Simulated") : undefined
   });
@@ -386,6 +388,19 @@ function renderVpcMode<TSelectionId>(
 
   panelGroup.appendChild(marksGroup);
 
+  drawValueDataLabels(
+    panelGroup,
+    vpc.bins.map((b) => ({
+      x: safeNum(xScale.scale(b.time)),
+      y: safeNum(yScale.scale(b.obsP50)),
+      value: b.obsP50
+    })),
+    plotRect,
+    theme,
+    spec.styling,
+    highContrast
+  );
+
   // Summary badge: Cmax / Tmax / AUC
   const primary = vpc.groups[0];
   if (primary) {
@@ -539,11 +554,11 @@ function renderSpiderMode<TSelectionId>(
   const yDomain: [number, number] = [rawYDomain[0], rawYDomain[1] + (rawYDomain[1] - rawYDomain[0]) * 0.1];
 
   const xScale = createLinearScale(xDomain, [plotRect.x, plotRect.x + plotRect.width]);
-  const yScale = createLinearScale(yDomain, [plotRect.y + plotRect.height, plotRect.y]);
+  const yScale = createStyledYScale(yDomain, plotRect.y + plotRect.height, plotRect.y, spec.styling);
 
   drawAxesAndGrid(panelGroup, plotRect, theme, {
     xTicks: buildNumericTicks(xScale, plotRect.width, 1),
-    yTicks: buildNumericTicks(yScale, plotRect.height, 0),
+    yTicks: buildNumericTicks(yScale, plotRect.height, 0, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Time") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "% Change from Baseline") : undefined
   });
@@ -714,6 +729,24 @@ function renderSpiderMode<TSelectionId>(
   }
 
   panelGroup.appendChild(marksGroup);
+
+  drawValueDataLabels(
+    panelGroup,
+    spider.trajectories
+      .filter((t) => t.points.length > 0)
+      .map((t) => {
+        const last = t.points[t.points.length - 1];
+        return {
+          x: safeNum(xScale.scale(last.time)),
+          y: safeNum(yScale.scale(last.pctChange)),
+          value: `${formatNum(last.pctChange, 0)}%`
+        };
+      }),
+    plotRect,
+    theme,
+    spec.styling,
+    highContrast
+  );
 
   // ORR% & PD% badge
   const summaryText = `n=${spider.summary.nSubjects} | ORR: ${formatNum(spider.summary.orrPct, 1)}% | PD: ${formatNum(spider.summary.pdPct, 1)}%`;

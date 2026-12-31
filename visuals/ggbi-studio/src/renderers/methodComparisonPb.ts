@@ -1,11 +1,14 @@
 import { computeMethodComparison } from "@ggbi/clinical";
 import { createLinearScale } from "@ggbi/core";
+import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
   attachMarkInteractivity,
   buildAreaPath,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -58,7 +61,7 @@ export function renderMethodComparisonPb<TSelectionId>(
   const allVals = [...valid.map((d) => d.x), ...valid.map((d) => d.y)];
   const [domMin, domMax] = extentOf(allVals, 0.08);
   const xScale = createLinearScale([domMin, domMax], [panelRect.x, panelRect.x + panelRect.width]);
-  const yScale = createLinearScale([domMin, domMax], [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale([domMin, domMax], panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks: buildNumericTicks(xScale, panelRect.width, 2),
@@ -118,11 +121,14 @@ export function renderMethodComparisonPb<TSelectionId>(
     })
   );
 
+  const labelRequests: RepelTextRequest[] = [];
   valid.forEach((d, idx) => {
+    const px = safeNum(xScale.scale(d.x));
+    const py = safeNum(yScale.scale(d.y));
     const circle = elSvg("circle", {
       class: "ggbi-pb-point",
-      cx: safeNum(xScale.scale(d.x)),
-      cy: safeNum(yScale.scale(d.y)),
+      cx: px,
+      cy: py,
       r: 4,
       fill: highContrast?.isHighContrast ? highContrast.foreground : "#009E73",
       stroke: theme.panelBackground,
@@ -139,9 +145,52 @@ export function renderMethodComparisonPb<TSelectionId>(
       baseOpacity: 0.88
     });
     clipped.appendChild(circle);
+
+    if (d.row.label !== null && d.row.label !== undefined && String(d.row.label).trim() !== "") {
+      const residual = Math.abs(d.y - (fit.slope * d.x + fit.intercept));
+      labelRequests.push({
+        id: `pb-${d.row.rowIndex ?? idx}`,
+        text: String(d.row.label),
+        anchorX: px,
+        anchorY: py,
+        pointRadius: 5,
+        priority: residual,
+        color: theme.textPrimary
+      });
+    }
   });
 
   panelGroup.appendChild(clipped);
+
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    {
+      xScale: (v) => xScale.scale(v),
+      yScale: (v) => yScale.scale(v)
+    },
+    highContrast
+  );
+
+  let visibleLabelCount = 0;
+  if (labelRequests.length > 0 && panelRect.width >= 160 && panelRect.height >= 100) {
+    visibleLabelCount = renderRepelLabels(
+      panelGroup,
+      labelRequests,
+      {
+        left: panelRect.x + 4,
+        top: panelRect.y + 4,
+        right: panelRect.x + panelRect.width - 4,
+        bottom: panelRect.y + panelRect.height - 4
+      },
+      spec,
+      theme,
+      [],
+      { maxLabels: 25 }
+    );
+  }
 
   // Equation, CIs & bias summary card
   if (panelRect.width >= 260) {
@@ -175,5 +224,5 @@ export function renderMethodComparisonPb<TSelectionId>(
     panelGroup.appendChild(badge);
   }
 
-  return { renderMode: "svg", markCount: valid.length, visibleLabelCount: 0 };
+  return { renderMode: "svg", markCount: valid.length, visibleLabelCount };
 }

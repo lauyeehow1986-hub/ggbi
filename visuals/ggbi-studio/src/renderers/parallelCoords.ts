@@ -91,18 +91,24 @@ export function renderParallelCoords<TSelectionId>(
     panelGroup.appendChild(leg);
   }
 
-  // Hybrid Canvas2D fallback when observation count exceeds threshold
-  const useCanvas = rows.length > ctx.canvasThreshold;
+  // Hybrid Canvas2D fallback when observation point count exceeds threshold
+  const totalPts = res.lines.reduce((acc, l) => acc + l.normalizedValues.length, 0);
+  const useCanvas = totalPts > ctx.canvasThreshold || rows.length > ctx.canvasThreshold;
   let renderMode: "svg" | "hybrid_canvas" = "svg";
   const clipped = elSvg("g", { class: "ggbi-pcoord-lines", "clip-path": `url(#${clipId})` });
 
+  let drewCanvas = false;
   if (useCanvas) {
-    renderMode = "hybrid_canvas";
-    const c2d = ctx.ensureCanvas(res.lines.length);
+    const c2d = ctx.ensureCanvas(totalPts);
     if (c2d) {
+      drewCanvas = true;
+      renderMode = "hybrid_canvas";
       c2d.save();
+      c2d.beginPath();
+      c2d.rect(plotRect.x, plotRect.y, plotRect.width, plotRect.height);
+      c2d.clip();
       c2d.lineWidth = 1;
-      c2d.globalAlpha = 0.28;
+      c2d.globalAlpha = highContrast?.isHighContrast ? 0.5 : 0.28;
       res.lines.forEach((line) => {
         const gIdx = res.groups.indexOf(line.group);
         c2d.strokeStyle = highContrast?.isHighContrast
@@ -125,7 +131,8 @@ export function renderParallelCoords<TSelectionId>(
       });
       c2d.restore();
     }
-  } else {
+  }
+  if (!drewCanvas) {
     const lineOpacity = res.lines.length > 80 ? 0.28 : 0.48;
     res.lines.forEach((line, lIdx) => {
       const gIdx = res.groups.indexOf(line.group);

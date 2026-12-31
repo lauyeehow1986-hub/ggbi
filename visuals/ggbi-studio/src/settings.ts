@@ -4,6 +4,7 @@ import {
   DEFAULT_GG_ANALYTICS_CONFIG,
   DEFAULT_GG_CLINICAL_CONFIG,
   DEFAULT_GG_CLINICAL_V4_CONFIG,
+  DEFAULT_GG_ESG_OPS_V8_CONFIG,
   DEFAULT_GG_FINANCE_V5_CONFIG,
   DEFAULT_GG_MLOPS_V6_CONFIG,
   DEFAULT_GG_NETWORK_V5_CONFIG,
@@ -15,8 +16,10 @@ import {
   DEFAULT_GG_STYLING_CONFIG,
   DEFAULT_GG_SURVEY_ECON_V7_CONFIG,
   type GGAnalyticsConfig,
+  type GGCategorySort,
   type GGClinicalConfig,
   type GGClinicalV4Config,
+  type GGEsgOpsV8Config,
   type GGFacetConfig,
   type GGFinanceV5Config,
   type GGLegendPosition,
@@ -116,7 +119,26 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "method_comparison_pb",
   "bivariate_hex_map",
   "taylor_diagram",
-  "regression_diagnostics"
+  "regression_diagnostics",
+  "macc_abatement",
+  "energy_sankey_balance",
+  "load_duration_carpet",
+  "hr_nine_box",
+  "pay_equity_band",
+  "abc_xyz_matrix",
+  "edish_hys_law",
+  "epi_curve_rt",
+  "splom_pairs",
+  "bode_nyquist_freq"
+]);
+
+const VALID_LOAD_MODES: ReadonlySet<GGEsgOpsV8Config["loadMode"]> = new Set([
+  "carpet",
+  "duration"
+]);
+const VALID_FREQ_MODES: ReadonlySet<GGEsgOpsV8Config["freqMode"]> = new Set([
+  "bode",
+  "nyquist"
 ]);
 
 const VALID_PB_METHODS: ReadonlySet<GGSurveyEconV7Config["pbMethod"]> = new Set([
@@ -163,6 +185,14 @@ const VALID_Y_SCALE_TYPES: ReadonlySet<GGYScaleType> = new Set<GGYScaleType>([
   "linear",
   "log10",
   "sqrt"
+]);
+
+const VALID_CATEGORY_SORTS: ReadonlySet<GGCategorySort> = new Set<GGCategorySort>([
+  "data",
+  "alpha_asc",
+  "alpha_desc",
+  "value_desc",
+  "value_asc"
 ]);
 
 const VALID_PKPD_MODES: ReadonlySet<NonNullable<GGClinicalV4Config["pkpdMode"]>> = new Set([
@@ -433,7 +463,17 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "method_comparison_pb", displayName: "67. [Clinical v7] Passing-Bablok & Deming" },
       { value: "bivariate_hex_map", displayName: "68. [Geo v7] Bivariate Hex-Tile Cartogram (3x3)" },
       { value: "taylor_diagram", displayName: "69. [MLOps v7] Taylor Diagram (Model Skill)" },
-      { value: "regression_diagnostics", displayName: "70. [Stats v7] Regression Diagnostics 4-Pack" }
+      { value: "regression_diagnostics", displayName: "70. [Stats v7] Regression Diagnostics 4-Pack" },
+      { value: "macc_abatement", displayName: "71. [ESG v8] Marginal Abatement Cost Curve (MACC)" },
+      { value: "energy_sankey_balance", displayName: "72. [ESG v8] Multi-Level Energy / Carbon Sankey" },
+      { value: "load_duration_carpet", displayName: "73. [ESG v8] Load Duration & Diurnal Carpet" },
+      { value: "hr_nine_box", displayName: "74. [HR v8] 9-Box Talent Grid (Perf × Potential)" },
+      { value: "pay_equity_band", displayName: "75. [HR v8] Pay-Equity & Compa-Ratio Band" },
+      { value: "abc_xyz_matrix", displayName: "76. [Supply Chain v8] ABC-XYZ Inventory Matrix" },
+      { value: "edish_hys_law", displayName: "77. [Clinical v8] FDA eDISH / Hy's Law (DILI)" },
+      { value: "epi_curve_rt", displayName: "78. [Clinical v8] Epi Curve + Instantaneous Rt" },
+      { value: "splom_pairs", displayName: "79. [Analytics v8] Scatterplot Matrix (SPLOM)" },
+      { value: "bode_nyquist_freq", displayName: "80. [Engineering v8] Bode & Nyquist Response" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -1459,6 +1499,24 @@ export class AxisStylingCard extends FormattingSettingsCard {
     displayName: "Show Data Labels",
     value: DEFAULT_GG_STYLING_CONFIG.showDataLabels ?? false
   });
+  categorySort = new formattingSettings.ItemDropdown({
+    name: "categorySort",
+    displayName: "Category Sort Order",
+    items: [
+      { value: "data", displayName: "Data Order" },
+      { value: "alpha_asc", displayName: "Label A → Z" },
+      { value: "alpha_desc", displayName: "Label Z → A" },
+      { value: "value_desc", displayName: "Value Descending" },
+      { value: "value_asc", displayName: "Value Ascending" }
+    ],
+    value: { value: "data", displayName: "Data Order" }
+  });
+  annotationsJson = new formattingSettings.TextInput({
+    name: "annotationsJson",
+    displayName: "Callout Annotations JSON",
+    placeholder: "[{\"x\":0,\"y\":0,\"text\":\"Note\"}]",
+    value: DEFAULT_GG_STYLING_CONFIG.annotationsJson ?? ""
+  });
 
   name = "axisStyling";
   displayName = "Axis & Reference Lines";
@@ -1470,10 +1528,12 @@ export class AxisStylingCard extends FormattingSettingsCard {
     this.yScaleType,
     this.reverseY,
     this.showDataLabels,
+    this.categorySort,
     this.refLineY,
     this.refLineYLabel,
     this.refLineX,
     this.refLineXLabel,
+    this.annotationsJson,
     this.fontScale,
     this.legendPosition
   ];
@@ -1581,6 +1641,46 @@ export class SurveyEconV7ConfigCard extends FormattingSettingsCard {
   ];
 }
 
+export class EsgOpsV8ConfigCard extends FormattingSettingsCard {
+  carbonPrice = new formattingSettings.NumUpDown({
+    name: "carbonPrice",
+    displayName: "Carbon Price ($/tCO₂e)",
+    value: DEFAULT_GG_ESG_OPS_V8_CONFIG.carbonPrice
+  });
+  loadMode = new formattingSettings.ItemDropdown({
+    name: "loadMode",
+    displayName: "Load Chart Mode",
+    items: [
+      { value: "carpet", displayName: "Diurnal Carpet Heatmap" },
+      { value: "duration", displayName: "Load Duration Curve" }
+    ],
+    value: { value: "carpet", displayName: "Diurnal Carpet Heatmap" }
+  });
+  freqMode = new formattingSettings.ItemDropdown({
+    name: "freqMode",
+    displayName: "Frequency Plot Mode",
+    items: [
+      { value: "bode", displayName: "Bode (Mag dB + Phase)" },
+      { value: "nyquist", displayName: "Nyquist Complex Plane" }
+    ],
+    value: { value: "bode", displayName: "Bode (Mag dB + Phase)" }
+  });
+  rtWindowDays = new formattingSettings.NumUpDown({
+    name: "rtWindowDays",
+    displayName: "Rt Sliding Window (days)",
+    value: DEFAULT_GG_ESG_OPS_V8_CONFIG.rtWindowDays
+  });
+
+  name = "esgOpsV8";
+  displayName = "ESG, HR & Engineering (v8)";
+  slices: Array<FormattingSettingsSlice> = [
+    this.carbonPrice,
+    this.loadMode,
+    this.freqMode,
+    this.rtWindowDays
+  ];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   axisStylingCard = new AxisStylingCard();
@@ -1599,6 +1699,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   networkV5ConfigCard = new NetworkV5ConfigCard();
   mlopsV6ConfigCard = new MlopsV6ConfigCard();
   surveyEconV7ConfigCard = new SurveyEconV7ConfigCard();
+  esgOpsV8ConfigCard = new EsgOpsV8ConfigCard();
   accessibilityConfigCard = new AccessibilityConfigCard();
   dataReductionCard = new DataReductionCard();
 
@@ -1620,6 +1721,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.networkV5ConfigCard,
     this.mlopsV6ConfigCard,
     this.surveyEconV7ConfigCard,
+    this.esgOpsV8ConfigCard,
     this.accessibilityConfigCard,
     this.dataReductionCard
   ];
@@ -1732,6 +1834,19 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "taylor_diagram"
     ]);
 
+    const esgOpsV8Presets = new Set<GGPreset>([
+      "macc_abatement",
+      "energy_sankey_balance",
+      "load_duration_carpet",
+      "hr_nine_box",
+      "pay_equity_band",
+      "abc_xyz_matrix",
+      "edish_hys_law",
+      "epi_curve_rt",
+      "splom_pairs",
+      "bode_nyquist_freq"
+    ]);
+
     this.chartConfigCard.visible = true;
     this.axisStylingCard.visible = true;
     this.dataColorsCard.visible = true;
@@ -1752,6 +1867,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.networkV5ConfigCard.visible = networkV5Presets.has(preset);
     this.mlopsV6ConfigCard.visible = mlopsV6Presets.has(preset);
     this.surveyEconV7ConfigCard.visible = surveyEconV7Presets.has(preset);
+    this.esgOpsV8ConfigCard.visible = esgOpsV8Presets.has(preset);
   }
 
   /**
@@ -1843,6 +1959,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "Visual_Survey_Econ_V7",
       "Survey, Econ & v7 Options"
     );
+    this.esgOpsV8ConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Esg_Ops_V8",
+      "ESG, HR & Engineering (v8)"
+    );
     this.accessibilityConfigCard.displayName = resolveLocalizedLabel(
       localizationManager,
       "Visual_Accessibility",
@@ -1872,6 +1993,7 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const networkV5 = model.networkV5ConfigCard;
   const mlopsV6 = model.mlopsV6ConfigCard;
   const surveyEconV7 = model.surveyEconV7ConfigCard;
+  const esgOpsV8 = model.esgOpsV8ConfigCard;
   const axisStyling = model.axisStylingCard;
   const dataColors = model.dataColorsCard;
   const a11y = model.accessibilityConfigCard;
@@ -2301,6 +2423,32 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
       ),
       taylorShowNegativeR: Boolean(surveyEconV7.taylorShowNegativeR.value)
     },
+    esgOpsV8: {
+      carbonPrice: clampNumber(
+        esgOpsV8.carbonPrice.value,
+        DEFAULT_GG_ESG_OPS_V8_CONFIG.carbonPrice,
+        -200,
+        2000
+      ),
+      loadMode: asEnum(
+        esgOpsV8.loadMode.value?.value,
+        VALID_LOAD_MODES,
+        DEFAULT_GG_ESG_OPS_V8_CONFIG.loadMode
+      ),
+      freqMode: asEnum(
+        esgOpsV8.freqMode.value?.value,
+        VALID_FREQ_MODES,
+        DEFAULT_GG_ESG_OPS_V8_CONFIG.freqMode
+      ),
+      rtWindowDays: Math.round(
+        clampNumber(
+          esgOpsV8.rtWindowDays.value,
+          DEFAULT_GG_ESG_OPS_V8_CONFIG.rtWindowDays,
+          3,
+          21
+        )
+      )
+    },
     styling: {
       customXTitle: optStr(axisStyling.customXTitle.value),
       customYTitle: optStr(axisStyling.customYTitle.value),
@@ -2328,6 +2476,12 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
       ),
       reverseY: Boolean(axisStyling.reverseY.value),
       showDataLabels: Boolean(axisStyling.showDataLabels.value),
+      categorySort: asEnum(
+        axisStyling.categorySort.value?.value,
+        VALID_CATEGORY_SORTS,
+        DEFAULT_GG_STYLING_CONFIG.categorySort ?? "data"
+      ),
+      annotationsJson: optStr(axisStyling.annotationsJson.value),
       seriesColors
     } satisfies GGStylingConfig,
     accessibility: {

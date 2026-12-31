@@ -345,7 +345,17 @@ server.tool(
       { num: 67, track: "Clinical v7", id: "method_comparison_pb", name: "Passing-Bablok & Deming Regression (CLSI EP09)" },
       { num: 68, track: "Geo v7", id: "bivariate_hex_map", name: "Bivariate Hex-Tile Cartogram (3x3)" },
       { num: 69, track: "MLOps v7", id: "taylor_diagram", name: "Taylor Diagram (Model Skill)" },
-      { num: 70, track: "Stats v7", id: "regression_diagnostics", name: "Regression Diagnostics 4-Pack (plot.lm)" }
+      { num: 70, track: "Stats v7", id: "regression_diagnostics", name: "Regression Diagnostics 4-Pack (plot.lm)" },
+      { num: 71, track: "ESG v8", id: "macc_abatement", name: "Marginal Abatement Cost Curve (MACC)" },
+      { num: 72, track: "ESG v8", id: "energy_sankey_balance", name: "Multi-Level Energy / Carbon Sankey" },
+      { num: 73, track: "ESG v8", id: "load_duration_carpet", name: "Load Duration & Diurnal Carpet" },
+      { num: 74, track: "HR v8", id: "hr_nine_box", name: "HR 9-Box Talent Grid (Perf x Potential)" },
+      { num: 75, track: "HR v8", id: "pay_equity_band", name: "Pay-Equity & Compa-Ratio Regression Band" },
+      { num: 76, track: "Supply Chain v8", id: "abc_xyz_matrix", name: "Supply Chain ABC-XYZ Inventory Matrix" },
+      { num: 77, track: "Clinical v8", id: "edish_hys_law", name: "FDA eDISH / Hy's Law Hepatotoxicity (DILI)" },
+      { num: 78, track: "Clinical v8", id: "epi_curve_rt", name: "Epidemic Curve + Instantaneous Rt (Cori 2013)" },
+      { num: 79, track: "Analytics v8", id: "splom_pairs", name: "Scatterplot Matrix (SPLOM / ggpairs)" },
+      { num: 80, track: "Engineering v8", id: "bode_nyquist_freq", name: "Bode & Nyquist Frequency Response" }
     ];
     return { content: [{ type: "text", text: JSON.stringify(catalog, null, 2) }] };
   }

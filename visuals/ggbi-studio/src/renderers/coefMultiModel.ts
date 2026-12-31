@@ -5,6 +5,7 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
@@ -190,5 +191,13 @@ export function renderCoefMultiModel<TSelectionId>(
   });
 
   panelGroup.appendChild(clipped);
+  drawCustomReferenceLines(
+    panelGroup,
+    plotRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v) },
+    highContrast
+  );
   return { renderMode: "svg", markCount: marks, visibleLabelCount: res.terms.length };
 }

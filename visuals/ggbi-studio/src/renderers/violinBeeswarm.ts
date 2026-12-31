@@ -15,11 +15,14 @@ import {
   attachMarkInteractivity,
   buildNumericTicks,
   buildRowTooltip,
+  createStyledYScale,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
   elSvg,
   extentOf,
   formatNum,
   safeNum,
+  sortCategoryEntries,
   toNumericX
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
@@ -27,7 +30,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderViolinBeeswarm<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const flip = spec.coordFlip;
 
   const grouped = new Map<string, GGDataRow<TSelectionId>[]>();
@@ -48,7 +51,20 @@ export function renderViolinBeeswarm<TSelectionId>(
     allVals.push(val);
   }
 
-  const groups = Array.from(grouped.keys());
+  const groups = sortCategoryEntries(
+    Array.from(grouped.keys()),
+    (g) => g,
+    (g) => {
+      const list = grouped.get(g) ?? [];
+      if (list.length === 0) return 0;
+      let sum = 0;
+      for (const r of list) {
+        sum += typeof r.y === "number" && Number.isFinite(r.y) ? r.y : 0;
+      }
+      return sum / list.length;
+    },
+    spec.styling?.categorySort
+  );
   if (groups.length === 0 || allVals.length === 0) {
     drawAxesAndGrid(panelGroup, panelRect, theme, {
       xTitle: columnLabels.x ?? "Group",
@@ -86,15 +102,15 @@ export function renderViolinBeeswarm<TSelectionId>(
     : createBandScale(groups, [panelRect.x, panelRect.x + panelRect.width], 0.2, 0.1);
   const valScale = flip
     ? createLinearScale(valExtent, [panelRect.x, panelRect.x + panelRect.width])
-    : createLinearScale(valExtent, [panelRect.y + panelRect.height, plotTopY]);
+    : createStyledYScale(valExtent, panelRect.y + panelRect.height, plotTopY, spec.styling);
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks: flip
-      ? buildNumericTicks(valScale, panelRect.width)
+      ? buildNumericTicks(valScale, panelRect.width, 2, columnFormats?.y)
       : groups.map((g) => ({ pos: bandScale.center(g), label: g })),
     yTicks: flip
       ? groups.map((g) => ({ pos: bandScale.center(g), label: g }))
-      : buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop)),
+      : buildNumericTicks(valScale, Math.max(40, panelRect.height - reservedTop), 2, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (flip ? (columnLabels.y ?? "Value") : (columnLabels.x ?? "Group")) : undefined,
     yTitle: ctx.panelCount === 1 ? (flip ? (columnLabels.x ?? "Group") : (columnLabels.y ?? "Value")) : undefined,
     showXGrid: flip,
@@ -247,6 +263,14 @@ export function renderViolinBeeswarm<TSelectionId>(
     attachCanvasPointHitOverlay(panelGroup, panelRect, canvasItems, callbacks);
   }
   panelGroup.appendChild(clipped);
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    flip ? { xScale: (v) => valScale.scale(v) } : { yScale: (v) => valScale.scale(v) },
+    highContrast
+  );
   let visibleLabelCount = 0;
   if (showBrackets && sigSummary && reservedTop > 0) {
     visibleLabelCount = drawSignificanceBrackets(panelGroup, sigSummary, {

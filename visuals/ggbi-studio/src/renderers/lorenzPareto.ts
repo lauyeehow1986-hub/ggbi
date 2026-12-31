@@ -11,10 +11,13 @@ import {
   buildNumericTicks,
   buildRowTooltip,
   drawAxesAndGrid,
+  drawCustomReferenceLines,
+  drawValueDataLabels,
   elSvg,
   formatNum,
   getHighContrastSeriesColor,
   safeNum,
+  sortCategoryEntries,
   toNumericX,
   truncateLabel,
   type AxisTick
@@ -226,6 +229,15 @@ function renderLorenzMode<TSelectionId>(
 
   panelGroup.appendChild(clipped);
 
+  drawCustomReferenceLines(
+    panelGroup,
+    panelRect,
+    theme,
+    spec.styling,
+    { xScale: (v) => xScale.scale(v), yScale: (v) => yScale.scale(v) },
+    highContrast
+  );
+
   // Gini summary badge
   const badgeFontSize = isCompact ? 8.5 : 10;
   const lines = isCompact
@@ -319,6 +331,11 @@ function renderParetoMode<TSelectionId>(
     );
   }
 
+  const orderedItems =
+    spec.styling?.categorySort && spec.styling.categorySort !== "data"
+      ? sortCategoryEntries(pareto.items, (it) => it.label, (it) => it.value, spec.styling.categorySort)
+      : pareto.items;
+
   // Reserve inner right margin for secondary cumulative % axis so ticks never clip
   const rightAxisInset = isCompact ? 28 : 42;
   const plotW = Math.max(24, safeNum(panelRect.width - rightAxisInset, 60));
@@ -330,11 +347,11 @@ function renderParetoMode<TSelectionId>(
     height: plotH
   };
 
-  const maxVal = Math.max(1e-6, ...pareto.items.map((it) => it.value));
+  const maxVal = Math.max(1e-6, ...orderedItems.map((it) => it.value));
   const yScaleVal = createLinearScale([0, maxVal * 1.12], [plotRect.y + plotH, plotRect.y]);
   const yScalePct = createLinearScale([0, 100], [plotRect.y + plotH, plotRect.y]);
 
-  const n = pareto.items.length;
+  const n = orderedItems.length;
   const slotW = plotW / n;
   const barW = Math.max(2, slotW * 0.72);
   const labelStride = Math.max(1, Math.ceil(n / (isCompact ? 5 : Math.max(4, Math.floor(plotW / 54)))));
@@ -344,7 +361,7 @@ function renderParetoMode<TSelectionId>(
     if (i % labelStride === 0 || n <= 8) {
       xTicks.push({
         pos: safeNum(plotRect.x + (i + 0.5) * slotW),
-        label: pareto.items[i].label
+        label: orderedItems[i].label
       });
     }
   }
@@ -439,17 +456,19 @@ function renderParetoMode<TSelectionId>(
   const clipped = elSvg("g", { class: "ggbi-marks", "clip-path": `url(#${clipId})` });
   let markCount = 0;
 
-  // Bars sorted descending
+  // Bars ordered by Pareto descending (or styling.categorySort override)
   const baseY = safeNum(plotRect.y + plotH);
   const cumPoints: Array<{ x: number; y: number }> = [];
+  const dataLabelItems: Array<{ x: number; y: number; value: number }> = [];
 
-  for (let i = 0; i < pareto.items.length; i++) {
-    const it = pareto.items[i];
+  for (let i = 0; i < orderedItems.length; i++) {
+    const it = orderedItems[i];
     const row = repRowByLabel.get(it.label) ?? rows[0];
     const cx = safeNum(plotRect.x + (i + 0.5) * slotW);
     const x = safeNum(cx - barW * 0.5);
     const topY = safeNum(yScaleVal.scale(it.value));
     const h = Math.max(0, baseY - topY);
+    dataLabelItems.push({ x: cx, y: topY, value: it.value });
 
     const bar = elSvg("rect", {
       class: `ggbi-pareto-bar ggbi-pareto-tier-${it.tier.toLowerCase()}`,
@@ -559,8 +578,8 @@ function renderParetoMode<TSelectionId>(
   }
 
   // Cumulative % vertex dots
-  for (let i = 0; i < pareto.items.length; i++) {
-    const it = pareto.items[i];
+  for (let i = 0; i < orderedItems.length; i++) {
+    const it = orderedItems[i];
     const pt = cumPoints[i];
     const row = repRowByLabel.get(it.label) ?? rows[0];
     const dot = elSvg("circle", {
@@ -595,6 +614,16 @@ function renderParetoMode<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  drawValueDataLabels(panelGroup, dataLabelItems, plotRect, theme, spec.styling, highContrast);
+  drawCustomReferenceLines(
+    panelGroup,
+    plotRect,
+    theme,
+    spec.styling,
+    { yScale: (v) => yScaleVal.scale(v) },
+    highContrast
+  );
 
   // Cutoff text label
   panelGroup.appendChild(

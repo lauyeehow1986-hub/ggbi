@@ -370,6 +370,21 @@ export class Visual implements IVisual {
       );
     }
 
+    if (
+      this.interactivity.isInteractionAllowed() &&
+      rowsToRender.length > 0 &&
+      this.lastViewport.width >= 360 &&
+      this.lastViewport.height >= 240
+    ) {
+      this.interactivity.mountFieldGuideDrawer(
+        this.root,
+        this.lastSpec.preset,
+        this.dataCache.columnLabels,
+        highContrast,
+        (nextPreset) => this.selectPresetFromCanvas(nextPreset)
+      );
+    }
+
     this.root.setAttribute("data-ggbi-rendered", "true");
   }
 
@@ -390,12 +405,16 @@ export class Visual implements IVisual {
     }
     const baseSpec = this.lastSpec ?? toGGSpec(this.formattingSettings);
     this.lastSpec = { ...baseSpec, preset };
-    this.interactivity.renderLandingPage(
-      this.root,
-      this.getHighContrastPalette(),
-      preset,
-      (nextPreset) => this.selectPresetFromCanvas(nextPreset)
-    );
+    if (this.dataCache.rows.length > 0) {
+      this.renderCurrentState();
+    } else {
+      this.interactivity.renderLandingPage(
+        this.root,
+        this.getHighContrastPalette(),
+        preset,
+        (nextPreset) => this.selectPresetFromCanvas(nextPreset)
+      );
+    }
   }
 
   private extractDistinctCategories(): string[] {

@@ -8,7 +8,9 @@ import {
   type GGPanelRect,
   type HighContrastPalette
 } from "@ggbi/core";
+import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildAreaPath,
   buildLinePath,
@@ -389,19 +391,30 @@ function renderCePlaneMode<TSelectionId>(
   const ceColor = isHC ? (highContrast?.good ?? highContrast?.foreground ?? "#FFFFFF") : "#009E73";
   const nonCeColor = isHC ? (highContrast?.bad ?? highContrast?.foreground ?? "#FFFFFF") : "#D55E00";
   const dotR = isCompact ? 2.6 : 3.4;
+  const ceIds: TSelectionId[] = [];
+  const nonCeIds: TSelectionId[] = [];
+  const labelRequests: RepelTextRequest[] = [];
 
   for (let i = 0; i < heor.points.length; i++) {
     const pt = heor.points[i];
-    const row = parsed[i]?.row;
+    const parsedItem = parsed[i];
+    const row = parsedItem?.row;
     if (!row) {
       continue;
+    }
+    const px = safeNum(xScale.scale(pt.deltaQaly));
+    const py = safeNum(yScale.scale(pt.deltaCost));
+    if (pt.costEffective) {
+      ceIds.push(row.selectionId);
+    } else {
+      nonCeIds.push(row.selectionId);
     }
     const dot = elSvg("circle", {
       class: "ggbi-heor-point",
       "data-quadrant": pt.quadrant,
       "data-cost-effective": String(pt.costEffective),
-      cx: safeNum(xScale.scale(pt.deltaQaly)),
-      cy: safeNum(yScale.scale(pt.deltaCost)),
+      cx: px,
+      cy: py,
       r: dotR,
       fill: pt.costEffective ? ceColor : nonCeColor,
       stroke: isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground,
@@ -425,6 +438,18 @@ function renderCePlaneMode<TSelectionId>(
     });
     marksGroup.appendChild(dot);
     markCount++;
+
+    if (parsedItem.label) {
+      labelRequests.push({
+        id: `heor-${row.rowIndex}`,
+        text: parsedItem.label,
+        anchorX: px,
+        anchorY: py,
+        pointRadius: dotR + 2,
+        priority: pt.costEffective ? 2 : 3,
+        color: pt.costEffective ? ceColor : nonCeColor
+      });
+    }
   }
 
   // Centroid diamond
@@ -466,6 +491,56 @@ function renderCePlaneMode<TSelectionId>(
 
   panelGroup.appendChild(marksGroup);
 
+  let repelLabelCount = 0;
+  if (labelRequests.length > 0 && plotRect.width >= 160 && plotRect.height >= 100) {
+    repelLabelCount = renderRepelLabels(
+      panelGroup,
+      labelRequests,
+      {
+        left: plotRect.x + 4,
+        top: plotRect.y + 4,
+        right: plotRect.x + plotRect.width - 4,
+        bottom: plotRect.y + plotRect.height - 4
+      },
+      spec,
+      theme,
+      [],
+      { maxLabels: 25 }
+    );
+  }
+
+  // Clickable CE / Non-CE legend chips (top-left) for cross-filtering
+  if (!isCompact && plotRect.width >= 240 && (ceIds.length > 0 || nonCeIds.length > 0)) {
+    const leg = elSvg("g", { class: "ggbi-heor-legend" });
+    const entries: Array<{ label: string; color: string; ids: TSelectionId[] }> = [];
+    if (ceIds.length > 0) entries.push({ label: `CE (${ceIds.length})`, color: ceColor, ids: ceIds });
+    if (nonCeIds.length > 0) entries.push({ label: `Non-CE (${nonCeIds.length})`, color: nonCeColor, ids: nonCeIds });
+    let lx = plotRect.x + 8;
+    const ly = plotRect.y + 12;
+    entries.forEach((entry) => {
+      const itemG = elSvg("g", { class: "ggbi-heor-legend-item" });
+      itemG.appendChild(elSvg("circle", { cx: safeNum(lx + 4), cy: safeNum(ly - 2.5), r: 3.2, fill: entry.color }));
+      itemG.appendChild(
+        elSvg(
+          "text",
+          {
+            x: safeNum(lx + 10),
+            y: safeNum(ly + 0.5),
+            fill: theme.textPrimary,
+            "font-family": theme.fontFamily,
+            "font-size": 8.5,
+            "font-weight": "600"
+          },
+          entry.label
+        )
+      );
+      attachLegendSelection(itemG, entry.label, entry.ids, callbacks);
+      leg.appendChild(itemG);
+      lx += 18 + entry.label.length * 5.2;
+    });
+    panelGroup.appendChild(leg);
+  }
+
   // ICER / NMB badge
   const icerStr = heor.icer === null ? "—" : formatCurrencyCompact(heor.icer);
   const badgeText = `ICER: ${icerStr} | NMB: ${formatCurrencyCompact(heor.nmb)} | WTP: ${formatCurrencyCompact(wtp)}`;
@@ -480,7 +555,7 @@ function renderCePlaneMode<TSelectionId>(
     highContrast
   );
 
-  return { renderMode: "svg", markCount, visibleLabelCount: 4 };
+  return { renderMode: "svg", markCount, visibleLabelCount: 4 + repelLabelCount };
 }
 
 function renderCeacMode<TSelectionId>(

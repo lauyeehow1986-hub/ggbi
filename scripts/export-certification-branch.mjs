@@ -37,7 +37,8 @@ const vendorMap = [
   { pkg: "@ggbi/reliability", srcDir: path.join(REPO_ROOT, "packages", "ggbi-reliability", "src"), targetRel: "src/vendor/ggbi-reliability" },
   { pkg: "@ggbi/network", srcDir: path.join(REPO_ROOT, "packages", "ggbi-network", "src"), targetRel: "src/vendor/ggbi-network" },
   { pkg: "@ggbi/mlops", srcDir: path.join(REPO_ROOT, "packages", "ggbi-mlops", "src"), targetRel: "src/vendor/ggbi-mlops" },
-  { pkg: "@ggbi/survey-econ", srcDir: path.join(REPO_ROOT, "packages", "ggbi-survey-econ", "src"), targetRel: "src/vendor/ggbi-survey-econ" }
+  { pkg: "@ggbi/survey-econ", srcDir: path.join(REPO_ROOT, "packages", "ggbi-survey-econ", "src"), targetRel: "src/vendor/ggbi-survey-econ" },
+  { pkg: "@ggbi/esg-ops", srcDir: path.join(REPO_ROOT, "packages", "ggbi-esg-ops", "src"), targetRel: "src/vendor/ggbi-esg-ops" }
 ];
 
 const EXCLUDED_DIRS = new Set(["node_modules", ".tmp", "dist", ".git", ".vscode"]);
