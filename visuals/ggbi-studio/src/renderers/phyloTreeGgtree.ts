@@ -11,7 +11,9 @@ import {
 } from "./svgHelpers";
 import type { PanelRenderContext, PanelRenderResult } from "./types";
 
-function toTrimmed(value: GGDataRow["x"] | GGDataRow["color"] | GGDataRow["label"]): string {
+function toTrimmed(
+  value: GGDataRow["x"] | GGDataRow["color"] | GGDataRow["label"] | GGDataRow["y2Label"]
+): string {
   if (value === null || value === undefined) return "";
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value).trim();
@@ -135,7 +137,9 @@ export function renderPhyloTreeGgtree<TSelectionId>(
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const parent = toTrimmed(r.x);
-    const labelStr = toTrimmed(r.label);
+    const labelStr =
+      toTrimmed(r.label) ||
+      (r.y2 === null || r.y2 === undefined ? toTrimmed(r.y2Label) : "");
     const colorStr = toTrimmed(r.color);
     const child = labelStr || colorStr;
     if (!parent || !child) {

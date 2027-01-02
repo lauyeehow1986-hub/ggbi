@@ -1,6 +1,6 @@
 {
   "name": "ggbi-studio-visual",
-  "version": "8.0.1",
+  "version": "9.0.1",
   "description": "ggBI Studio — Native TypeScript Grammar-of-Graphics & ggrepel-ts Power BI Custom Visual",
   "scripts": {
     "pbiviz": "pbiviz",
@@ -36,7 +36,7 @@
     "d3-scale-chromatic": "^3.1.0",
     "d3-selection": "^3.0.0",
     "d3-shape": "^3.2.0",
-    "powerbi-visuals-api": "~5.11.2",
+    "powerbi-visuals-api": "~5.11.0",
     "powerbi-visuals-utils-dataviewutils": "^7.0.0",
     "powerbi-visuals-utils-formattingmodel": "^7.1.0",
     "powerbi-visuals-utils-formattingutils": "^7.0.0",

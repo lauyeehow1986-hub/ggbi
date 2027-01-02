@@ -123,7 +123,19 @@ export function renderOncologyWaterfallSwimmer<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
   const { panelGroup, panelRect, rows, spec, theme, columnFormats, highContrast, callbacks, clipId } = ctx;
-  const dataset = prepareOncologyData(rows);
+  const normalizedRows = rows.map((row) => {
+    const hasLabel = row.label !== null && row.label !== undefined && String(row.label).trim() !== "";
+    const hasX = row.x !== null && row.x !== undefined && String(row.x).trim() !== "";
+    const y2Fallback =
+      (row.y2 === null || row.y2 === undefined) &&
+      row.y2Label !== null &&
+      row.y2Label !== undefined &&
+      String(row.y2Label).trim() !== ""
+        ? String(row.y2Label).trim()
+        : null;
+    return !hasLabel && !hasX && y2Fallback ? { ...row, label: y2Fallback } : row;
+  });
+  const dataset = prepareOncologyData(normalizedRows);
   const isCompact = panelRect.width < 260 || panelRect.height < 160;
   const showRecist = spec.clinical?.showRecistLines !== false;
 

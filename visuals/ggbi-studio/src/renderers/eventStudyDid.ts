@@ -10,8 +10,8 @@ import {
   drawValueDataLabels,
   elSvg,
   extentOf,
-  formatNum,
   formatPEquation,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX
@@ -21,7 +21,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderEventStudyDid<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const refPeriod = spec.surveyEconV7?.didRefPeriod ?? -1;
 
   const input: EventStudyInputRow[] = [];
@@ -64,7 +64,7 @@ export function renderEventStudyDid<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, panelRect, theme, {
     xTicks: buildNumericTicks(xScale, panelRect.width, 0),
-    yTicks: buildNumericTicks(yScale, panelRect.height, 2),
+    yTicks: buildNumericTicks(yScale, panelRect.height, 2, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Relative Time (t)") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Event-Study Estimate (95% CI)") : undefined
   });
@@ -170,14 +170,14 @@ export function renderEventStudyDid<TSelectionId>(
       const matchRow = rows.find((r) => toNumericX(r.x) === pt.t);
       attachMarkInteractivity(shape, {
         rowIndex: matchRow?.rowIndex ?? marks,
-        ariaLabel: `t=${pt.t}: ${formatNum(pt.estimate, 3)} [${formatNum(pt.ciLower, 3)}, ${formatNum(pt.ciUpper, 3)}]`,
+        ariaLabel: `t=${pt.t}: ${formatRoleValue("y", pt.estimate, 3, columnFormats?.y)} [${formatRoleValue("y", pt.ciLower, 3, columnFormats?.y)}, ${formatRoleValue("y", pt.ciUpper, 3, columnFormats?.y)}]`,
         selectionId: matchRow?.selectionId ?? rows[0].selectionId,
         tooltip: {
           items: [
             { displayName: "Relative Time", value: String(pt.t) },
-            { displayName: "Estimate", value: formatNum(pt.estimate, 3) },
-            { displayName: "SE", value: formatNum(pt.se, 3) },
-            { displayName: "95% CI", value: `[${formatNum(pt.ciLower, 3)}, ${formatNum(pt.ciUpper, 3)}]` },
+            { displayName: "Estimate", value: formatRoleValue("y", pt.estimate, 3, columnFormats?.y) },
+            { displayName: "SE", value: formatRoleValue("y", pt.se, 3, columnFormats?.y) },
+            { displayName: "95% CI", value: `[${formatRoleValue("y", pt.ciLower, 3, columnFormats?.y)}, ${formatRoleValue("y", pt.ciUpper, 3, columnFormats?.y)}]` },
             { displayName: "Phase", value: pt.isReference ? "Reference (base)" : pt.isPost ? "Post-Treatment" : "Pre-Trend" }
           ],
           selectionId: matchRow?.selectionId ?? rows[0].selectionId
@@ -236,7 +236,7 @@ export function renderEventStudyDid<TSelectionId>(
     const preTxt = res.preTrendDf > 0
       ? `Pre-trend Wald: ${formatPEquation(res.preTrendPValue)} (${res.preTrendPass ? "Parallel ✓" : "Violation ⚠"})`
       : "Pre-trend: n/a";
-    const attTxt = `Post ATT: ${formatNum(res.postAtt, 3)} (${formatPEquation(res.postAttPValue)})`;
+    const attTxt = `Post ATT: ${formatRoleValue("y", res.postAtt, 3, columnFormats?.y)} (${formatPEquation(res.postAttPValue)})`;
     const badgeW = Math.min(panelRect.width - 16, 290);
     const bx = panelRect.x + 10;
     const by = panelRect.y + 8;

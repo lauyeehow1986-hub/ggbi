@@ -1090,6 +1090,72 @@
       desc: "Equal-aspect complex-plane Nyquist contour with dashed unit circle, red (-1, 0j) critical point marker, multi-controller curves, and stability margin pill.",
       wells: "X=freq_rad_s · Y=mag_db · Y2=phase_deg · Color=controller (Mode: Nyquist)",
       rcode: "control::nyquist(sys) # Equal-aspect Re(G) vs Im(G)"
+    },
+    {
+      id: "v9_ux_wide_unpivot",
+      title: "Wide-Table Auto-Unpivot (SPLOM)",
+      dataset: "v9_wide_sensors · 90 rows",
+      img: "assets/screenshots/v9_ux_wide_unpivot.png",
+      categories: ["analytics", "statistical"],
+      tags: ["Wide-Table UX", "Zero Unpivot", "ggpairs"],
+      desc: "Drop multiple raw numeric columns directly into the new Features / Values (Wide) role — zero Power Query unpivot required — to render a live 2×2 SPLOM (r = -0.54***, n = 90) with bimodal & Gaussian KDEs.",
+      wells: "Features (Wide)=PetalLength, SepalWidth · Color=Species",
+      rcode: "GGally::ggpairs(iris, columns = c('Petal.Length','Sepal.Width'))"
+    },
+    {
+      id: "v9_p85_multi_axis_strip",
+      title: "Multi-Axis Telemetry Strip Chart",
+      dataset: "v9_wide_sensors · 4 sensors",
+      img: "assets/screenshots/v9_p85_multi_axis_strip.png",
+      categories: ["reliability", "canvas2d"],
+      tags: ["Engineering", "LTTB", "Wide-Table"],
+      desc: "Four raw wide SCADA/sensor columns stacked on a shared time axis with staggered color-coded independent Y-axes, zero label overlap, and LTTB downsampling support.",
+      wells: "X=Time_Idx · Features (Wide)=Flow_Lpm, Pressure_Bar, Speed_RPM, Temp_C",
+      rcode: "ggplot(sensors) + facet_grid(sensor ~ ., scales = 'free_y') + geom_line()"
+    },
+    {
+      id: "v9_p86_smith_chart",
+      title: "RF Smith Chart (Z₀ = 50Ω)",
+      dataset: "v9_rf_smith · 2 sweeps",
+      img: "assets/screenshots/v9_p86_smith_chart.png",
+      categories: ["reliability", "repel"],
+      tags: ["RF / Microwave", "VSWR Rings", "ggrepel-ts"],
+      desc: "Normalized impedance Smith Chart with haloed VSWR 1.5/2/3 circles, 2 sweeps (Patch_Antenna, PI_Matched) via smart 1-click y2Label swap, ggrepel-ts frequency labels, and Min VSWR = 1 / Best RL = 120 dB badge.",
+      wells: "X=R_ohm · Y=X_ohm · Y2/Color=Sweep · Label=Freq_GHz",
+      rcode: "# Complex Γ = (Z - Z0) / (Z + Z0) mapped onto unit circle"
+    },
+    {
+      id: "v9_p87_od_flow_map",
+      title: "Origin–Destination Flow Map (Offline)",
+      dataset: "v9_od_flows · 22 routes",
+      img: "assets/screenshots/v9_p87_od_flow_map.png",
+      categories: ["network", "esg_hr"],
+      tags: ["Geo / Logistics", "Zero Network", "Air & Sea"],
+      desc: "100% offline world continent outlines with 22 curved bidirectional Air/Sea arcs, directional arrowheads, 21 volume-sized hubs, collision-free IATA labels, and 10,440 total flow.",
+      wells: "X=Origin · Y=Volume · Color=Dest · Size=Hub_Weight · Y2=Mode",
+      rcode: "# Great-circle / quadratic Bezier OD flow arcs over Natural Earth"
+    },
+    {
+      id: "v9_p88_doe_half_normal",
+      title: "DOE Half-Normal Effects (Lenth PSE)",
+      dataset: "v9_doe_effects · 15 effects",
+      img: "assets/screenshots/v9_p88_doe_half_normal.png",
+      categories: ["spc", "repel"],
+      tags: ["DOE / Six Sigma", "Lenth ME/SME", "ggrepel-ts"],
+      desc: "Fractional factorial Half-Normal effects plot with Lenth PSE = 1.05, ME = 2.7, SME = 5.48 thresholds, active red diamond markers (4/15 active), and zero-overlap repelled effect labels.",
+      wells: "X=Effect_Label · Y=Effect_Estimate",
+      rcode: "BsMD::LenthPlot(fit) # PSE, ME, and SME active-effect lines"
+    },
+    {
+      id: "v9_p88_doe_rsm_contour",
+      title: "RSM Response Surface Contour",
+      dataset: "v9_doe_rsm · CCD grid",
+      img: "assets/screenshots/v9_p88_doe_rsm_contour.png",
+      categories: ["spc", "statistical"],
+      tags: ["RSM / CCD", "Viridis Surface", "Optimum"],
+      desc: "Filled viridis quadratic response surface contour (47 → 92.3) fitted over Central Composite Design points with haloed MAXIMUM (92.3) at (173.4, 2.4), R² = 0.997, and RMSE = 0.32.",
+      wells: "X=Temp_C · Y=Yield_Pct · Y2=Pressure_Bar",
+      rcode: "rsm::contour.lm(rsm_fit, ~ x1 + x2, image = TRUE)"
     }
   ];
 

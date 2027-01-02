@@ -1,13 +1,13 @@
 {
-  "generatedUtc": "2026-12-31T16:30:06.376666+00:00",
+  "generatedUtc": "2027-01-02T02:45:16.780693+00:00",
   "product": "ggBI Studio v4",
-  "aggregateSourceSha256": "640b8c69e6ddb644ad2f3c8b76b79e67384180f93a1148de48abe88e3d5d0ec3",
-  "fileCount": 132,
+  "aggregateSourceSha256": "48a11849ac12d20ff8f3f71dad3b4b35c6359a30127296f7b90deeeb32802263",
+  "fileCount": 139,
   "files": [
     {
       "file": "capabilities.json",
-      "sha256": "012d94805d1e5aff5267954144d3b9462a87ed23f208f7aa44a8c7f7b9407316",
-      "bytes": 41443
+      "sha256": "10b33c67fb11a1cf7ae88b7c2faa7c6ec3d8ee625514e8ec3d8d2cdf79fc0174",
+      "bytes": 43230
     },
     {
       "file": "eslint.config.mjs",
@@ -16,13 +16,13 @@
     },
     {
       "file": "package.json",
-      "sha256": "6c34f1c81c742e90b947775d1133c3b5628951b34f50b4c8327a6c36af3550a7",
+      "sha256": "38805079ce8ab90865427f747852d0cdc3555f298a95e446dcd9fbc36e76e298",
       "bytes": 1975
     },
     {
       "file": "pbiviz.json",
-      "sha256": "733b3859e6075a754ca64979888a1da7613ffdc0431d1cbcdaa7d476452f21d7",
-      "bytes": 1221
+      "sha256": "4ca5e2f8e70a8ab043d0757fc4ae0f932b0baad927f7da56e88f2c6e6c979059",
+      "bytes": 1228
     },
     {
       "file": "src\\accessibility.ts",
@@ -31,13 +31,13 @@
     },
     {
       "file": "src\\dataMapper.ts",
-      "sha256": "d901096a43943e3ff3c3d332128641d487776c4fbb939178b401fcba04716898",
-      "bytes": 13104
+      "sha256": "2b3b5ee5468a0d327b7ed8c43cc4fae80b8558ce0d520ed6df1011b9e401d93b",
+      "bytes": 15976
     },
     {
       "file": "src\\interactivity.ts",
-      "sha256": "5c1460dc96f2fb404b95d5e28b6da130e8f6ae527089d8a75bd35b9a98019923",
-      "bytes": 51766
+      "sha256": "9bb4ad398c5f0c12c75e422ccb6507c3d5ed5b3bcdc4e87c621b57f07c4d6086",
+      "bytes": 52965
     },
     {
       "file": "src\\licensing.ts",
@@ -71,8 +71,8 @@
     },
     {
       "file": "src\\renderers\\bodeNyquistFreq.ts",
-      "sha256": "00525e92ff702a7699a40df1cda97729efe7a88a0b666c1862e4df81d6cd60cc",
-      "bytes": 24241
+      "sha256": "5a89fc9862da93cfa2a6e78d54ad1ac2ce55426ccb6d16ae9cf56e5c35f2e199",
+      "bytes": 28233
     },
     {
       "file": "src\\renderers\\brushHelper.ts",
@@ -126,8 +126,8 @@
     },
     {
       "file": "src\\renderers\\coefMultiModel.ts",
-      "sha256": "3805f0a304cd87520f357e2e2e3c007c99bdde4c4e92b3dfee3f221455d5cf92",
-      "bytes": 7243
+      "sha256": "d6fd949b490b3d38d3abccfab66fbc2ddb653c75fff649bfd6bde6460f4515de",
+      "bytes": 7485
     },
     {
       "file": "src\\renderers\\cohortRetention.ts",
@@ -155,6 +155,11 @@
       "bytes": 11469
     },
     {
+      "file": "src\\renderers\\doeEffectsRsm.ts",
+      "sha256": "5abf8a03338c2733d2432f61150fc8b8d52ad8867743af907a21fe3ed17d0867",
+      "bytes": 17585
+    },
+    {
       "file": "src\\renderers\\doseResponse4pl.ts",
       "sha256": "987e4363f462bd573499a64248a6f4869c66e04547e9da3d9138f4f0a14fea58",
       "bytes": 13775
@@ -171,13 +176,13 @@
     },
     {
       "file": "src\\renderers\\edishHysLaw.ts",
-      "sha256": "d2a533dcc8a9cfce06949f7f215e54a46888d69e9c8aec8871746246e4800533",
-      "bytes": 18104
+      "sha256": "d6685a120705b2d9a998c68cc7cf45689251576393306b2f10019321a64ba834",
+      "bytes": 19821
     },
     {
       "file": "src\\renderers\\efficientFrontier.ts",
-      "sha256": "d7cf1c55c62039fd321aab4ec2968fc86c703f0b38120e9111089eefa0a69d96",
-      "bytes": 19842
+      "sha256": "ae50488a04bd9eb3ee54829e9e85e86c65470cb461fc9b704f44e548ed64af76",
+      "bytes": 19877
     },
     {
       "file": "src\\renderers\\energySankeyBalance.ts",
@@ -191,8 +196,8 @@
     },
     {
       "file": "src\\renderers\\eventStudyDid.ts",
-      "sha256": "8c98a6b2f112689adf1f7746fabd5e208f2ca4f4c019b7de3072f94d7efc02ab",
-      "bytes": 9803
+      "sha256": "af1b75e54515ecbd10e1bc63d0928ebde9f7a8b4f19b9d1fd7ed7768f2a9305b",
+      "bytes": 10074
     },
     {
       "file": "src\\renderers\\forestPlot.ts",
@@ -231,8 +236,8 @@
     },
     {
       "file": "src\\renderers\\heorCePlaneCeac.ts",
-      "sha256": "2b2b01def057686ec935f9415908666fb726e011fa3dbbbc4c06a1aba17dc7a8",
-      "bytes": 27398
+      "sha256": "8684baee7299f80e9d15a5aae7798906458ebd22c666c607398b50cc589a01c4",
+      "bytes": 28798
     },
     {
       "file": "src\\renderers\\hexbinContour.ts",
@@ -256,8 +261,8 @@
     },
     {
       "file": "src\\renderers\\index.ts",
-      "sha256": "7d76495ef11f73d75667f71af84627f3d14abaf4148ff49e2db2818c9d03b869",
-      "bytes": 25303
+      "sha256": "1f2ed3e9a54ca3585cf69f374f5948dcf41d2fdaea220558ccda714e12ffbfae",
+      "bytes": 25840
     },
     {
       "file": "src\\renderers\\ishikawaOeeRul.ts",
@@ -311,8 +316,13 @@
     },
     {
       "file": "src\\renderers\\mmmSaturationCurve.ts",
-      "sha256": "79c5106bbda8a22aa512b0f4d17053c1ae8e79dd9509ea7eb046e83c35cd6d62",
-      "bytes": 6896
+      "sha256": "ce04c2ab6d02b06637e6eda5c42497ab18ccdac096feccf2d0221cc624aee624",
+      "bytes": 7213
+    },
+    {
+      "file": "src\\renderers\\multiAxisStrip.ts",
+      "sha256": "11920b1e0c1411e2ea87e0ae18f6ab82d900552c1289c0d9e02525bb5a711b6a",
+      "bytes": 14159
     },
     {
       "file": "src\\renderers\\multivariateSpc.ts",
@@ -325,29 +335,34 @@
       "bytes": 16681
     },
     {
+      "file": "src\\renderers\\odFlowMap.ts",
+      "sha256": "a6b933664ad4569c179d734737a93a2cef34623694f94cac18289dd78447fb1b",
+      "bytes": 11369
+    },
+    {
       "file": "src\\renderers\\oncologyWaterfallSwimmer.ts",
-      "sha256": "2ab2fbe2fa80265b5a401213a943b3352738a1be264b11111fcf6ba712a5f281",
-      "bytes": 16344
+      "sha256": "a0b3a25d845999166aab1d3ee6cf21c36d8ec19b83454f61b195164e9e02697c",
+      "bytes": 16910
     },
     {
       "file": "src\\renderers\\oncoprintMatrix.ts",
-      "sha256": "b76dafe0a6189e35a12fdc7487c28972d6000cda5753426c456caf85e1b34163",
-      "bytes": 16539
+      "sha256": "9594cdb9f0a45d4651c86fd8c89cea709d1db838fb4984937ffa0cbb30dfeb1b",
+      "bytes": 16829
     },
     {
       "file": "src\\renderers\\parallelCoords.ts",
-      "sha256": "acb0595d218f54e444f90b1a7f3070f5dfcb240280f4dad57c563279b70042ca",
-      "bytes": 9330
+      "sha256": "04c1a7a7b45240aab597b0cbc2f808ee78cdaca0ed883af14c5d05a409932dbd",
+      "bytes": 9603
     },
     {
       "file": "src\\renderers\\payEquityBand.ts",
-      "sha256": "a27245bfddc6c232e53f08754fca356a83a5d5596fed36876a75967ca47b86b4",
-      "bytes": 15504
+      "sha256": "10d0270297cf375cb60c4fd875d884b44d6f046a18e090960c81fa2da40a8943",
+      "bytes": 17476
     },
     {
       "file": "src\\renderers\\pcaUmapBiplot.ts",
-      "sha256": "5cce8f78e5e9f061481d93bf1951330090193df3ad9dc285ff60d0de01a275ff",
-      "bytes": 15025
+      "sha256": "1c2780cc14942945b7e8732f87a05fe2f5934197688d81ad2c79059adfa86867",
+      "bytes": 15506
     },
     {
       "file": "src\\renderers\\pdpIcePlot.ts",
@@ -356,13 +371,13 @@
     },
     {
       "file": "src\\renderers\\phyloTreeGgtree.ts",
-      "sha256": "437c81f872d34172a210f6d3f4c45ec7bd55c9c96d0de9133447c55c51c26967",
-      "bytes": 22312
+      "sha256": "8df321018b28b34bea6d55d6761789f6c2077bfc0d4a734112bfcd6bcc6a0adc",
+      "bytes": 22420
     },
     {
       "file": "src\\renderers\\pkpdVpcSpider.ts",
-      "sha256": "0f36fbce3d0a9949a2ead44a0b6b39d0b6fab3dc76db27bf711be29c90387f83",
-      "bytes": 25116
+      "sha256": "4fe26fc35e9c3860351cefff7c7f5a9ffcb774c5513720e18d99aa62b56b4b62",
+      "bytes": 31262
     },
     {
       "file": "src\\renderers\\polarWindRose.ts",
@@ -386,8 +401,8 @@
     },
     {
       "file": "src\\renderers\\regressionDiagnostics.ts",
-      "sha256": "628eaddc6ee72b11cfd2d0010dca97102ee985596d018354922d9d713657d154",
-      "bytes": 9127
+      "sha256": "fb7edf5df727a1f6a378098903a0bc31f263988878d8b49c6d674bb374829309",
+      "bytes": 9462
     },
     {
       "file": "src\\renderers\\repelOverlay.ts",
@@ -416,13 +431,18 @@
     },
     {
       "file": "src\\renderers\\shapBeeswarm.ts",
-      "sha256": "ec9ad034760aa9081e057d3db0b9867b828be0c2e708be2318b80fe71eaa8a9e",
-      "bytes": 13677
+      "sha256": "d26f716fc19f1b81476537fad9ad964500f768d30f47b7c9c6d3b6a1e44f0063",
+      "bytes": 14147
     },
     {
       "file": "src\\renderers\\significanceBrackets.ts",
       "sha256": "16445d9bcd7a5a2175049464b599fc81c85fea456340251a7930ef8bec637b1e",
       "bytes": 12979
+    },
+    {
+      "file": "src\\renderers\\smithChart.ts",
+      "sha256": "db571f94f29e0dd884511a8d3f3b2a1431bbfe3588bb3e6a8f9622e7a333fb25",
+      "bytes": 15784
     },
     {
       "file": "src\\renderers\\spcControlSuite.ts",
@@ -431,8 +451,8 @@
     },
     {
       "file": "src\\renderers\\splomPairs.ts",
-      "sha256": "4dcb9397cb5b44a772184a58b912c93027bf2ce4a9c8542acbc8134a0aa98b38",
-      "bytes": 19857
+      "sha256": "3cb4df83233e17849b94fde9c665b1d06ccc30f135d1d1d72943c0a2782d2550",
+      "bytes": 19859
     },
     {
       "file": "src\\renderers\\stlAcfTimeseries.ts",
@@ -461,8 +481,8 @@
     },
     {
       "file": "src\\renderers\\upsetPlot.ts",
-      "sha256": "870165974a63a3a045d8a0101e610e8e776635b7672fe49d19a9c84fe77713c6",
-      "bytes": 13598
+      "sha256": "8ed7ee663adeea632fa94c7cb5ca7e3a068fdc88bfab891f007e4969e27d1c12",
+      "bytes": 14069
     },
     {
       "file": "src\\renderers\\violinBeeswarm.ts",
@@ -471,8 +491,8 @@
     },
     {
       "file": "src\\renderers\\weibullReliability.ts",
-      "sha256": "1d46f804e12fed83cccff5b64e1aa22c410c1ea26ace88c8ad596d24d785e7a2",
-      "bytes": 17451
+      "sha256": "6fa4d6c2e40e517b6abbeeafa539d5764943ffb4cb314552ad0a12a466d89035",
+      "bytes": 17749
     },
     {
       "file": "src\\renderers\\yieldCurveNss.ts",
@@ -481,43 +501,43 @@
     },
     {
       "file": "src\\settings.ts",
-      "sha256": "edb4415ea8941ab1920d90c6cf5dfb06240f8929c371e04475071b4739c8e2bd",
-      "bytes": 84801
+      "sha256": "93a94953e4037634e1628938b3498e0138efc9203093b554c6baeb31c4bd3c21",
+      "bytes": 88807
     },
     {
       "file": "src\\visual.ts",
-      "sha256": "d91d97f24db7651e14bd3c807aa0c253c28f49225c7255be89e9cd0ef2297161",
-      "bytes": 16148
+      "sha256": "7a9ec835ca84eb4c47390030635e6cc865acce784e7a48cab6ae391dfcd4dac4",
+      "bytes": 16524
     },
     {
       "file": "stringResources\\de-DE\\resources.resjson",
-      "sha256": "c4b238bd39875a543b114782597536503d0f3918171de54a85d405a6b2bb7293",
-      "bytes": 1357
+      "sha256": "a1374793b941a164290a276ba630f0b8ec262992d6a51dcb500b4085d91c605a",
+      "bytes": 1403
     },
     {
       "file": "stringResources\\en-US\\resources.resjson",
-      "sha256": "997cd5ab266580921736c2d7ee38fffc2392b6a5c76759d52e7e824ff26ce7ce",
-      "bytes": 1303
+      "sha256": "24eda0cd56c7d96cfbf72e00ccabcfff95d3892063316a19d0d16e7f8245d08f",
+      "bytes": 1353
     },
     {
       "file": "stringResources\\es-ES\\resources.resjson",
-      "sha256": "980529cafd21266075b245281a22418cb0febe9514ade9d3d558943e91f70761",
-      "bytes": 1383
+      "sha256": "f6736809fb06ce2a68349458f158376de8c18bc42440afb675bfb336baed668b",
+      "bytes": 1433
     },
     {
       "file": "stringResources\\fr-FR\\resources.resjson",
-      "sha256": "ada6416fddc1c1b11ef00cccb58a049d0d0c79bc50ccf6dfd7671c0ab5778e8b",
-      "bytes": 1440
+      "sha256": "786d4b6a78116d9df25bcce79270e7d8a8395fc9f7724054cb714f38c22002d6",
+      "bytes": 1491
     },
     {
       "file": "stringResources\\ja-JP\\resources.resjson",
-      "sha256": "e2adbaf7fba271f26e23507e118539a73216601327f68560142fd6ae97aa8d0d",
-      "bytes": 1429
+      "sha256": "0f3eac3d2555ba0353060fb042d04390d93df9bb038cf4bea69824689540f7d0",
+      "bytes": 1487
     },
     {
       "file": "stringResources\\zh-CN\\resources.resjson",
-      "sha256": "a7c9d8f788cb0f2b52af5b4851ffa2e35dea0970c54ec339281446b0b2c77740",
-      "bytes": 1257
+      "sha256": "497c7235b4573fadeb9043e0c5a719d6b4b1ac71844be1fb5ed137bc29906082",
+      "bytes": 1307
     },
     {
       "file": "tests\\analytics.renderers.test.ts",
@@ -645,13 +665,28 @@
       "bytes": 7855
     },
     {
+      "file": "tests\\v81.platform.test.ts",
+      "sha256": "b68bc372558ac9c471bada85a2796e7638278bcf6f4851c779ae545e3a41530d",
+      "bytes": 5391
+    },
+    {
+      "file": "tests\\v9.renderers.test.ts",
+      "sha256": "c154b331d97808571eef934dbd29473f9e867dcc56cddabd84820f294150ea34",
+      "bytes": 6691
+    },
+    {
+      "file": "tests\\v901.regressions.test.ts",
+      "sha256": "ba5231ff79d70ff62ce96b5f6e34e85cf3f13c934c32ee8f962713da83cad2e5",
+      "bytes": 5654
+    },
+    {
       "file": "tests\\visual-regression.spec.ts",
       "sha256": "1161f45d7e3b31f50964bafa3805079e1c85b35e20280a42e3dc5156afaa8119",
       "bytes": 880
     },
     {
       "file": "tests\\visual.integration.test.ts",
-      "sha256": "3988a041d4b27ec1fb61c383940902b65a8c1ed059b76029662164915e8c6e62",
+      "sha256": "152e853f64c13754936de515226b21d0d3d4dcb1a8c5aac433ebe726f9355b74",
       "bytes": 27169
     },
     {

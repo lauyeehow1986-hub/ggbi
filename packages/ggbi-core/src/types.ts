@@ -78,7 +78,11 @@ export type GGPreset =
   | "edish_hys_law"
   | "epi_curve_rt"
   | "splom_pairs"
-  | "bode_nyquist_freq";
+  | "bode_nyquist_freq"
+  | "multi_axis_strip"
+  | "smith_chart"
+  | "od_flow_map"
+  | "doe_effects_rsm";
 
 export type GGThemeName = "minimal" | "bw" | "classic" | "light" | "dark" | "pubr";
 export type GGPaletteName =
@@ -431,6 +435,26 @@ export const DEFAULT_GG_ESG_OPS_V8_CONFIG: GGEsgOpsV8Config = {
   rtWindowDays: 7
 };
 
+export interface GGEngV9Config {
+  smithZ0: number;
+  smithShowVswr: boolean;
+  odRegion: "world" | "us" | "europe" | "apac";
+  odTopN: number;
+  doeMode: "half_normal" | "rsm_contour";
+  doeAlpha: number;
+  stripMaxAxes: number;
+}
+
+export const DEFAULT_GG_ENG_V9_CONFIG: GGEngV9Config = {
+  smithZ0: 50,
+  smithShowVswr: true,
+  odRegion: "world",
+  odTopN: 40,
+  doeMode: "half_normal",
+  doeAlpha: 0.05,
+  stripMaxAxes: 4
+};
+
 export interface GGAccessibilityConfig {
   showAccessibleTableToggle: boolean;
   locale: string;
@@ -465,6 +489,7 @@ export interface GGSpec {
   mlopsV6?: GGMlopsV6Config;
   surveyEconV7?: GGSurveyEconV7Config;
   esgOpsV8?: GGEsgOpsV8Config;
+  engV9?: GGEngV9Config;
   styling?: GGStylingConfig;
   accessibility?: GGAccessibilityConfig;
 }
@@ -518,6 +543,7 @@ export const DEFAULT_GG_SPEC: GGSpec = {
   mlopsV6: DEFAULT_GG_MLOPS_V6_CONFIG,
   surveyEconV7: DEFAULT_GG_SURVEY_ECON_V7_CONFIG,
   esgOpsV8: DEFAULT_GG_ESG_OPS_V8_CONFIG,
+  engV9: DEFAULT_GG_ENG_V9_CONFIG,
   styling: DEFAULT_GG_STYLING_CONFIG,
   accessibility: DEFAULT_GG_ACCESSIBILITY_CONFIG
 };

@@ -50,6 +50,11 @@
       "displayName": "Tooltips",
       "name": "tooltips",
       "kind": "GroupingOrMeasure"
+    },
+    {
+      "displayName": "Features / Values (Wide)",
+      "name": "features",
+      "kind": "GroupingOrMeasure"
     }
   ],
   "drilldown": {
@@ -110,6 +115,11 @@
             {
               "for": {
                 "in": "tooltips"
+              }
+            },
+            {
+              "for": {
+                "in": "features"
               }
             }
           ],
@@ -447,6 +457,22 @@
               {
                 "value": "bode_nyquist_freq",
                 "displayName": "80. [Engineering v8] Bode & Nyquist Response"
+              },
+              {
+                "value": "multi_axis_strip",
+                "displayName": "81. [Engineering v9] Multi-Y-Axis Telemetry Strip"
+              },
+              {
+                "value": "smith_chart",
+                "displayName": "82. [Engineering v9] RF Impedance Smith Chart"
+              },
+              {
+                "value": "od_flow_map",
+                "displayName": "83. [Geo v9] Offline OD Flow Arc Map"
+              },
+              {
+                "value": "doe_effects_rsm",
+                "displayName": "84. [SPC v9] DOE Half-Normal & RSM Contour"
               }
             ]
           }
@@ -1302,6 +1328,33 @@
           }
         },
         "rtWindowDays": { "type": { "numeric": true } }
+      }
+    },
+    "engV9": {
+      "properties": {
+        "smithZ0": { "type": { "numeric": true } },
+        "smithShowVswr": { "type": { "bool": true } },
+        "odRegion": {
+          "type": {
+            "enumeration": [
+              { "value": "world", "displayName": "World" },
+              { "value": "us", "displayName": "United States" },
+              { "value": "europe", "displayName": "Europe" },
+              { "value": "apac", "displayName": "Asia-Pacific" }
+            ]
+          }
+        },
+        "odTopN": { "type": { "numeric": true } },
+        "doeMode": {
+          "type": {
+            "enumeration": [
+              { "value": "half_normal", "displayName": "Half-Normal Effects (Lenth)" },
+              { "value": "rsm_contour", "displayName": "RSM Quadratic Contour" }
+            ]
+          }
+        },
+        "doeAlpha": { "type": { "numeric": true } },
+        "stripMaxAxes": { "type": { "numeric": true } }
       }
     },
     "axisStyling": {

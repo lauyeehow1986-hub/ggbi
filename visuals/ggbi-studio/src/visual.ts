@@ -168,6 +168,17 @@ export class Visual implements IVisual {
           );
           const updatedSpec = toGGSpec(this.formattingSettings);
           const { maxRows, canvasThreshold } = getDataReductionSettings(this.formattingSettings);
+          if (
+            updatedSpec.preset !== this.lastSpec?.preset &&
+            dataView.table?.columns?.some((c) => Boolean(c.roles?.["features"]))
+          ) {
+            this.dataCache = mapDataViewToRows(
+              dataView,
+              this.host,
+              this.dataCache,
+              updatedSpec.preset
+            ).cache;
+          }
           this.lastSpec = updatedSpec;
           this.lastMaxRows = maxRows;
           this.lastCanvasThreshold = canvasThreshold;
@@ -213,7 +224,7 @@ export class Visual implements IVisual {
       const { maxRows, canvasThreshold } = getDataReductionSettings(this.formattingSettings);
 
       const prevSignature = this.dataCache.columnSignature;
-      const mapped = mapDataViewToRows(dataView, this.host, this.dataCache);
+      const mapped = mapDataViewToRows(dataView, this.host, this.dataCache, spec.preset);
       if (!mapped.isSegmented || mapped.cache.columnSignature !== prevSignature) {
         this.lastFetchRequestedAtRowCount = -1;
         this.fetchExhausted = false;

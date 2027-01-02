@@ -5,8 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  ALL_MIGRATOR_PRESETS,
   GGBI_VISUAL_TYPE,
   PBIR_VISUAL_CONTAINER_SCHEMA,
+  analyzeScriptForGgbi,
   generatePbirMigrationPatch,
   scanPbipProject,
   validatePbirPatch
@@ -167,5 +169,90 @@ describe("@ggbi/migrator PBIP/PBIR scanner & patcher", () => {
     });
     const mcpPatch = JSON.parse(patchText) as unknown;
     expect(validatePbirPatch(mcpPatch).valid).toBe(true);
+  }, 15000);
+
+  it("covers all 84 ggBI Studio v9 presets across R and Python scripts", () => {
+    expect(ALL_MIGRATOR_PRESETS).toHaveLength(84);
+    expect(new Set(ALL_MIGRATOR_PRESETS).size).toBe(84);
+
+    const cases: Array<[string, string, string, "R" | "Python"]> = [
+      ["library(skrf); smith_chart(z)", "R", "smith_chart", "R"],
+      ["import skrf as rf; ntw.plot_s_smith()", "Python", "smith_chart", "Python"],
+      ["library(BsMD); LenthPlot(lm_fit)", "R", "doe_effects_rsm", "R"],
+      ["import pyDOE; response_surface_plot()", "Python", "doe_effects_rsm", "Python"],
+      ["ggplot() + geom_curve(aes(x=lon1, y=lat1)) # od_flow", "R", "od_flow_map", "R"],
+      ["ax2 = ax.twinx(); ax2.plot(t, temp)", "Python", "multi_axis_strip", "Python"],
+      ["library(GGally); ggpairs(iris)", "R", "splom_pairs", "R"],
+      ["import seaborn as sns; sns.pairplot(df)", "Python", "splom_pairs", "Python"],
+      ["library(control); bode(sys)", "R", "bode_nyquist_freq", "R"],
+      ["from scipy import signal; signal.bode(sys)", "Python", "bode_nyquist_freq", "Python"],
+      ["library(EpiEstim); estimate_R(cases)", "R", "epi_curve_rt", "R"],
+      ["plot_edish(alt_uln, tbl_uln)", "R", "edish_hys_law", "R"],
+      ["library(PortfolioAnalytics); efficient_frontier(r)", "R", "efficient_frontier", "R"],
+      ["from pypfopt import EfficientFrontier; markowitz()", "Python", "efficient_frontier", "Python"],
+      ["library(ChainLadder); MackChainLadder(tri)", "R", "loss_triangle", "R"],
+      ["library(qqman); manhattan(gwas)", "R", "manhattan_qq", "R"],
+      ["library(WeibullR); weibull_plot(ttf)", "R", "weibull_reliability", "R"],
+      ["import networkx as nx; nx.draw(G)", "Python", "network_graph", "Python"],
+      ["from statsmodels.tsa.seasonal import seasonal_decompose", "Python", "stl_acf_timeseries", "Python"],
+      ["library(Seurat); DotPlot(obj)", "R", "scrna_dotplot", "R"],
+      ["library(fixest); iplot(model)", "R", "event_study_did", "R"],
+      ["library(HH); likert(survey)", "R", "likert_diverging", "R"],
+      ["library(mcr); mcreg(ref, test)", "R", "method_comparison_pb", "R"],
+      ["library(ggfortify); autoplot(lm(y~x))", "R", "regression_diagnostics", "R"],
+      ["from sklearn.metrics import ConfusionMatrixDisplay", "Python", "confusion_lift_gain", "Python"],
+      ["library(cmprsk); cuminc(time, status)", "R", "competing_risks_rmst", "R"],
+      ["library(SixSigma); ss.rr(part, op, val)", "R", "gage_rr_anova", "R"]
+    ];
+
+    for (const [script, provider, expectedPreset, expectedLang] of cases) {
+      const analysis = analyzeScriptForGgbi(script, provider);
+      expect(analysis.targetPreset, `${provider}: ${script}`).toBe(expectedPreset);
+      expect(analysis.sourceLanguage, `${provider}: ${script}`).toBe(expectedLang);
+
+      const patch = generatePbirMigrationPatch({
+        file: "test/visual.json",
+        pageId: "p1",
+        pageName: "Test",
+        visualName: "v1",
+        visualType: expectedLang === "Python" ? "pythonVisual" : "scriptVisual",
+        provider,
+        boundFields: ["T.A", "T.B", "T.C"],
+        script,
+        scriptPreview: script,
+        analysis
+      });
+      expect(validatePbirPatch(patch).valid).toBe(true);
+    }
+
+    // Wide presets emit `features` multi-column queryState
+    const splomPatch = generatePbirMigrationPatch({
+      file: "test/visual.json",
+      pageId: "p1",
+      pageName: "Test",
+      visualName: "v_splom",
+      visualType: "pythonVisual",
+      provider: "Python",
+      boundFields: ["Iris.SepalL", "Iris.SepalW", "Iris.PetalL"],
+      script: "sns.pairplot(df)",
+      scriptPreview: "sns.pairplot(df)",
+      analysis: analyzeScriptForGgbi("sns.pairplot(df)", "Python")
+    });
+    expect(splomPatch.visual.query.queryState.features?.projections).toHaveLength(3);
+
+    const stripPatch = generatePbirMigrationPatch({
+      file: "test/visual.json",
+      pageId: "p1",
+      pageName: "Test",
+      visualName: "v_strip",
+      visualType: "pythonVisual",
+      provider: "Python",
+      boundFields: ["Tel.Time", "Tel.Press", "Tel.Temp", "Tel.Flow"],
+      script: "ax2 = ax.twinx()",
+      scriptPreview: "ax2 = ax.twinx()",
+      analysis: analyzeScriptForGgbi("ax2 = ax.twinx()", "Python")
+    });
+    expect(stripPatch.visual.query.queryState.x?.projections).toHaveLength(1);
+    expect(stripPatch.visual.query.queryState.features?.projections).toHaveLength(3);
   });
 });

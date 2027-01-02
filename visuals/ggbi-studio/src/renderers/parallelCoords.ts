@@ -18,14 +18,26 @@ export function renderParallelCoords<TSelectionId>(
   const { panelGroup, panelRect, rows, spec, theme, highContrast, callbacks, clipId } = ctx;
   const isCompact = panelRect.width < 320 || panelRect.height < 200;
 
+  const resolveObsId = (r: (typeof rows)[number]): string => {
+    if (r.label !== null && r.label !== undefined && String(r.label).trim() !== "") {
+      return String(r.label).trim();
+    }
+    if (
+      (r.y2 === null || r.y2 === undefined) &&
+      r.y2Label !== null &&
+      r.y2Label !== undefined &&
+      String(r.y2Label).trim() !== ""
+    ) {
+      return String(r.y2Label).trim();
+    }
+    return String(r.rowIndex);
+  };
+
   const input: ParallelCoordsInputRow[] = [];
   for (const r of rows) {
     const dim = r.x !== null && r.x !== undefined ? String(r.x).trim() : "";
     const val = typeof r.y === "number" && Number.isFinite(r.y) ? r.y : null;
-    const obsId =
-      r.label !== null && r.label !== undefined && String(r.label).trim() !== ""
-        ? String(r.label).trim()
-        : String(r.rowIndex);
+    const obsId = resolveObsId(r);
     if (!dim || val === null) continue;
     input.push({
       obsId,
@@ -155,9 +167,7 @@ export function renderParallelCoords<TSelectionId>(
         stroke: color,
         "stroke-width": 1.35
       });
-      const matchRow = rows.find(
-        (r) => String(r.label ?? r.rowIndex).trim() === line.obsId
-      );
+      const matchRow = rows.find((r) => resolveObsId(r) === line.obsId);
       attachMarkInteractivity(path, {
         rowIndex: matchRow?.rowIndex ?? lIdx,
         ariaLabel: `${line.obsId} (${line.group})`,

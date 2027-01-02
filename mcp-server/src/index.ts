@@ -269,10 +269,10 @@ server.tool(
   async ({ visualDir, versionLabel }) => ({ content: [{ type: "text", text: JSON.stringify(generateGxpCsaTraceabilityReport(visualDir, versionLabel), null, 2) }] })
 );
 
-// 15. List all 70 ggBI v7 presets
+// 15. List all 84 ggBI v9 presets
 server.tool(
   "list_ggbi_presets",
-  "Return the full 70-preset catalog of ggBI v7 across 11 domains: Core (1-10, 70), Clinical v3/v4/v6/v7 (11-14, 21-23, 51-53, 67), SPC/Quality v3/v4 (15, 24-26), Analytics v3/v7 (16-20, 66), Finance/Risk v5/v6 (27-31, 54-55), Genomics/Omics v5/v6 (32-35, 58-59), Reliability/Ops v5/v6 (36-40, 56-57), Network/Causal/TS/Policy/Geo v5/v6/v7 (41-46, 60, 68), MLOps v6/v7 (47-50, 69), Survey & HR v7 (61-62), and Econometrics & MMM v7 (63-65).",
+  "Return the full 84-preset catalog of ggBI v9 across 13 domains: Core (1-10, 70), Clinical v3/v4/v6/v7/v8 (11-14, 21-23, 51-53, 67, 77-78), SPC/Quality v3/v4/v9 (15, 24-26, 84), Analytics v3/v7/v8 (16-20, 66, 79), Finance/Risk v5/v6 (27-31, 54-55), Genomics/Omics v5/v6 (32-35, 58-59), Reliability/Eng v5/v6/v8/v9 (36-40, 56-57, 80-82), Network/Causal/TS/Policy/Geo v5/v6/v7/v9 (41-46, 60, 68, 83), MLOps v6/v7 (47-50, 69), Survey & HR v7/v8 (61-62, 74-75), Econometrics & MMM v7 (63-65), ESG & Energy v8 (71-73), and Supply Chain v8 (76).",
   {},
   async () => {
     const catalog = [
@@ -355,7 +355,11 @@ server.tool(
       { num: 77, track: "Clinical v8", id: "edish_hys_law", name: "FDA eDISH / Hy's Law Hepatotoxicity (DILI)" },
       { num: 78, track: "Clinical v8", id: "epi_curve_rt", name: "Epidemic Curve + Instantaneous Rt (Cori 2013)" },
       { num: 79, track: "Analytics v8", id: "splom_pairs", name: "Scatterplot Matrix (SPLOM / ggpairs)" },
-      { num: 80, track: "Engineering v8", id: "bode_nyquist_freq", name: "Bode & Nyquist Frequency Response" }
+      { num: 80, track: "Engineering v8", id: "bode_nyquist_freq", name: "Bode & Nyquist Frequency Response" },
+      { num: 81, track: "Engineering v9", id: "multi_axis_strip", name: "Multi-Y-Axis Synchronized Telemetry Strip (LTTB)" },
+      { num: 82, track: "Engineering v9", id: "smith_chart", name: "RF Impedance Smith Chart (Γ, VSWR, Return Loss)" },
+      { num: 83, track: "Geo v9", id: "od_flow_map", name: "Offline Origin-Destination (OD) Flow Arc Map" },
+      { num: 84, track: "SPC v9", id: "doe_effects_rsm", name: "Six Sigma DOE Half-Normal (Lenth) & RSM Contour" }
     ];
     return { content: [{ type: "text", text: JSON.stringify(catalog, null, 2) }] };
   }

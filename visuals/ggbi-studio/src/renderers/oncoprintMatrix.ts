@@ -144,7 +144,15 @@ export function renderOncoprintMatrix<TSelectionId>(
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const geneRaw = r.label ?? r.facetRow ?? "";
+    const geneRaw =
+      r.label !== null && r.label !== undefined && String(r.label).trim() !== ""
+        ? r.label
+        : (r.y2 === null || r.y2 === undefined) &&
+            r.y2Label !== null &&
+            r.y2Label !== undefined &&
+            String(r.y2Label).trim() !== ""
+          ? r.y2Label
+          : r.facetRow ?? "";
     const gene = String(geneRaw).trim();
     const sample = r.x !== null && r.x !== undefined ? String(r.x).trim() : "";
     const alteration = r.color !== null && r.color !== undefined ? String(r.color).trim() : "";

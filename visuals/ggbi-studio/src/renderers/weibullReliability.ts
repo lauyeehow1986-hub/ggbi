@@ -13,6 +13,7 @@ import {
   drawCustomReferenceLines,
   elSvg,
   formatNum,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX,
@@ -107,7 +108,7 @@ function renderEmpty(
 export function renderWeibullReliability<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const relCfg = spec.reliabilityV5 ?? DEFAULT_GG_RELIABILITY_V5_CONFIG;
   const confidence = Number.isFinite(relCfg.weibullConfidence)
     ? Math.min(0.9999, Math.max(0.5, relCfg.weibullConfidence))
@@ -124,10 +125,14 @@ export function renderWeibullReliability<TSelectionId>(
   }
 
   const parsed: ParsedEntry[] = [];
+  let hasPositiveX = false;
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const xNum = toNumericX(row.x);
     const yNum = typeof row.y === "number" && Number.isFinite(row.y) ? row.y : null;
+    if (xNum !== null && xNum > 0) {
+      hasPositiveX = true;
+    }
     const time =
       xNum !== null && xNum > 0
         ? xNum
@@ -140,6 +145,9 @@ export function renderWeibullReliability<TSelectionId>(
     const event = parseEventFlag(row.y2);
     parsed.push({ row, time, event });
   }
+  const timeRole: "x" | "y" = hasPositiveX ? "x" : "y";
+  const fmtTime = (value: number, maxDecimals: number): string =>
+    formatRoleValue(timeRole, value, maxDecimals, columnFormats?.[timeRole]);
 
   // Sort identically to computeWeibullAnalysis so plotPoints match source rows 1:1.
   parsed.sort((a, b) => (a.time !== b.time ? a.time - b.time : b.event - a.event));
@@ -208,7 +216,7 @@ export function renderWeibullReliability<TSelectionId>(
   const xTicks: AxisTick[] = xRawTicks
     .map((lt) => ({
       pos: safeNum(xScale.scale(lt)),
-      label: formatNum(Math.exp(lt), Math.exp(lt) >= 100 ? 0 : 1)
+      label: fmtTime(Math.exp(lt), Math.exp(lt) >= 100 ? 0 : 1)
     }))
     .filter((t) => Number.isFinite(t.pos));
 
@@ -286,7 +294,7 @@ export function renderWeibullReliability<TSelectionId>(
                 "font-family": theme.fontFamily,
                 "font-size": 9
               },
-              `${ref.label}=${formatNum(ref.value, 1)}`
+              `${ref.label}=${fmtTime(ref.value, 1)}`
             )
           );
         }
@@ -346,10 +354,10 @@ export function renderWeibullReliability<TSelectionId>(
         items: [
           { displayName: "Model", value: "2-Parameter Weibull MLE" },
           { displayName: "β (Shape)", value: `${formatNum(result.beta, 3)} [${formatNum(result.betaCI.lower, 2)}, ${formatNum(result.betaCI.upper, 2)}]` },
-          { displayName: "η (Scale)", value: `${formatNum(result.eta, 2)} [${formatNum(result.etaCI.lower, 2)}, ${formatNum(result.etaCI.upper, 2)}]` },
-          { displayName: "B10", value: formatNum(result.b10, 2) },
-          { displayName: "B50", value: formatNum(result.b50, 2) },
-          { displayName: "MTTF", value: formatNum(result.mttf, 2) },
+          { displayName: "η (Scale)", value: `${fmtTime(result.eta, 2)} [${fmtTime(result.etaCI.lower, 2)}, ${fmtTime(result.etaCI.upper, 2)}]` },
+          { displayName: "B10", value: fmtTime(result.b10, 2) },
+          { displayName: "B50", value: fmtTime(result.b50, 2) },
+          { displayName: "MTTF", value: fmtTime(result.mttf, 2) },
           { displayName: "Regime", value: formatRegimeLabel(result.regime) },
           { displayName: "R² (rank)", value: formatNum(result.rSquared, 3) },
           { displayName: "CI Level", value: `${formatNum(result.confidence * 100, 0)}%` },
@@ -383,11 +391,11 @@ export function renderWeibullReliability<TSelectionId>(
     });
     attachMarkInteractivity(tickEl, {
       rowIndex: ce.row.rowIndex,
-      ariaLabel: `Right-censored observation at time ${formatNum(ce.time, 2)}`,
+      ariaLabel: `Right-censored observation at time ${fmtTime(ce.time, 2)}`,
       selectionId: ce.row.selectionId,
       tooltip: buildRowTooltip(ce.row, columnLabels, [
         { displayName: "Status", value: "Right-censored (0)" },
-        { displayName: "Time", value: formatNum(ce.time, 3) }
+        { displayName: "Time", value: fmtTime(ce.time, 3) }
       ]),
       callbacks,
       theme,
@@ -419,10 +427,10 @@ export function renderWeibullReliability<TSelectionId>(
     });
     attachMarkInteractivity(dot, {
       rowIndex: entry.row.rowIndex,
-      ariaLabel: `Failure at time ${formatNum(pt.time, 2)}, median rank ${formatNum(pt.medianRank * 100, 1)}%`,
+      ariaLabel: `Failure at time ${fmtTime(pt.time, 2)}, median rank ${formatNum(pt.medianRank * 100, 1)}%`,
       selectionId: entry.row.selectionId,
       tooltip: buildRowTooltip(entry.row, columnLabels, [
-        { displayName: "Time", value: formatNum(pt.time, 3) },
+        { displayName: "Time", value: fmtTime(pt.time, 3) },
         { displayName: "Event", value: "Failure (1)" },
         { displayName: "Bernard Rank", value: `${formatNum(pt.medianRank * 100, 2)}%` },
         { displayName: "ln(t)", value: formatNum(pt.lnTime, 3) },
@@ -454,10 +462,10 @@ export function renderWeibullReliability<TSelectionId>(
   // KPI Badge (adaptive full vs compact)
   const badgeFontSize = isCompact ? 8.5 : 10;
   const badgeLines = isCompact
-    ? [`β=${formatNum(result.beta, 2)} η=${formatNum(result.eta, 1)} | ${formatRegimeShort(result.regime)}`]
+    ? [`β=${formatNum(result.beta, 2)} η=${fmtTime(result.eta, 1)} | ${formatRegimeShort(result.regime)}`]
     : [
-        `β = ${formatNum(result.beta, 2)}   η = ${formatNum(result.eta, 1)}   ${formatRegimeShort(result.regime)}`,
-        `B10 = ${formatNum(result.b10, 1)}   B50 = ${formatNum(result.b50, 1)}   MTTF = ${formatNum(result.mttf, 1)}`,
+        `β = ${formatNum(result.beta, 2)}   η = ${fmtTime(result.eta, 1)}   ${formatRegimeShort(result.regime)}`,
+        `B10 = ${fmtTime(result.b10, 1)}   B50 = ${fmtTime(result.b50, 1)}   MTTF = ${fmtTime(result.mttf, 1)}`,
         `n = ${result.nFailures}/${result.nTotal} fail · ${formatNum(result.confidence * 100, 0)}% CI · R² = ${formatNum(result.rSquared, 3)}`
       ];
 

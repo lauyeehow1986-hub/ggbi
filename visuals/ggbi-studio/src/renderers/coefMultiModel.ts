@@ -8,7 +8,7 @@ import {
   drawCustomReferenceLines,
   elSvg,
   extentOf,
-  formatNum,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   truncateLabel
@@ -18,7 +18,7 @@ import type { PanelRenderContext, PanelRenderResult } from "./types";
 export function renderCoefMultiModel<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>
 ): PanelRenderResult {
-  const { panelGroup, panelRect, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, panelRect, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const nullValue = spec.surveyEconV7?.coefNullValue ?? 0;
   const isCompact = panelRect.width < 320 || panelRect.height < 200;
 
@@ -76,7 +76,7 @@ export function renderCoefMultiModel<TSelectionId>(
   const yScale = createBandScale(res.terms, [plotRect.y, plotRect.y + plotRect.height], 0.25);
 
   drawAxesAndGrid(panelGroup, plotRect, theme, {
-    xTicks: buildNumericTicks(xScale, plotRect.width, 2),
+    xTicks: buildNumericTicks(xScale, plotRect.width, 2, columnFormats?.y),
     yTicks: res.terms.map((t) => ({
       pos: yScale.center(t),
       label: truncateLabel(t, isCompact ? 10 : 20)
@@ -168,15 +168,15 @@ export function renderCoefMultiModel<TSelectionId>(
     );
     attachMarkInteractivity(marker, {
       rowIndex: matchRow?.rowIndex ?? marks,
-      ariaLabel: `${pt.term} (${pt.model}): ${formatNum(pt.estimate, 3)} [${formatNum(pt.ci95Lower, 3)}, ${formatNum(pt.ci95Upper, 3)}]`,
+      ariaLabel: `${pt.term} (${pt.model}): ${formatRoleValue("y", pt.estimate, 3, columnFormats?.y)} [${formatRoleValue("y", pt.ci95Lower, 3, columnFormats?.y)}, ${formatRoleValue("y", pt.ci95Upper, 3, columnFormats?.y)}]`,
       selectionId: matchRow?.selectionId ?? rows[0].selectionId,
       tooltip: {
         items: [
           { displayName: "Term", value: pt.term },
           { displayName: "Model", value: pt.model },
-          { displayName: "Estimate", value: formatNum(pt.estimate, 3) },
-          { displayName: "SE", value: formatNum(pt.se, 3) },
-          { displayName: "95% CI", value: `[${formatNum(pt.ci95Lower, 3)}, ${formatNum(pt.ci95Upper, 3)}]` },
+          { displayName: "Estimate", value: formatRoleValue("y", pt.estimate, 3, columnFormats?.y) },
+          { displayName: "SE", value: formatRoleValue("y", pt.se, 3, columnFormats?.y) },
+          { displayName: "95% CI", value: `[${formatRoleValue("y", pt.ci95Lower, 3, columnFormats?.y)}, ${formatRoleValue("y", pt.ci95Upper, 3, columnFormats?.y)}]` },
           { displayName: `vs Null (${nullValue})`, value: pt.significant ? "Significant *" : "Not Sig." }
         ],
         selectionId: matchRow?.selectionId ?? rows[0].selectionId

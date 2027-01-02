@@ -96,3 +96,24 @@ export {
   type BodeSeriesResult,
   type BodeNyquistResult
 } from "./bodeNyquist.js";
+
+export {
+  computeMultiAxisStrip,
+  type MultiAxisStripInputRow,
+  type MultiAxisStripPoint,
+  type MultiAxisStripSeries,
+  type MultiAxisStripOptions,
+  type MultiAxisStripResult
+} from "./multiAxisStrip.js";
+
+export {
+  computeSmithChart,
+  type SmithInputRow,
+  type SmithPoint,
+  type SmithSeries,
+  type SmithCircle,
+  type SmithVswrRing,
+  type SmithArc,
+  type SmithOptions,
+  type SmithResult
+} from "./smithChart.js";

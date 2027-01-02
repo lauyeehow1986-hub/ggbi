@@ -11,6 +11,7 @@ import {
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
+  createStyledYScale,
   drawAxesAndGrid,
   drawCustomReferenceLines,
   elSvg,
@@ -230,7 +231,7 @@ export function renderEfficientFrontier<TSelectionId>(
   const yExtent = extentOf(allRets, 0.12);
 
   const xScale = createLinearScale([xMin, xMax], [panelRect.x, panelRect.x + panelRect.width]);
-  const yScale = createLinearScale(yExtent, [panelRect.y + panelRect.height, panelRect.y]);
+  const yScale = createStyledYScale(yExtent, panelRect.y + panelRect.height, panelRect.y, spec.styling);
 
   const xTicks = buildNumericTicks(xScale, panelRect.width).map((t) => ({
     pos: t.pos,

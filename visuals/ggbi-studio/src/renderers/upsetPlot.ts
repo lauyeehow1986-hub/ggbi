@@ -21,7 +21,19 @@ export function renderUpSetPlot<TSelectionId>(
   const barColor = isHc ? (highContrast?.hyperlink ?? strokeMain) : getDiscreteColor(spec.palette, 0, 4);
   const setBarColor = isHc ? strokeMain : getDiscreteColor(spec.palette, 1, 4);
 
-  const result = computeUpSetIntersections(rows, {
+  const normalizedRows = rows.map((row) => {
+    const hasLabel = row.label !== null && row.label !== undefined && String(row.label).trim() !== "";
+    const y2Fallback =
+      (row.y2 === null || row.y2 === undefined) &&
+      row.y2Label !== null &&
+      row.y2Label !== undefined &&
+      String(row.y2Label).trim() !== ""
+        ? String(row.y2Label).trim()
+        : null;
+    return !hasLabel && y2Fallback ? { ...row, label: y2Fallback } : row;
+  });
+
+  const result = computeUpSetIntersections(normalizedRows, {
     maxSets: isCompact ? 6 : 10,
     maxIntersections: isCompact ? 10 : 20
   });

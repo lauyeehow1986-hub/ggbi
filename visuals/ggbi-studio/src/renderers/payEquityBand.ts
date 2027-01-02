@@ -7,8 +7,14 @@ import {
   type HighContrastPalette
 } from "@ggbi/core";
 import type { RepelObstacle } from "@ggbi/repel";
+import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildAreaPath,
   buildLinePath,
@@ -18,7 +24,7 @@ import {
   drawCustomReferenceLines,
   elSvg,
   formatNum,
-  formatPbiValue,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX,
@@ -127,6 +133,7 @@ export function renderPayEquityBand<TSelectionId>(
 
   const inputs: PayEquityInputRow[] = [];
   const rowByIndex = new Map<number, GGDataRow<TSelectionId>>();
+  const idsByGroup = new Map<string, TSelectionId[]>();
   let hasLabelBound = false;
 
   for (const row of rows) {
@@ -148,6 +155,12 @@ export function renderPayEquityBand<TSelectionId>(
       row.color !== null && row.color !== undefined && String(row.color).trim() !== ""
         ? String(row.color).trim()
         : "All";
+    const grpIds = idsByGroup.get(grpStr);
+    if (grpIds) {
+      grpIds.push(row.selectionId);
+    } else {
+      idsByGroup.set(grpStr, [row.selectionId]);
+    }
     inputs.push({
       x: xv,
       pay,
@@ -296,15 +309,17 @@ export function renderPayEquityBand<TSelectionId>(
   });
 
   const alertColor = isHC ? (highContrast?.bad ?? highContrast?.foreground ?? "#FFFFFF") : "#D55E00";
-  const fmtPay = (v: number): string =>
-    columnFormats?.y ? formatPbiValue(v, columnFormats.y, 0) : formatNum(v, 0);
-  const fmtX = (v: number): string =>
-    columnFormats?.x ? formatPbiValue(v, columnFormats.x, 1) : formatNum(v, 1);
+  const fmtPay = (v: number): string => formatRoleValue("y", v, 0, columnFormats?.y);
+  const fmtX = (v: number): string => formatRoleValue("x", v, 1, columnFormats?.x);
 
   const ptsG = elSvg("g", { class: "ggbi-payequity-points" });
   const pointR = panelRect.width < 320 ? 3.5 : result.points.length > 150 ? 3.2 : 4.5;
   const obstacles: RepelObstacle[] = [];
   const outlierCandidates: Array<{ pt: (typeof result.points)[number]; px: number; py: number }> = [];
+
+  const useCanvas = result.points.length > ctx.canvasThreshold;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
 
   let markCount = 0;
   for (const pt of result.points) {
@@ -314,71 +329,91 @@ export function renderPayEquityBand<TSelectionId>(
 
     const fill = groupColorMap.get(pt.group) ?? theme.accent;
     const isOutlier = pt.status !== "in_band";
+    const stroke = isOutlier
+      ? alertColor
+      : isHC
+        ? (highContrast?.background ?? "#000000")
+        : theme.panelBackground;
 
     if (isOutlier) {
-      ptsG.appendChild(
-        elSvg("circle", {
-          class: "ggbi-payequity-outlier-ring",
-          cx: safeNum(px),
-          cy: safeNum(py),
-          r: safeNum(pointR + 2.8),
-          fill: "none",
-          stroke: alertColor,
-          "stroke-width": 1.8,
-          "pointer-events": "none"
-        })
-      );
       outlierCandidates.push({ pt, px, py });
+      if (!useCanvas) {
+        ptsG.appendChild(
+          elSvg("circle", {
+            class: "ggbi-payequity-outlier-ring",
+            cx: safeNum(px),
+            cy: safeNum(py),
+            r: safeNum(pointR + 2.8),
+            fill: "none",
+            stroke: alertColor,
+            "stroke-width": 1.8,
+            "pointer-events": "none"
+          })
+        );
+      }
     }
-
-    const circle = elSvg("circle", {
-      class: isOutlier ? "ggbi-payequity-point ggbi-payequity-outlier" : "ggbi-payequity-point",
-      cx: safeNum(px),
-      cy: safeNum(py),
-      r: safeNum(pointR),
-      fill,
-      stroke: isOutlier
-        ? alertColor
-        : isHC
-          ? (highContrast?.background ?? "#000000")
-          : theme.panelBackground,
-      "stroke-width": isOutlier ? 1.5 : 1
-    });
 
     const row = rowByIndex.get(pt.rowIndex);
-    if (row) {
-      const statusLabel =
-        pt.status === "under"
-          ? "Below Band (<85%)"
-          : pt.status === "over"
-            ? "Above Band (>115%)"
-            : "In Band (±15%)";
-      const items = [
-        { displayName: columnLabels.label ?? "Staff ID", value: pt.label },
-        { displayName: columnLabels.color ?? "Cohort", value: pt.group },
-        { displayName: xTitle, value: fmtX(pt.x) },
-        { displayName: yTitle, value: fmtPay(pt.pay) },
-        { displayName: "Expected Pay", value: fmtPay(pt.expectedPay) },
-        { displayName: "Compa-Ratio", value: `${formatNum(pt.compaRatio * 100, 1)}%` },
-        { displayName: "Residual", value: `${pt.residualPct >= 0 ? "+" : ""}${formatNum(pt.residualPct, 1)}%` },
-        { displayName: "Status", value: statusLabel }
-      ];
-      for (const extra of row.tooltipExtras) {
-        items.push({ displayName: extra.displayName, value: extra.value });
-      }
-      attachMarkInteractivity(circle, {
-        rowIndex: row.rowIndex,
-        ariaLabel: `${pt.label} (${pt.group}): ${fmtPay(pt.pay)}, compa-ratio ${formatNum(pt.compaRatio * 100, 1)}% (${statusLabel})`,
-        selectionId: row.selectionId,
-        tooltip: { items, selectionId: row.selectionId },
-        callbacks,
-        theme,
-        highContrast,
-        baseOpacity: isHC ? 1 : isOutlier ? 0.95 : 0.78
-      });
-    }
+    const statusLabel =
+      pt.status === "under"
+        ? "Below Band (<85%)"
+        : pt.status === "over"
+          ? "Above Band (>115%)"
+          : "In Band (±15%)";
+    const items = row
+      ? [
+          { displayName: columnLabels.label ?? "Staff ID", value: pt.label },
+          { displayName: columnLabels.color ?? "Cohort", value: pt.group },
+          { displayName: xTitle, value: fmtX(pt.x) },
+          { displayName: yTitle, value: fmtPay(pt.pay) },
+          { displayName: "Expected Pay", value: fmtPay(pt.expectedPay) },
+          { displayName: "Compa-Ratio", value: `${formatNum(pt.compaRatio * 100, 1)}%` },
+          { displayName: "Residual", value: `${pt.residualPct >= 0 ? "+" : ""}${formatNum(pt.residualPct, 1)}%` },
+          { displayName: "Status", value: statusLabel },
+          ...row.tooltipExtras.map((extra) => ({ displayName: extra.displayName, value: extra.value }))
+        ]
+      : [];
 
-    ptsG.appendChild(circle);
+    if (useCanvas) {
+      if (row) {
+        canvasItems.push({
+          x: safeNum(px),
+          y: safeNum(py),
+          r: Math.max(1.8, Math.min(4.8, isOutlier ? pointR * 0.95 : pointR * 0.72)),
+          fill,
+          stroke,
+          opacity: isHC ? 1 : isOutlier ? 0.94 : 0.72,
+          rowIndex: row.rowIndex,
+          selectionId: row.selectionId,
+          tooltip: { items, selectionId: row.selectionId }
+        });
+      }
+    } else {
+      const circle = elSvg("circle", {
+        class: isOutlier ? "ggbi-payequity-point ggbi-payequity-outlier" : "ggbi-payequity-point",
+        cx: safeNum(px),
+        cy: safeNum(py),
+        r: safeNum(pointR),
+        fill,
+        stroke,
+        "stroke-width": isOutlier ? 1.5 : 1
+      });
+
+      if (row) {
+        attachMarkInteractivity(circle, {
+          rowIndex: row.rowIndex,
+          ariaLabel: `${pt.label} (${pt.group}): ${fmtPay(pt.pay)}, compa-ratio ${formatNum(pt.compaRatio * 100, 1)}% (${statusLabel})`,
+          selectionId: row.selectionId,
+          tooltip: { items, selectionId: row.selectionId },
+          callbacks,
+          theme,
+          highContrast,
+          baseOpacity: isHC ? 1 : isOutlier ? 0.95 : 0.78
+        });
+      }
+
+      ptsG.appendChild(circle);
+    }
     markCount++;
     if (obstacles.length < 250) {
       obstacles.push({ x: px, y: py, radius: isOutlier ? pointR + 3 : pointR + 1 });
@@ -386,6 +421,28 @@ export function renderPayEquityBand<TSelectionId>(
   }
   contentG.appendChild(ptsG);
   panelGroup.appendChild(contentG);
+
+  if (useCanvas) {
+    renderMode = "hybrid_canvas";
+    const c2d = ctx.ensureCanvas(canvasItems.length);
+    if (c2d) {
+      c2d.save();
+      c2d.beginPath();
+      c2d.rect(panelRect.x, panelRect.y, panelRect.width, panelRect.height);
+      c2d.clip();
+      // Draw outlier rings underneath Canvas2D scatter points
+      for (const out of outlierCandidates) {
+        c2d.beginPath();
+        c2d.arc(safeNum(out.px), safeNum(out.py), Math.max(2.8, Math.min(6.6, pointR * 0.95 + 1.8)), 0, Math.PI * 2);
+        c2d.strokeStyle = alertColor;
+        c2d.lineWidth = 1.4;
+        c2d.stroke();
+      }
+      drawCanvasPoints(c2d, canvasItems);
+      c2d.restore();
+    }
+    attachCanvasPointHitOverlay(panelGroup, panelRect, canvasItems, callbacks);
+  }
 
   // Custom reference lines & annotations
   drawCustomReferenceLines(
@@ -431,9 +488,9 @@ export function renderPayEquityBand<TSelectionId>(
     );
   }
 
-  // Compact top-left cohort legend when multiple cohorts exist
+  // Compact top-left cohort legend when multiple cohorts exist (clickable for cross-filtering)
   if (groups.length > 1 && panelRect.width >= 340 && panelRect.height >= 200) {
-    const legG = elSvg("g", { class: "ggbi-payequity-legend", "pointer-events": "none" });
+    const legG = elSvg("g", { class: "ggbi-payequity-legend" });
     const legFont = Math.min(9.5, theme.fontSizeLabel);
     let lx = panelRect.x + 8;
     const ly = panelRect.y + 14;
@@ -444,7 +501,8 @@ export function renderPayEquityBand<TSelectionId>(
       if (lx + itemW > maxRight && lx > panelRect.x + 8) {
         break;
       }
-      legG.appendChild(
+      const itemG = elSvg("g", { class: "ggbi-legend-item" });
+      itemG.appendChild(
         elSvg("circle", {
           cx: safeNum(lx + 4),
           cy: safeNum(ly - 3),
@@ -470,7 +528,9 @@ export function renderPayEquityBand<TSelectionId>(
         label
       );
       txt.style.paintOrder = "stroke fill";
-      legG.appendChild(txt);
+      itemG.appendChild(txt);
+      attachLegendSelection(itemG, grp, idsByGroup.get(grp) ?? [], callbacks);
+      legG.appendChild(itemG);
       lx += itemW;
     }
     panelGroup.appendChild(legG);
@@ -488,7 +548,7 @@ export function renderPayEquityBand<TSelectionId>(
   drawKpiBadge(panelGroup, panelRect, badgeText, theme, highContrast);
 
   return {
-    renderMode: "svg",
+    renderMode,
     markCount,
     visibleLabelCount
   };

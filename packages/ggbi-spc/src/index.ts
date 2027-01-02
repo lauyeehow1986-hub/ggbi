@@ -102,3 +102,17 @@ export {
   type GageRrMetrics,
   type GageRrResult
 } from "./gageRrEngine.js";
+
+export {
+  computeDoeHalfNormal,
+  computeRsmContour,
+  type DoeEffectInput,
+  type DoeEffectPoint,
+  type DoeHalfNormalOptions,
+  type DoeHalfNormalResult,
+  type RsmContourOptions,
+  type RsmContourResult,
+  type RsmPointInput,
+  type RsmQuadraticCoefficients,
+  type RsmStationaryType
+} from "./doeEffectsRsm.js";

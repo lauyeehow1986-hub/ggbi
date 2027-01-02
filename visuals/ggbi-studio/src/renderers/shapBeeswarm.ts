@@ -23,7 +23,18 @@ export function renderShapBeeswarm<TSelectionId>(
   const { panelGroup, panelRect, rows, spec, theme, highContrast, callbacks, defs, panelId } = ctx;
   const mode = spec.analytics?.shapMode ?? "beeswarm";
   const isHC = Boolean(highContrast?.isHighContrast);
-  const shap = prepareShapData(rows, { maxFeatures: 14, baseValue: 0 });
+  const normalizedRows = rows.map((row) => {
+    const hasLabel = row.label !== null && row.label !== undefined && String(row.label).trim() !== "";
+    const y2Fallback =
+      (row.y2 === null || row.y2 === undefined) &&
+      row.y2Label !== null &&
+      row.y2Label !== undefined &&
+      String(row.y2Label).trim() !== ""
+        ? String(row.y2Label).trim()
+        : null;
+    return !hasLabel && y2Fallback ? { ...row, label: y2Fallback } : row;
+  });
+  const shap = prepareShapData(normalizedRows, { maxFeatures: 14, baseValue: 0 });
 
   if (shap.features.length === 0) {
     drawAxesAndGrid(panelGroup, panelRect, theme, { xTicks: [], yTicks: [] });

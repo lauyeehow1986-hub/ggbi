@@ -282,6 +282,28 @@ All **`v7.1` Universal Depth & UX Sweep** features (universal `formatPbiValue()`
 8. **`bodeNyquistFreq.ts` (Page 84):** Widened controller legend truncation (`16 → 30` chars on non-compact viewports) so full `Loop K=4 (Stable)` and `Loop K=6.5 (Tight PM)` labels display without ellipsis.
 
 *(Regression tests added in `visuals/ggbi-studio/tests/v801.regressions.test.ts` (`8/8` green) and `packages/ggbi-esg-ops/tests/esgOps.test.ts` (`6/6` green); `8.0.1.0.pbiviz` re-imported live via `Update` → `OK` and all 8 patched pages visually re-verified inside Power BI Desktop.)*
-8. **`regressionDiagnostics.ts` (Page 74 — `ggrepel-ts`):** Routed influential labels per sub-panel through `renderRepelLabels()` (`RepelObstacle` list, `fontSize: 8.5`, `maxOverlaps: 10`, `boxPadding: 4`, `pointPadding: 4`), completely eliminating the Normal Q-Q collision between `Chrysler Imperial`, `Fiat 128`, and `Toyota Corolla`.
 
-*(Regression tests added in `visuals/ggbi-studio/tests/v701.regressions.test.ts` (`4/4` green); `7.0.1.0.pbiviz` re-imported live via `Update` and all 6 patched pages visually re-verified inside Power BI Desktop.)*
+---
+
+## `v8.1 / v9.0.0 → v9.0.1` Live Power BI Desktop Stress Test (Pages 85–90 — Wide-Table Auto-Unpivot, Depth Sweep & 4 New v9 Presets)
+
+All **`v8.1` Universal Platform Depth** upgrades (optional multi-column **`Features / Values (Wide)`** role with zero-Power-Query auto-unpivot, `y2Label` fallback across 8 multi-role renderers, styling/format helper wiring on 5 renderers, and LTTB + Hybrid Canvas2D + clickable legend/`formatRoleValue` on 5 heavy renderers), the **84-Preset R + Python PBIP Auto-Migrator**, and the **4 new `ggBI Studio v9.0` presets (Presets 81–84)** inside existing zero-dep packages (`@ggbi/core`, `@ggbi/reliability`, `@ggbi/network`, `@ggbi/spc`) were loaded via `datasets/load_v9_tables.tmdl` (`Tables (92)` total) and live-tested inside Power BI Desktop using `cua-driver`, followed by **4 live defects + 1 empty-state hint** patched in **`v9.0.1.0`** (`425,659` B, SHA-256 `4DECD25AC80563EC462F92C327B5659835657C6739BB10E82D14A279E82A6650`, saved `datasets/ggBI_StressTest.pbix` **`1,966,384` B**, **`90` pages**). Existing **Page 75 (`macc_abatement`)** was also regression-verified on `9.0.0.0` before adding Pages 85–90.
+
+### Live Verification Matrix (`v9.0.1.0`)
+| Page | # | Preset / UX Feature | Dataset | Field Wells / Modes Verified | Result (`v9.0.1.0`) | Evidence Screenshot |
+|---|---|---|---|---|---|---|
+| **85** | UX | Wide-Table Auto-Unpivot (`splom_pairs`) | `v9_wide_sensors` | `Features (Wide)=PetalLength, SepalWidth`, `Color=Species` | **PASS** *(2×2 SPLOM `r = -0.54***, n = 90`, bimodal & Gaussian KDEs, OLS — zero Power Query unpivot)* | [v9_ux_wide_unpivot.png](docs/assets/screenshots/v9_ux_wide_unpivot.png) |
+| **86** | 81 | `multi_axis_strip` | `v9_wide_sensors` | `X=Time_Idx`, `Features (Wide)=Flow_Lpm, Pressure_Bar, Speed_RPM, Temp_C` | **PASS** *(4 staggered color-coded independent Y-axes, zero overlap)* | [v9_p85_multi_axis_strip.png](docs/assets/screenshots/v9_p85_multi_axis_strip.png) |
+| **87** | 82 | `smith_chart` | `v9_rf_smith` | `X=R_ohm`, `Y=X_ohm`, `Y2/Color=Sweep`, `Label=Freq_GHz` | **PASS** *(2 clean sweeps `Patch_Antenna`/`PI_Matched`, haloed VSWR 1.5/2/3 rings, `ggrepel-ts` freq labels, `Z₀ = 50Ω (norm) · Min VSWR = 1 · Best RL = 120 dB`)* | [v9_p86_smith_chart.png](docs/assets/screenshots/v9_p86_smith_chart.png) |
+| **88** | 83 | `od_flow_map` | `v9_od_flows` | `X=Origin`, `Y=Volume`, `Color=Dest`, `Size=Hub_Weight`, `Y2=Mode` | **PASS** *(full-canvas offline world continents, 22 curved bidirectional Air/Sea arcs, 21 hubs, collision-free IATA labels, `10,440` total)* | [v9_p87_od_flow_map.png](docs/assets/screenshots/v9_p87_od_flow_map.png) |
+| **89** | 84 | `doe_effects_rsm` (Half-Normal) | `v9_doe_effects` | `X=Effect_Label`, `Y=Effect_Estimate` | **PASS** *(`PSE=1.05 · ME=2.7 · SME=5.48 · Active=4/15`, red diamonds, zero label overlap)* | [v9_p88_doe_half_normal.png](docs/assets/screenshots/v9_p88_doe_half_normal.png) |
+| **90** | 84 | `doe_effects_rsm` (RSM Contour) | `v9_doe_rsm` | `X=Temp_C`, `Y=Yield_Pct`, `Y2=Pressure_Bar` | **PASS** *(filled viridis surface `47→92.3`, CCD points, haloed `MAXIMUM (92.3)` at `(173.4, 2.4)`, `R² = 0.997 · RMSE = 0.32`)* | [v9_p88_doe_rsm_contour.png](docs/assets/screenshots/v9_p88_doe_rsm_contour.png) |
+
+### 4 Live Defects & 1 Empty-State Hint Fixed and Re-Verified in `v9.0.1.0`
+1. **`odFlowMap.ts` (Page 88):** Normalized `[0, 1]` world-outline coordinates were drawn directly as pixel values → scaled all polygons, arcs, Bezier control points, and hubs by `mapW` and `mapH`.
+2. **`doeEffectsRsm.ts` (Page 90):** `drawAxesAndGrid()` painted an opaque `.ggbi-panel-bg` rectangle over `ggbi-rsm-grid` → moved `drawAxesAndGrid()` before `gridG`, added `paintOrder: "stroke fill"` halo on `MAXIMUM (92.3)`, and adjusted colorbar label spacing.
+3. **`multiAxisStrip.ts` (Page 86):** Adjacent top Y-axis spine titles touched → widened `axisSlotW` (`50 → 66`), added `+12` right margin, staggered outer spine titles (`plotY - 15` vs `plotY - 5`), and nudged legend start right.
+4. **`smithChart.ts` (Page 87):** 1-click checkboxes assigned `Sweep → Y2` and `Label → Color` → added smart `y2Label` swap when `Label` is unbound and `y2Label` has fewer distinct groups than `Color`, haloed `VSWR` labels, and capped legend at 10 items (`+N more`) with `tx - 108`.
+5. **`splomPairs.ts` (Empty-State Hint):** Updated empty-state prompt to mention `"Features / Values (Wide)"`.
+
+*(Regression tests added in `visuals/ggbi-studio/tests/v901.regressions.test.ts` (`5/5` green), `v81.platform.test.ts` (`4/4` green), and `v9.renderers.test.ts` (`5/5` green); `9.0.1.0.pbiviz` re-imported live via `Update` → `Import successful` and all patched pages visually re-verified inside Power BI Desktop.)*

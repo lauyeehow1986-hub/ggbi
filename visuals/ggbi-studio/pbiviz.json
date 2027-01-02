@@ -4,8 +4,8 @@
     "displayName": "ggBI Studio (Grammar of Graphics + ggrepel)",
     "guid": "ggBIStudioA1B2C3D4E5F64789ABCD1234567890EF",
     "visualClassName": "Visual",
-    "version": "8.0.1.0",
-    "description": "Native TypeScript 80-preset ggplot2-grade Grammar of Graphics visual across 13 domains (Core 10 + plot.lm, Clinical v3-v8 incl. eDISH & Epi Rt, SPC/Quality v3/v4, Analytics v3-v8 incl. SPLOM, Finance/Risk v5/v6, Omics v5/v6, Reliability/Eng v5-v8 incl. Bode/Nyquist, Network/Policy/Geo v5-v7, MLOps v6/v7, Survey/Econ v7, ESG & Energy v8, HR & Supply Chain v8) with universal formatPbiValue, ggrepel-ts annotations, category sort, DAX hex color pass-through, ? field guide drawer, Power BI theme colors, WCAG 2.2 AA, 6 locales, zero network calls.",
+    "version": "9.0.1.0",
+    "description": "Native TypeScript 84-preset ggplot2-grade Grammar of Graphics visual across 13 domains (Core 10 + plot.lm, Clinical v3-v8, SPC/Quality v3/v4/v9 incl. DOE/RSM, Analytics v3-v8, Finance/Risk v5/v6, Omics v5/v6, Reliability/Eng v5-v9 incl. Multi-Axis Strip & Smith Chart, Network/Policy/Geo v5-v9 incl. Offline OD Flow Map, MLOps v6/v7, Survey/Econ v7, ESG & Energy v8, HR & Supply Chain v8) with wide-table auto-unpivot, LTTB downsampling, universal formatPbiValue, ggrepel-ts annotations, Power BI theme colors, WCAG 2.2 AA, 6 locales, zero network calls.",
     "supportUrl": "https://github.com/lauyeehow1986-hub/ggbi/issues",
     "gitHubUrl": "https://github.com/lauyeehow1986-hub/ggbi"
   },

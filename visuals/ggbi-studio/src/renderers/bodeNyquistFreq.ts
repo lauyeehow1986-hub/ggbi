@@ -1,6 +1,12 @@
-import { createLinearScale, createLog10Scale, type GGDataRow } from "@ggbi/core";
+import {
+  createLinearScale,
+  createLog10Scale,
+  lttbDownsample,
+  type GGDataRow
+} from "@ggbi/core";
 import { computeBodeNyquist, type BodeInputRow, type BodeSeriesResult } from "@ggbi/reliability";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildLinePath,
   buildNumericTicks,
@@ -8,6 +14,7 @@ import {
   drawCustomReferenceLines,
   elSvg,
   formatNum,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX,
@@ -43,11 +50,14 @@ function renderEmpty(
   return { renderMode: "svg", markCount: 0, visibleLabelCount: 0 };
 }
 
+const LTTB_THRESHOLD = 600;
+
 function buildDecadeTicks(
   scale: { scale(v: number): number; ticks(count?: number): number[] },
   minFreq: number,
   maxFreq: number,
-  spanPx: number
+  spanPx: number,
+  formatString?: string
 ): AxisTick[] {
   const minExp = Math.floor(Math.log10(Math.max(1e-9, minFreq)));
   const maxExp = Math.ceil(Math.log10(Math.max(1e-9, maxFreq)));
@@ -74,9 +84,9 @@ function buildDecadeTicks(
     const pos = scale.scale(v);
     if (!Number.isFinite(pos)) continue;
     if (ticks.length > 0 && Math.abs(pos - ticks[ticks.length - 1].pos) < minSpacing) continue;
-    ticks.push({ pos, label: formatNum(v, 2) });
+    ticks.push({ pos, label: formatRoleValue("x", v, 2, formatString) });
   }
-  return ticks.length >= 2 ? ticks : buildNumericTicks(scale, spanPx, 2);
+  return ticks.length >= 2 ? ticks : buildNumericTicks(scale, spanPx, 2, formatString);
 }
 
 function formatStabilityBadge(primary: BodeSeriesResult): { text: string; status: "stable" | "unstable" | "na" } {
@@ -101,6 +111,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
     spec,
     theme,
     columnLabels,
+    columnFormats,
     highContrast,
     callbacks,
     clipId
@@ -109,6 +120,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
   const isNyquist = spec.esgOpsV8?.freqMode === "nyquist";
   const inputs: BodeInputRow[] = [];
   const repRowBySeries = new Map<string, { row: GGDataRow<TSelectionId>; rowIndex: number }>();
+  const idsBySeries = new Map<string, TSelectionId[]>();
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
@@ -134,6 +146,12 @@ export function renderBodeNyquistFreq<TSelectionId>(
         : undefined;
     inputs.push({ freq, magDb, phaseDeg, series });
     const key = series ?? "System";
+    const sIds = idsBySeries.get(key);
+    if (sIds) {
+      sIds.push(row.selectionId);
+    } else {
+      idsBySeries.set(key, [row.selectionId]);
+    }
     if (!repRowBySeries.has(key)) {
       repRowBySeries.set(key, { row, rowIndex: i });
     }
@@ -233,7 +251,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
     )
   );
 
-  // Legend along left side of header
+  // Clickable legend along left side of header
   let lx = panelRect.x;
   const ly = badgeY + badgeH * 0.5;
   const lgFont = isCompact ? 8 : 9.5;
@@ -242,7 +260,8 @@ export function renderBodeNyquistFreq<TSelectionId>(
     const iw = lbl.length * lgFont * 0.56 + 22;
     if (lx + iw > badgeX - 8) break;
     const col = seriesColors.get(s.name) ?? theme.accent;
-    panelGroup.appendChild(
+    const itemG = elSvg("g", { class: "ggbi-legend-item" });
+    itemG.appendChild(
       elSvg("line", {
         x1: safeNum(lx),
         y1: safeNum(ly),
@@ -252,7 +271,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
         "stroke-width": 2.2
       })
     );
-    panelGroup.appendChild(
+    itemG.appendChild(
       elSvg(
         "text",
         {
@@ -267,7 +286,23 @@ export function renderBodeNyquistFreq<TSelectionId>(
         lbl
       )
     );
+    attachLegendSelection(itemG, s.name, idsBySeries.get(s.name) ?? [], callbacks);
+    panelGroup.appendChild(itemG);
     lx += iw;
+  }
+
+  const fmtFreq = (v: number): string => formatRoleValue("x", v, 3, columnFormats?.x);
+  const fmtMag = (v: number): string =>
+    columnFormats?.y ? formatRoleValue("y", v, 2, columnFormats.y) : `${formatNum(v, 2)} dB`;
+  const fmtPhase = (v: number): string =>
+    columnFormats?.y2 ? formatRoleValue("y2", v, 1, columnFormats.y2) : `${formatNum(v, 1)}°`;
+
+  const totalPoints = result.series.reduce((acc, s) => acc + s.points.length, 0);
+  const useCanvas = totalPoints > ctx.canvasThreshold;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const c2d = useCanvas ? ctx.ensureCanvas(totalPoints) : null;
+  if (useCanvas) {
+    renderMode = "hybrid_canvas";
   }
 
   let markCount = 0;
@@ -349,55 +384,85 @@ export function renderBodeNyquistFreq<TSelectionId>(
       })
     );
 
-    // Parametric Nyquist curves
+    // Parametric Nyquist curves (LTTB-downsampled > 600 pts; Canvas2D > canvasThreshold)
+    if (c2d) {
+      c2d.save();
+      c2d.beginPath();
+      c2d.rect(plotRect.x, plotRect.y, plotRect.width, plotRect.height);
+      c2d.clip();
+      c2d.lineJoin = "round";
+      c2d.lineCap = "round";
+    }
     for (const s of result.series) {
       const col = seriesColors.get(s.name) ?? theme.accent;
-      const pts = s.points.map((p) => ({
+      const curvePts =
+        s.points.length > LTTB_THRESHOLD
+          ? lttbDownsample(
+              s.points,
+              (p) => Math.log10(Math.max(1e-12, p.freq)),
+              (p) => Math.hypot(p.nyquistRe, p.nyquistIm),
+              LTTB_THRESHOLD
+            )
+          : s.points;
+      const pts = curvePts.map((p) => ({
         x: xScale.scale(p.nyquistRe),
         y: yScale.scale(p.nyquistIm)
       }));
-      const pathD = buildLinePath(pts);
-      if (pathD) {
-        clipped.appendChild(
-          elSvg("path", {
-            class: "ggbi-nyquist-curve",
-            d: pathD,
-            fill: "none",
-            stroke: col,
-            "stroke-width": 2.1,
-            "stroke-linejoin": "round",
-            "stroke-linecap": "round"
-          })
-        );
+      if (useCanvas) {
+        if (c2d && pts.length >= 2) {
+          c2d.strokeStyle = col;
+          c2d.lineWidth = 2.1;
+          c2d.beginPath();
+          c2d.moveTo(safeNum(pts[0].x), safeNum(pts[0].y));
+          for (let i = 1; i < pts.length; i++) {
+            c2d.lineTo(safeNum(pts[i].x), safeNum(pts[i].y));
+          }
+          c2d.stroke();
+        }
+      } else {
+        const pathD = buildLinePath(pts);
+        if (pathD) {
+          clipped.appendChild(
+            elSvg("path", {
+              class: "ggbi-nyquist-curve",
+              d: pathD,
+              fill: "none",
+              stroke: col,
+              "stroke-width": 2.1,
+              "stroke-linejoin": "round",
+              "stroke-linecap": "round"
+            })
+          );
+        }
       }
 
       // Interactive hover points (thinned when dense)
-      const step = Math.max(1, Math.ceil(s.points.length / 45));
+      const step = Math.max(1, Math.ceil(curvePts.length / 45));
       const rep = repRowBySeries.get(s.name);
-      for (let i = 0; i < s.points.length; i += step) {
-        const p = s.points[i];
+      for (let i = 0; i < curvePts.length; i += step) {
+        const p = curvePts[i];
         const dot = elSvg("circle", {
           class: "ggbi-nyquist-dot",
           cx: safeNum(xScale.scale(p.nyquistRe)),
           cy: safeNum(yScale.scale(p.nyquistIm)),
-          r: s.points.length <= 45 ? 2.5 : 3.5,
-          fill: s.points.length <= 45 ? col : "transparent",
-          stroke: s.points.length <= 45 ? theme.panelBackground : "none",
+          r: curvePts.length <= 45 ? 2.5 : 3.5,
+          fill: curvePts.length <= 45 ? col : "transparent",
+          stroke: curvePts.length <= 45 ? theme.panelBackground : "none",
           "stroke-width": 0.9
         });
         if (rep) {
           attachMarkInteractivity(dot, {
             rowIndex: rep.rowIndex,
-            ariaLabel: `${s.name} ω=${formatNum(p.freq, 2)}: Re ${formatNum(p.nyquistRe, 2)}, Im ${formatNum(p.nyquistIm, 2)}`,
+            ariaLabel: `${s.name} ω=${fmtFreq(p.freq)}: Re ${formatNum(p.nyquistRe, 2)}, Im ${formatNum(p.nyquistIm, 2)}`,
             selectionId: rep.row.selectionId,
             tooltip: {
               items: [
                 { displayName: "Series", value: s.name },
-                { displayName: columnLabels.x ?? "Frequency", value: formatNum(p.freq, 3) },
+                { displayName: columnLabels.x ?? "Frequency", value: fmtFreq(p.freq) },
                 { displayName: "Re(G)", value: formatNum(p.nyquistRe, 3) },
                 { displayName: "Im(G)", value: formatNum(p.nyquistIm, 3) },
-                { displayName: "Magnitude", value: `${formatNum(p.magDb, 2)} dB` },
-                { displayName: "Phase", value: `${formatNum(p.phaseDeg, 1)}°` }
+                { displayName: "Magnitude", value: fmtMag(p.magDb) },
+                { displayName: "Phase", value: fmtPhase(p.phaseDeg) }
               ],
               selectionId: rep.row.selectionId
             },
@@ -405,12 +470,15 @@ export function renderBodeNyquistFreq<TSelectionId>(
             theme,
             highContrast,
             baseOpacity: 0.9,
-            applyOpacity: s.points.length <= 45
+            applyOpacity: curvePts.length <= 45
           });
         }
         clipped.appendChild(dot);
         markCount++;
       }
+    }
+    if (c2d) {
+      c2d.restore();
     }
 
     // Critical point (-1, 0j) highlighted as red X
@@ -470,7 +538,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
     );
 
     panelGroup.appendChild(clipped);
-    return { renderMode: "svg", markCount, visibleLabelCount: 0 };
+    return { renderMode, markCount, visibleLabelCount: 0 };
   }
 
   // BODE MODE (default): Dual stacked log10-frequency panels
@@ -496,7 +564,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
     [result.minFreq, result.maxFreq],
     [topRect.x, topRect.x + topRect.width]
   );
-  const xTicks = buildDecadeTicks(xScale, result.minFreq, result.maxFreq, topRect.width);
+  const xTicks = buildDecadeTicks(xScale, result.minFreq, result.maxFreq, topRect.width, columnFormats?.x);
 
   // Magnitude domain comfortably includes 0 dB
   const magMin = Math.min(-6, result.minMag);
@@ -518,7 +586,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
 
   drawAxesAndGrid(panelGroup, topRect, theme, {
     xTicks,
-    yTicks: buildNumericTicks(yScaleMag, topRect.height, 1),
+    yTicks: buildNumericTicks(yScaleMag, topRect.height, 1, columnFormats?.y),
     yTitle: isCompact ? "dB" : "Magnitude (dB)",
     showXAxis: false,
     showXGrid: true,
@@ -526,7 +594,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
   });
   drawAxesAndGrid(panelGroup, botRect, theme, {
     xTicks,
-    yTicks: buildNumericTicks(yScalePh, botRect.height, 0),
+    yTicks: buildNumericTicks(yScalePh, botRect.height, 0, columnFormats?.y2),
     xTitle: columnLabels.x ?? "Frequency (rad/s or Hz, log₁₀)",
     yTitle: isCompact ? "Deg" : "Phase (°)",
     showXGrid: true,
@@ -609,38 +677,93 @@ export function renderBodeNyquistFreq<TSelectionId>(
     const col = seriesColors.get(s.name) ?? theme.accent;
     const rep = repRowBySeries.get(s.name);
 
-    const magD = buildLinePath(
-      s.points.map((p) => ({ x: xScale.scale(p.freq), y: yScaleMag.scale(p.magDb) }))
-    );
-    if (magD) {
-      curvesGroup.appendChild(
-        elSvg("path", {
-          class: "ggbi-bode-mag-line",
-          d: magD,
-          fill: "none",
-          stroke: col,
-          "stroke-width": 2.1,
-          "stroke-linejoin": "round",
-          "stroke-linecap": "round"
-        })
-      );
-    }
+    const magSeries =
+      s.points.length > LTTB_THRESHOLD
+        ? lttbDownsample(
+            s.points,
+            (p) => Math.log10(Math.max(1e-12, p.freq)),
+            (p) => p.magDb,
+            LTTB_THRESHOLD
+          )
+        : s.points;
+    const phSeries =
+      s.points.length > LTTB_THRESHOLD
+        ? lttbDownsample(
+            s.points,
+            (p) => Math.log10(Math.max(1e-12, p.freq)),
+            (p) => p.phaseDeg,
+            LTTB_THRESHOLD
+          )
+        : s.points;
 
-    const phD = buildLinePath(
-      s.points.map((p) => ({ x: xScale.scale(p.freq), y: yScalePh.scale(p.phaseDeg) }))
-    );
-    if (phD) {
-      curvesGroup.appendChild(
-        elSvg("path", {
-          class: "ggbi-bode-phase-line",
-          d: phD,
-          fill: "none",
-          stroke: col,
-          "stroke-width": 2.1,
-          "stroke-linejoin": "round",
-          "stroke-linecap": "round"
-        })
-      );
+    const magPts = magSeries.map((p) => ({ x: xScale.scale(p.freq), y: yScaleMag.scale(p.magDb) }));
+    const phPts = phSeries.map((p) => ({ x: xScale.scale(p.freq), y: yScalePh.scale(p.phaseDeg) }));
+
+    if (useCanvas) {
+      if (c2d && magPts.length >= 2) {
+        c2d.save();
+        c2d.beginPath();
+        c2d.rect(topRect.x, topRect.y, topRect.width, topRect.height);
+        c2d.clip();
+        c2d.strokeStyle = col;
+        c2d.lineWidth = 2.1;
+        c2d.lineJoin = "round";
+        c2d.lineCap = "round";
+        c2d.beginPath();
+        c2d.moveTo(safeNum(magPts[0].x), safeNum(magPts[0].y));
+        for (let i = 1; i < magPts.length; i++) {
+          c2d.lineTo(safeNum(magPts[i].x), safeNum(magPts[i].y));
+        }
+        c2d.stroke();
+        c2d.restore();
+      }
+      if (c2d && phPts.length >= 2) {
+        c2d.save();
+        c2d.beginPath();
+        c2d.rect(botRect.x, botRect.y, botRect.width, botRect.height);
+        c2d.clip();
+        c2d.strokeStyle = col;
+        c2d.lineWidth = 2.1;
+        c2d.lineJoin = "round";
+        c2d.lineCap = "round";
+        c2d.beginPath();
+        c2d.moveTo(safeNum(phPts[0].x), safeNum(phPts[0].y));
+        for (let i = 1; i < phPts.length; i++) {
+          c2d.lineTo(safeNum(phPts[i].x), safeNum(phPts[i].y));
+        }
+        c2d.stroke();
+        c2d.restore();
+      }
+    } else {
+      const magD = buildLinePath(magPts);
+      if (magD) {
+        curvesGroup.appendChild(
+          elSvg("path", {
+            class: "ggbi-bode-mag-line",
+            d: magD,
+            fill: "none",
+            stroke: col,
+            "stroke-width": 2.1,
+            "stroke-linejoin": "round",
+            "stroke-linecap": "round"
+          })
+        );
+      }
+
+      const phD = buildLinePath(phPts);
+      if (phD) {
+        curvesGroup.appendChild(
+          elSvg("path", {
+            class: "ggbi-bode-phase-line",
+            d: phD,
+            fill: "none",
+            stroke: col,
+            "stroke-width": 2.1,
+            "stroke-linejoin": "round",
+            "stroke-linecap": "round"
+          })
+        );
+      }
     }
 
     // Gain crossover dot (0 dB) + subtle guide line
@@ -714,27 +837,27 @@ export function renderBodeNyquistFreq<TSelectionId>(
     }
 
     // Interactive curve hover targets (thinned for dense sweeps)
-    const step = Math.max(1, Math.ceil(s.points.length / 40));
-    for (let i = 0; i < s.points.length; i += step) {
-      const p = s.points[i];
+    const step = Math.max(1, Math.ceil(magSeries.length / 40));
+    for (let i = 0; i < magSeries.length; i += step) {
+      const p = magSeries[i];
       const dot = elSvg("circle", {
         class: "ggbi-bode-hover-dot",
         cx: safeNum(xScale.scale(p.freq)),
         cy: safeNum(yScaleMag.scale(p.magDb)),
-        r: s.points.length <= 40 ? 2.2 : 3.5,
-        fill: s.points.length <= 40 ? col : "transparent"
+        r: magSeries.length <= 40 ? 2.2 : 3.5,
+        fill: magSeries.length <= 40 ? col : "transparent"
       });
       if (rep) {
         attachMarkInteractivity(dot, {
           rowIndex: rep.rowIndex,
-          ariaLabel: `${s.name} freq ${formatNum(p.freq, 2)}: ${formatNum(p.magDb, 1)} dB, ${formatNum(p.phaseDeg, 1)}°`,
+          ariaLabel: `${s.name} freq ${fmtFreq(p.freq)}: ${fmtMag(p.magDb)}, ${fmtPhase(p.phaseDeg)}`,
           selectionId: rep.row.selectionId,
           tooltip: {
             items: [
               { displayName: "Series", value: s.name },
-              { displayName: columnLabels.x ?? "Frequency", value: formatNum(p.freq, 3) },
-              { displayName: columnLabels.y ?? "Magnitude", value: `${formatNum(p.magDb, 2)} dB` },
-              { displayName: columnLabels.y2 ?? "Phase", value: `${formatNum(p.phaseDeg, 1)}°` }
+              { displayName: columnLabels.x ?? "Frequency", value: fmtFreq(p.freq) },
+              { displayName: columnLabels.y ?? "Magnitude", value: fmtMag(p.magDb) },
+              { displayName: columnLabels.y2 ?? "Phase", value: fmtPhase(p.phaseDeg) }
             ],
             selectionId: rep.row.selectionId
           },
@@ -742,7 +865,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
           theme,
           highContrast,
           baseOpacity: 0.9,
-          applyOpacity: s.points.length <= 40
+          applyOpacity: magSeries.length <= 40
         });
       }
       curvesGroup.appendChild(dot);
@@ -762,7 +885,7 @@ export function renderBodeNyquistFreq<TSelectionId>(
   panelGroup.appendChild(curvesGroup);
 
   return {
-    renderMode: "svg",
+    renderMode,
     markCount,
     visibleLabelCount: 0
   };

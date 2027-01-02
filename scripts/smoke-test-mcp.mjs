@@ -89,7 +89,7 @@ async function main() {
     }
 
     for (const [relDir, expectedCount] of [
-      ["visuals/ggbi-studio", 80],
+      ["visuals/ggbi-studio", 84],
       ["starter-templates/ggbi-visual-skeleton", 26]
     ]) {
       const callResp = await client.request("tools/call", {
@@ -108,8 +108,8 @@ async function main() {
       arguments: {}
     });
     const presets = JSON.parse(presetsResp.content[0].text);
-    if (!Array.isArray(presets) || presets.length !== 80) {
-      throw new Error(`Expected 80 presets from list_ggbi_presets, got ${presets?.length}`);
+    if (!Array.isArray(presets) || presets.length !== 84) {
+      throw new Error(`Expected 84 presets from list_ggbi_presets, got ${presets?.length}`);
     }
 
     console.log(`PASS ggbi-mcp-server v4.0 stdio smoke: ${toolNames.length} tools, ${presets.length} presets`);

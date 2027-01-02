@@ -8,6 +8,11 @@ import {
   type GGPanelRect,
   type HighContrastPalette
 } from "@ggbi/core";
+import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
   attachLegendSelection,
@@ -21,6 +26,7 @@ import {
   elSvg,
   extentOf,
   formatNum,
+  formatRoleValue,
   safeNum,
   toNumericX,
   truncateLabel
@@ -232,7 +238,7 @@ function renderCePlaneMode<TSelectionId>(
   parsed: Array<{ row: GGDataRow<TSelectionId>; deltaQaly: number; deltaCost: number; label: string | null; group: string | null }>,
   wtp: number
 ): PanelRenderResult {
-  const { panelGroup, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const isCompact = plotRect.width < 280 || plotRect.height < 160;
   const isHC = Boolean(highContrast?.isHighContrast);
 
@@ -262,12 +268,21 @@ function renderCePlaneMode<TSelectionId>(
   const xScale = createLinearScale(xDomain, [plotRect.x, plotRect.x + plotRect.width]);
   const yScale = createLinearScale(yDomain, [plotRect.y + plotRect.height, plotRect.y]);
 
+  const fmtQaly = (v: number): string =>
+    columnFormats?.x ? formatRoleValue("x", v, 3, columnFormats.x) : formatNum(v, 3);
+  const fmtCost = (v: number): string =>
+    columnFormats?.y ? formatRoleValue("y", v, 0, columnFormats.y) : formatCurrencyFull(v);
+
   drawAxesAndGrid(panelGroup, plotRect, theme, {
-    xTicks: buildNumericTicks(xScale, plotRect.width, 2),
-    yTicks: buildNumericTicks(yScale, plotRect.height, 0).map((t) => ({
-      pos: t.pos,
-      label: formatCurrencyCompact(Number(t.label.replace(/,/g, "")))
-    })),
+    xTicks: buildNumericTicks(xScale, plotRect.width, 2, columnFormats?.x),
+    yTicks: buildNumericTicks(yScale, plotRect.height, 0, columnFormats?.y).map((t) =>
+      columnFormats?.y
+        ? t
+        : {
+            pos: t.pos,
+            label: formatCurrencyCompact(Number(t.label.replace(/,/g, "")))
+          }
+    ),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "ΔQALY (Effectiveness)") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "ΔCost") : undefined
   });
@@ -395,6 +410,11 @@ function renderCePlaneMode<TSelectionId>(
   const nonCeIds: TSelectionId[] = [];
   const labelRequests: RepelTextRequest[] = [];
 
+  const useCanvas = heor.points.length > ctx.canvasThreshold;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
+  const ptStroke = isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground;
+
   for (let i = 0; i < heor.points.length; i++) {
     const pt = heor.points[i];
     const parsedItem = parsed[i];
@@ -409,34 +429,51 @@ function renderCePlaneMode<TSelectionId>(
     } else {
       nonCeIds.push(row.selectionId);
     }
-    const dot = elSvg("circle", {
-      class: "ggbi-heor-point",
-      "data-quadrant": pt.quadrant,
-      "data-cost-effective": String(pt.costEffective),
-      cx: px,
-      cy: py,
-      r: dotR,
-      fill: pt.costEffective ? ceColor : nonCeColor,
-      stroke: isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground,
-      "stroke-width": 0.7
-    });
-    attachMarkInteractivity(dot, {
-      rowIndex: row.rowIndex,
-      ariaLabel: `ΔQALY=${formatNum(pt.deltaQaly, 3)}, ΔCost=${formatCurrencyFull(pt.deltaCost)} (${pt.quadrant})`,
-      selectionId: row.selectionId,
-      tooltip: buildRowTooltip(row, columnLabels, [
-        { displayName: "ΔQALY", value: formatNum(pt.deltaQaly, 3) },
-        { displayName: "ΔCost", value: formatCurrencyFull(pt.deltaCost) },
-        { displayName: "Quadrant", value: pt.quadrant },
-        { displayName: "NMB", value: formatCurrencyFull(pt.nmb) },
-        { displayName: "Cost-Effective", value: pt.costEffective ? "Yes" : "No" }
-      ]),
-      callbacks,
-      theme,
-      highContrast,
-      baseOpacity: 0.8
-    });
-    marksGroup.appendChild(dot);
+    const fill = pt.costEffective ? ceColor : nonCeColor;
+    const tooltip = buildRowTooltip(row, columnLabels, [
+      { displayName: "ΔQALY", value: fmtQaly(pt.deltaQaly) },
+      { displayName: "ΔCost", value: fmtCost(pt.deltaCost) },
+      { displayName: "Quadrant", value: pt.quadrant },
+      { displayName: "NMB", value: formatCurrencyFull(pt.nmb) },
+      { displayName: "Cost-Effective", value: pt.costEffective ? "Yes" : "No" }
+    ]);
+
+    if (useCanvas) {
+      canvasItems.push({
+        x: px,
+        y: py,
+        r: Math.max(1.8, Math.min(4.2, dotR * 0.8)),
+        fill,
+        stroke: ptStroke,
+        opacity: 0.72,
+        rowIndex: row.rowIndex,
+        selectionId: row.selectionId,
+        tooltip
+      });
+    } else {
+      const dot = elSvg("circle", {
+        class: "ggbi-heor-point",
+        "data-quadrant": pt.quadrant,
+        "data-cost-effective": String(pt.costEffective),
+        cx: px,
+        cy: py,
+        r: dotR,
+        fill,
+        stroke: ptStroke,
+        "stroke-width": 0.7
+      });
+      attachMarkInteractivity(dot, {
+        rowIndex: row.rowIndex,
+        ariaLabel: `ΔQALY=${fmtQaly(pt.deltaQaly)}, ΔCost=${fmtCost(pt.deltaCost)} (${pt.quadrant})`,
+        selectionId: row.selectionId,
+        tooltip,
+        callbacks,
+        theme,
+        highContrast,
+        baseOpacity: 0.8
+      });
+      marksGroup.appendChild(dot);
+    }
     markCount++;
 
     if (parsedItem.label) {
@@ -447,7 +484,7 @@ function renderCePlaneMode<TSelectionId>(
         anchorY: py,
         pointRadius: dotR + 2,
         priority: pt.costEffective ? 2 : 3,
-        color: pt.costEffective ? ceColor : nonCeColor
+        color: fill
       });
     }
   }
@@ -472,8 +509,8 @@ function renderCePlaneMode<TSelectionId>(
       tooltip: {
         items: [
           { displayName: "Summary", value: `Centroid (n=${heor.n})` },
-          { displayName: "Mean ΔQALY", value: formatNum(heor.meanDeltaQaly, 3) },
-          { displayName: "Mean ΔCost", value: formatCurrencyFull(heor.meanDeltaCost) },
+          { displayName: "Mean ΔQALY", value: fmtQaly(heor.meanDeltaQaly) },
+          { displayName: "Mean ΔCost", value: fmtCost(heor.meanDeltaCost) },
           { displayName: "ICER", value: heor.icer === null ? "—" : `${formatCurrencyFull(heor.icer)}/QALY` },
           { displayName: "NMB", value: formatCurrencyFull(heor.nmb) },
           { displayName: "Quadrant", value: heor.quadrant }
@@ -490,6 +527,20 @@ function renderCePlaneMode<TSelectionId>(
   markCount++;
 
   panelGroup.appendChild(marksGroup);
+
+  if (useCanvas) {
+    renderMode = "hybrid_canvas";
+    const c2d = ctx.ensureCanvas(canvasItems.length);
+    if (c2d) {
+      c2d.save();
+      c2d.beginPath();
+      c2d.rect(plotRect.x, plotRect.y, plotRect.width, plotRect.height);
+      c2d.clip();
+      drawCanvasPoints(c2d, canvasItems);
+      c2d.restore();
+    }
+    attachCanvasPointHitOverlay(panelGroup, plotRect, canvasItems, callbacks);
+  }
 
   let repelLabelCount = 0;
   if (labelRequests.length > 0 && plotRect.width >= 160 && plotRect.height >= 100) {
@@ -555,7 +606,7 @@ function renderCePlaneMode<TSelectionId>(
     highContrast
   );
 
-  return { renderMode: "svg", markCount, visibleLabelCount: 4 + repelLabelCount };
+  return { renderMode, markCount, visibleLabelCount: 4 + repelLabelCount };
 }
 
 function renderCeacMode<TSelectionId>(

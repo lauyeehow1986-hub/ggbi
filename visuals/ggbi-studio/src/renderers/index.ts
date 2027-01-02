@@ -13,6 +13,10 @@ import { renderBivariateHexMap } from "./bivariateHexMap";
 import { renderBlandAltman } from "./blandAltman";
 import { renderBodeNyquistFreq } from "./bodeNyquistFreq";
 import { renderBulletVintageCredit } from "./bulletVintageCredit";
+import { renderMultiAxisStrip } from "./multiAxisStrip";
+import { renderSmithChart } from "./smithChart";
+import { renderOdFlowMap } from "./odFlowMap";
+import { renderDoeEffectsRsm } from "./doeEffectsRsm";
 import { renderBumpRankChart } from "./bumpRankChart";
 import { renderCalendarHorizonPyramid } from "./calendarHorizonPyramid";
 import { renderCalibrationDca } from "./calibrationDca";
@@ -359,6 +363,14 @@ function dispatchPreset<TSelectionId>(
       return renderSplomPairs(ctx);
     case "bode_nyquist_freq":
       return renderBodeNyquistFreq(ctx);
+    case "multi_axis_strip":
+      return renderMultiAxisStrip(ctx);
+    case "smith_chart":
+      return renderSmithChart(ctx);
+    case "od_flow_map":
+      return renderOdFlowMap(ctx);
+    case "doe_effects_rsm":
+      return renderDoeEffectsRsm(ctx);
   }
 }
 
@@ -431,7 +443,9 @@ export function renderChart<TSelectionId = unknown>(
     spec.preset === "parallel_coords" ||
     spec.preset === "bivariate_hex_map" ||
     spec.preset === "taylor_diagram" ||
-    spec.preset === "regression_diagnostics";
+    spec.preset === "regression_diagnostics" ||
+    spec.preset === "smith_chart" ||
+    spec.preset === "od_flow_map";
   const facetMode: "none" | "wrap" | "grid" =
     requestedMode && requestedMode !== "none"
       ? requestedMode

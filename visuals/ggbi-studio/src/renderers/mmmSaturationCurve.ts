@@ -11,6 +11,7 @@ import {
   drawValueDataLabels,
   elSvg,
   formatNum,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX,
@@ -67,7 +68,7 @@ export function renderMmmSaturationCurve<TSelectionId>(
   const yScale = createStyledYScale([0, res.maxResponse * 1.08], plotRect.y + plotRect.height, plotRect.y, spec.styling);
 
   drawAxesAndGrid(panelGroup, plotRect, theme, {
-    xTicks: buildNumericTicks(xScale, plotRect.width, 0),
+    xTicks: buildNumericTicks(xScale, plotRect.width, 0, ctx.columnFormats?.x),
     yTicks: buildNumericTicks(yScale, plotRect.height, 0, ctx.columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Channel Spend") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Incremental Response") : undefined
@@ -95,7 +96,7 @@ export function renderMmmSaturationCurve<TSelectionId>(
 
   const clipped = elSvg("g", { class: "ggbi-mmm-layer", "clip-path": `url(#${clipId})` });
   let marks = 0;
-  const dataLabelItems: Array<{ x: number; y: number; value: number }> = [];
+  const dataLabelItems: Array<{ x: number; y: number; value: number | string }> = [];
 
   res.channels.forEach((ch, idx) => {
     const color = highContrast?.isHighContrast
@@ -125,15 +126,15 @@ export function renderMmmSaturationCurve<TSelectionId>(
       const matchRow = rows.find((r) => toNumericX(r.x) === pt.spend && String(r.color ?? "Overall").trim() === ch.channel);
       attachMarkInteractivity(dot, {
         rowIndex: matchRow?.rowIndex ?? marks,
-        ariaLabel: `${ch.channel}: spend ${formatNum(pt.spend, 0)}, response ${formatNum(pt.response, 0)}`,
+        ariaLabel: `${ch.channel}: spend ${formatRoleValue("x", pt.spend, 0, ctx.columnFormats?.x)}, response ${formatRoleValue("y", pt.response, 0, ctx.columnFormats?.y)}`,
         selectionId: matchRow?.selectionId ?? rows[0].selectionId,
         tooltip: {
           items: [
             { displayName: "Channel", value: ch.channel },
-            { displayName: "Spend", value: formatNum(pt.spend, 1) },
-            { displayName: "Response", value: formatNum(pt.response, 1) },
-            { displayName: "Saturation S", value: formatNum(ch.S, 1) },
-            { displayName: "Half-Sat K", value: formatNum(ch.K, 1) },
+            { displayName: "Spend", value: formatRoleValue("x", pt.spend, 1, ctx.columnFormats?.x) },
+            { displayName: "Response", value: formatRoleValue("y", pt.response, 1, ctx.columnFormats?.y) },
+            { displayName: "Saturation S", value: formatRoleValue("y", ch.S, 1, ctx.columnFormats?.y) },
+            { displayName: "Half-Sat K", value: formatRoleValue("x", ch.K, 1, ctx.columnFormats?.x) },
             { displayName: "Hill α", value: formatNum(ch.alpha, 2) },
             { displayName: "mROI (cur)", value: formatNum(ch.currentMarginalRoi, 2) },
             { displayName: "Avg ROI", value: formatNum(ch.currentAvgRoi, 2) }
@@ -152,7 +153,11 @@ export function renderMmmSaturationCurve<TSelectionId>(
     // Current spend diamond marker
     const curX = xScale.scale(ch.currentSpend);
     const curY = yScale.scale(ch.currentResponse);
-    dataLabelItems.push({ x: curX, y: curY, value: ch.currentResponse });
+    dataLabelItems.push({
+      x: curX,
+      y: curY,
+      value: formatRoleValue("y", ch.currentResponse, 2, ctx.columnFormats?.y)
+    });
     clipped.appendChild(
       elSvg("polygon", {
         class: "ggbi-mmm-current",

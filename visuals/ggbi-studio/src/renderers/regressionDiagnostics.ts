@@ -30,7 +30,15 @@ export function renderRegressionDiagnostics<TSelectionId>(
         row: r,
         x,
         y,
-        label: r.label ? String(r.label) : `#${i + 1}`
+        label:
+          r.label !== null && r.label !== undefined && String(r.label).trim() !== ""
+            ? String(r.label).trim()
+            : (r.y2 === null || r.y2 === undefined) &&
+                r.y2Label !== null &&
+                r.y2Label !== undefined &&
+                String(r.y2Label).trim() !== ""
+              ? String(r.y2Label).trim()
+              : `#${i + 1}`
       };
     })
     .filter((d): d is { row: typeof rows[number]; x: number; y: number; label: string } => d !== null);

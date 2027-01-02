@@ -82,10 +82,22 @@ export function renderPcaUmapBiplot<TSelectionId>(
   const enableBrush = spec.analytics?.enableBrushLasso !== false;
   const isHC = Boolean(highContrast?.isHighContrast);
 
+  const normalizedRows = rows.map((row) => {
+    const hasLabel = row.label !== null && row.label !== undefined && String(row.label).trim() !== "";
+    const y2Fallback =
+      (row.y2 === null || row.y2 === undefined) &&
+      row.y2Label !== null &&
+      row.y2Label !== undefined &&
+      String(row.y2Label).trim() !== ""
+        ? String(row.y2Label).trim()
+        : null;
+    return !hasLabel && y2Fallback ? { ...row, label: y2Fallback } : row;
+  });
+
   const proj =
     method === "umap"
-      ? computeSeededUmap(rows, { seed: spec.repel.seed ?? 42 })
-      : computePcaBiplot(rows, { scale: true });
+      ? computeSeededUmap(normalizedRows, { seed: spec.repel.seed ?? 42 })
+      : computePcaBiplot(normalizedRows, { scale: true });
 
   const xs = proj.samples.map((s) => s.pc1);
   const ys = proj.samples.map((s) => s.pc2);

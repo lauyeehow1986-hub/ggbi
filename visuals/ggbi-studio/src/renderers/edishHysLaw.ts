@@ -1,8 +1,14 @@
 import { createLog10Scale, type GGDataRow } from "@ggbi/core";
 import { computeEdishHysLaw, type EdishInputRow, type EdishQuadrant } from "@ggbi/clinical";
 import type { RepelObstacle } from "@ggbi/repel";
+import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
 import { renderRepelLabels, type RepelTextRequest } from "./repelOverlay";
 import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildNumericTicks,
   drawAxesAndGrid,
@@ -10,6 +16,7 @@ import {
   elSvg,
   formatNum,
   formatPbiValue,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX,
@@ -123,6 +130,7 @@ export function renderEdishHysLaw<TSelectionId>(
 
   const inputs: EdishInputRow[] = [];
   const rowByIndex = new Map<number, GGDataRow<TSelectionId>>();
+  const idsByArm = new Map<string, TSelectionId[]>();
   let hasLabelBinding = false;
 
   for (let i = 0; i < rows.length; i++) {
@@ -136,6 +144,13 @@ export function renderEdishHysLaw<TSelectionId>(
       row.color !== null && row.color !== undefined && String(row.color).trim() !== ""
         ? String(row.color).trim()
         : undefined;
+    const armKey = arm ?? "All";
+    const armList = idsByArm.get(armKey);
+    if (armList) {
+      armList.push(row.selectionId);
+    } else {
+      idsByArm.set(armKey, [row.selectionId]);
+    }
     const rawLbl =
       row.label !== null && row.label !== undefined && String(row.label).trim() !== ""
         ? String(row.label).trim()
@@ -263,7 +278,7 @@ export function renderEdishHysLaw<TSelectionId>(
     )
   );
 
-  // Compact arm legend along top-left when space permits
+  // Compact arm legend along top-left when space permits (clickable for cross-filtering)
   if (arms.length > 1 || (arms.length === 1 && arms[0] !== "All")) {
     let lx = plotRect.x;
     const maxLx = pillX - 8;
@@ -274,7 +289,8 @@ export function renderEdishHysLaw<TSelectionId>(
       const itemW = label.length * lgFont * 0.56 + 18;
       if (lx + itemW > maxLx) break;
       const col = armColors.get(arm) ?? theme.accent;
-      panelGroup.appendChild(
+      const itemG = elSvg("g", { class: "ggbi-legend-item" });
+      itemG.appendChild(
         elSvg("circle", {
           cx: safeNum(lx + 4),
           cy: safeNum(ly),
@@ -282,7 +298,7 @@ export function renderEdishHysLaw<TSelectionId>(
           fill: col
         })
       );
-      panelGroup.appendChild(
+      itemG.appendChild(
         elSvg(
           "text",
           {
@@ -297,6 +313,8 @@ export function renderEdishHysLaw<TSelectionId>(
           label
         )
       );
+      attachLegendSelection(itemG, arm, idsByArm.get(arm) ?? [], callbacks);
+      panelGroup.appendChild(itemG);
       lx += itemW;
     }
   }
@@ -426,9 +444,13 @@ export function renderEdishHysLaw<TSelectionId>(
   });
 
   const fmtAlt = (v: number): string =>
-    columnFormats?.x ? formatPbiValue(v, columnFormats.x, 2) : `${formatNum(v, 2)}× ULN`;
+    columnFormats?.x ? formatRoleValue("x", v, 2, columnFormats.x) : `${formatNum(v, 2)}× ULN`;
   const fmtTbl = (v: number): string =>
-    columnFormats?.y ? formatPbiValue(v, columnFormats.y, 2) : `${formatNum(v, 2)}× ULN`;
+    columnFormats?.y ? formatRoleValue("y", v, 2, columnFormats.y) : `${formatNum(v, 2)}× ULN`;
+
+  const useCanvas = ordered.length > ctx.canvasThreshold;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
 
   for (const pt of ordered) {
     const px = xScale.scale(pt.altUln);
@@ -445,42 +467,63 @@ export function renderEdishHysLaw<TSelectionId>(
         ? (theme.isDark ? "#FFFFFF" : "#7F1D1D")
         : theme.panelBackground;
 
-    const circle = elSvg("circle", {
-      class: `ggbi-edish-point ggbi-edish-q-${pt.quadrant}`,
-      cx: safeNum(px),
-      cy: safeNum(py),
-      r,
-      fill,
-      stroke,
-      "stroke-width": isHys ? 1.6 : 0.9
-    });
-
     const row = rowByIndex.get(pt.rowIndex);
-    if (row) {
-      const items = [
-        { displayName: columnLabels.label ?? "Subject", value: pt.subjectId },
-        { displayName: columnLabels.color ?? "Treatment Arm", value: pt.arm },
-        { displayName: columnLabels.x ?? "Peak ALT/ULN", value: fmtAlt(pt.altUln) },
-        { displayName: columnLabels.y ?? "Peak TBL/ULN", value: fmtTbl(pt.tblUln) },
-        { displayName: "Quadrant", value: quadrantDisplayName(pt.quadrant) },
-        ...row.tooltipExtras.map((e) => ({ displayName: e.displayName, value: e.value }))
-      ];
-      attachMarkInteractivity(circle, {
-        rowIndex: pt.rowIndex,
-        ariaLabel: `${pt.subjectId} (${pt.arm}): ALT ${formatNum(pt.altUln, 2)}× ULN, TBL ${formatNum(pt.tblUln, 2)}× ULN — ${quadrantDisplayName(pt.quadrant)}`,
-        selectionId: row.selectionId,
-        tooltip: { items, selectionId: row.selectionId },
-        callbacks,
-        theme,
-        highContrast,
-        baseOpacity: isHys ? 0.98 : 0.8
-      });
-    }
+    const items = row
+      ? [
+          { displayName: columnLabels.label ?? "Subject", value: pt.subjectId },
+          { displayName: columnLabels.color ?? "Treatment Arm", value: pt.arm },
+          { displayName: columnLabels.x ?? "Peak ALT/ULN", value: fmtAlt(pt.altUln) },
+          { displayName: columnLabels.y ?? "Peak TBL/ULN", value: fmtTbl(pt.tblUln) },
+          { displayName: "Quadrant", value: quadrantDisplayName(pt.quadrant) },
+          ...row.tooltipExtras.map((e) => ({ displayName: e.displayName, value: e.value }))
+        ]
+      : [];
 
-    clipped.appendChild(circle);
+    if (useCanvas) {
+      if (row) {
+        canvasItems.push({
+          x: safeNum(px),
+          y: safeNum(py),
+          r: Math.max(1.8, Math.min(5, r * 0.78)),
+          fill,
+          stroke,
+          opacity: isHys ? 0.96 : 0.74,
+          rowIndex: pt.rowIndex,
+          selectionId: row.selectionId,
+          tooltip: { items, selectionId: row.selectionId }
+        });
+      }
+    } else {
+      const circle = elSvg("circle", {
+        class: `ggbi-edish-point ggbi-edish-q-${pt.quadrant}`,
+        cx: safeNum(px),
+        cy: safeNum(py),
+        r,
+        fill,
+        stroke,
+        "stroke-width": isHys ? 1.6 : 0.9
+      });
+
+      if (row) {
+        attachMarkInteractivity(circle, {
+          rowIndex: pt.rowIndex,
+          ariaLabel: `${pt.subjectId} (${pt.arm}): ALT ${formatNum(pt.altUln, 2)}× ULN, TBL ${formatNum(pt.tblUln, 2)}× ULN — ${quadrantDisplayName(pt.quadrant)}`,
+          selectionId: row.selectionId,
+          tooltip: { items, selectionId: row.selectionId },
+          callbacks,
+          theme,
+          highContrast,
+          baseOpacity: isHys ? 0.98 : 0.8
+        });
+      }
+
+      clipped.appendChild(circle);
+    }
     markCount++;
 
-    obstacles.push({ x: px, y: py, radius: r });
+    if (obstacles.length < 250) {
+      obstacles.push({ x: px, y: py, radius: r });
+    }
 
     if (hasLabelBinding && (isHys || isTemple)) {
       labelRequests.push({
@@ -496,6 +539,20 @@ export function renderEdishHysLaw<TSelectionId>(
   }
 
   panelGroup.appendChild(clipped);
+
+  if (useCanvas) {
+    renderMode = "hybrid_canvas";
+    const c2d = ctx.ensureCanvas(canvasItems.length);
+    if (c2d) {
+      c2d.save();
+      c2d.beginPath();
+      c2d.rect(plotRect.x, plotRect.y, plotRect.width, plotRect.height);
+      c2d.clip();
+      drawCanvasPoints(c2d, canvasItems);
+      c2d.restore();
+    }
+    attachCanvasPointHitOverlay(panelGroup, plotRect, canvasItems, callbacks);
+  }
 
   // Haloed corner quadrant labels with counts
   const qFont = isCompact ? 8 : 9.5;
@@ -560,7 +617,7 @@ export function renderEdishHysLaw<TSelectionId>(
   }
 
   return {
-    renderMode: "svg",
+    renderMode,
     markCount,
     visibleLabelCount
   };

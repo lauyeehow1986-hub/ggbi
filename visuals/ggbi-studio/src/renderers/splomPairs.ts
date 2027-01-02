@@ -151,7 +151,7 @@ export function renderSplomPairs<TSelectionId>(
   if (!result || result.variables.length < 2) {
     return renderEmpty(
       ctx as PanelRenderContext<unknown>,
-      "Bind tidy long X (variable), Y (value), and Label (observation ID)"
+      "Bind tidy X/Y/Label or drop 2+ columns into Features / Values (Wide)"
     );
   }
 

@@ -93,3 +93,17 @@ export {
   type BivariateHexTile,
   type BivariateHexResult
 } from "./bivariateHex.js";
+
+export {
+  OFFLINE_HUB_COORDS,
+  OFFLINE_REGION_POLYGONS,
+  computeOdFlowMap,
+  type OdFlowArc,
+  type OdFlowInputRow,
+  type OdFlowMapOptions,
+  type OdFlowMapResult,
+  type OdHubNode,
+  type OdProjectedPolygon,
+  type OdRegion,
+  type OdRegionBounds
+} from "./odFlowMap.js";

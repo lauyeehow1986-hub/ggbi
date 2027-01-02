@@ -7,11 +7,18 @@ import {
 } from "@ggbi/clinical";
 import {
   createLinearScale,
+  lttbDownsample,
   type GGDataRow,
   type GGPanelRect,
   type HighContrastPalette
 } from "@ggbi/core";
 import {
+  attachCanvasPointHitOverlay,
+  drawCanvasPoints,
+  type CanvasPointItem
+} from "./canvasLayer";
+import {
+  attachLegendSelection,
   attachMarkInteractivity,
   buildAreaPath,
   buildLinePath,
@@ -24,6 +31,7 @@ import {
   elSvg,
   extentOf,
   formatNum,
+  formatRoleValue,
   getHighContrastSeriesColor,
   safeNum,
   toNumericX,
@@ -157,11 +165,21 @@ function getSpiderResponseStyle(
   }
 }
 
+const LTTB_THRESHOLD = 600;
+
+function parseDashArray(dash: string): number[] {
+  if (!dash) return [];
+  return dash
+    .split(",")
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isFinite(n) && n > 0);
+}
+
 function renderVpcMode<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>,
   plotRect: GGPanelRect
 ): PanelRenderResult {
-  const { panelGroup, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const isCompact = plotRect.width < 280 || plotRect.height < 160;
   const isHC = Boolean(highContrast?.isHighContrast);
 
@@ -174,6 +192,7 @@ function renderVpcMode<TSelectionId>(
   }
 
   const parsed: ParsedVpcRow[] = [];
+  const idsByGroup = new Map<string, TSelectionId[]>();
   for (const row of rows) {
     const time = toNumericX(row.x);
     if (time === null || typeof row.y !== "number" || !Number.isFinite(row.y)) {
@@ -184,6 +203,12 @@ function renderVpcMode<TSelectionId>(
       row.color !== null && row.color !== undefined && String(row.color).trim() !== ""
         ? String(row.color).trim()
         : "All";
+    const gIds = idsByGroup.get(group);
+    if (gIds) {
+      gIds.push(row.selectionId);
+    } else {
+      idsByGroup.set(group, [row.selectionId]);
+    }
     parsed.push({ row, time, value: row.y, simulated, group });
   }
 
@@ -227,9 +252,13 @@ function renderVpcMode<TSelectionId>(
   const xScale = createLinearScale(xDomain, [plotRect.x, plotRect.x + plotRect.width]);
   const yScale = createStyledYScale(yDomain, plotRect.y + plotRect.height, plotRect.y, spec.styling);
 
+  const fmtTime = (v: number): string => formatRoleValue("x", v, 2, columnFormats?.x);
+  const fmtConc = (v: number): string => formatRoleValue("y", v, 3, columnFormats?.y);
+  const fmtSim = (v: number): string => formatRoleValue("y2", v, 3, columnFormats?.y2);
+
   drawAxesAndGrid(panelGroup, plotRect, theme, {
-    xTicks: buildNumericTicks(xScale, plotRect.width, 1),
-    yTicks: buildNumericTicks(yScale, plotRect.height, 2, ctx.columnFormats?.y),
+    xTicks: buildNumericTicks(xScale, plotRect.width, 1, columnFormats?.x),
+    yTicks: buildNumericTicks(yScale, plotRect.height, 2, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Time") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "Observed / Simulated") : undefined
   });
@@ -256,7 +285,11 @@ function renderVpcMode<TSelectionId>(
   for (const grpSummary of vpc.groups) {
     const grpColor = colorByGroup.get(grpSummary.group) ?? theme.accent;
     const grpBins = vpc.bins.filter((b) => b.group === grpSummary.group);
-    const simBins = grpBins.filter((b) => b.hasSimulated);
+    const simBinsRaw = grpBins.filter((b) => b.hasSimulated);
+    const simBins =
+      simBinsRaw.length > LTTB_THRESHOLD
+        ? lttbDownsample(simBinsRaw, (b) => b.time, (b) => b.simP50, LTTB_THRESHOLD)
+        : simBinsRaw;
 
     if (simBins.length >= 2) {
       const upper = simBins.map((b) => ({ x: xScale.scale(b.time), y: yScale.scale(b.simP95) }));
@@ -336,9 +369,13 @@ function renderVpcMode<TSelectionId>(
       );
     }
 
-    // Solid observed p50 median line
-    if (grpBins.length >= 2) {
-      const obsMedPts = grpBins.map((b) => ({ x: xScale.scale(b.time), y: yScale.scale(b.obsP50) }));
+    // Solid observed p50 median line (LTTB-downsampled when series > 600 points)
+    const obsLineBins =
+      grpBins.length > LTTB_THRESHOLD
+        ? lttbDownsample(grpBins, (b) => b.time, (b) => b.obsP50, LTTB_THRESHOLD)
+        : grpBins;
+    if (obsLineBins.length >= 2) {
+      const obsMedPts = obsLineBins.map((b) => ({ x: xScale.scale(b.time), y: yScale.scale(b.obsP50) }));
       marksGroup.appendChild(
         elSvg("path", {
           class: "ggbi-vpc-obs-p50",
@@ -352,41 +389,78 @@ function renderVpcMode<TSelectionId>(
     }
   }
 
-  // Raw observed scatter dots
+  // Raw observed scatter dots (Hybrid Canvas2D when exceeding canvasThreshold)
   const dotR = isCompact ? 2.4 : 3.2;
+  const useCanvas = parsed.length > ctx.canvasThreshold;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
+  const dotStroke = isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground;
+
   for (const p of parsed) {
     const grpColor = colorByGroup.get(p.group) ?? theme.accent;
-    const dot = elSvg("circle", {
-      class: "ggbi-vpc-dot",
-      cx: safeNum(xScale.scale(p.time)),
-      cy: safeNum(yScale.scale(p.value)),
-      r: dotR,
-      fill: grpColor,
-      stroke: isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground,
-      "stroke-width": 0.7
-    });
+    const px = safeNum(xScale.scale(p.time));
+    const py = safeNum(yScale.scale(p.value));
     const extras = [
-      { displayName: "Time", value: formatNum(p.time, 2) },
-      { displayName: "Observed", value: formatNum(p.value, 3) }
+      { displayName: columnLabels.x ?? "Time", value: fmtTime(p.time) },
+      { displayName: columnLabels.y ?? "Observed", value: fmtConc(p.value) }
     ];
     if (p.simulated !== null) {
-      extras.push({ displayName: "Simulated", value: formatNum(p.simulated, 3) });
+      extras.push({ displayName: columnLabels.y2 ?? "Simulated", value: fmtSim(p.simulated) });
     }
-    attachMarkInteractivity(dot, {
-      rowIndex: p.row.rowIndex,
-      ariaLabel: `${p.group} t=${formatNum(p.time, 2)} obs=${formatNum(p.value, 2)}`,
-      selectionId: p.row.selectionId,
-      tooltip: buildRowTooltip(p.row, columnLabels, extras),
-      callbacks,
-      theme,
-      highContrast,
-      baseOpacity: 0.78
-    });
-    marksGroup.appendChild(dot);
+    const tooltip = buildRowTooltip(p.row, columnLabels, extras);
+
+    if (useCanvas) {
+      canvasItems.push({
+        x: px,
+        y: py,
+        r: Math.max(1.8, Math.min(4.2, dotR * 0.78)),
+        fill: grpColor,
+        stroke: dotStroke,
+        opacity: 0.72,
+        rowIndex: p.row.rowIndex,
+        selectionId: p.row.selectionId,
+        tooltip
+      });
+    } else {
+      const dot = elSvg("circle", {
+        class: "ggbi-vpc-dot",
+        cx: px,
+        cy: py,
+        r: dotR,
+        fill: grpColor,
+        stroke: dotStroke,
+        "stroke-width": 0.7
+      });
+      attachMarkInteractivity(dot, {
+        rowIndex: p.row.rowIndex,
+        ariaLabel: `${p.group} t=${fmtTime(p.time)} obs=${fmtConc(p.value)}`,
+        selectionId: p.row.selectionId,
+        tooltip,
+        callbacks,
+        theme,
+        highContrast,
+        baseOpacity: 0.78
+      });
+      marksGroup.appendChild(dot);
+    }
     markCount++;
   }
 
   panelGroup.appendChild(marksGroup);
+
+  if (useCanvas) {
+    renderMode = "hybrid_canvas";
+    const c2d = ctx.ensureCanvas(canvasItems.length);
+    if (c2d) {
+      c2d.save();
+      c2d.beginPath();
+      c2d.rect(plotRect.x, plotRect.y, plotRect.width, plotRect.height);
+      c2d.clip();
+      drawCanvasPoints(c2d, canvasItems);
+      c2d.restore();
+    }
+    attachCanvasPointHitOverlay(panelGroup, plotRect, canvasItems, callbacks);
+  }
 
   drawValueDataLabels(
     panelGroup,
@@ -409,7 +483,7 @@ function renderVpcMode<TSelectionId>(
     drawSummaryBadge(panelGroup, plotRect, summaryText, "ggbi-vpc-summary-badge", theme, highContrast);
   }
 
-  // Compact legend (left-top) for sim vs obs
+  // Compact legend (left-top) for sim vs obs + clickable groups when multiple exist
   if (!isCompact && plotRect.width >= 320) {
     const lg = elSvg("g", { class: "ggbi-vpc-legend" });
     const lx = plotRect.x + 8;
@@ -438,14 +512,14 @@ function renderVpcMode<TSelectionId>(
         "Obs p50 (p5–p95)"
       )
     );
+    let nextLy = ly + 14;
     if (vpc.hasSimulated) {
-      const ly2 = ly + 14;
       lg.appendChild(
         elSvg("line", {
           x1: safeNum(lx),
-          y1: safeNum(ly2),
+          y1: safeNum(nextLy),
           x2: safeNum(lx + 18),
-          y2: safeNum(ly2),
+          y2: safeNum(nextLy),
           stroke: isHC ? (highContrast?.hyperlink ?? baseCol) : baseCol,
           "stroke-width": 1.6,
           "stroke-dasharray": "5,3"
@@ -456,7 +530,7 @@ function renderVpcMode<TSelectionId>(
           "text",
           {
             x: safeNum(lx + 22),
-            y: safeNum(ly2 + 3.5),
+            y: safeNum(nextLy + 3.5),
             fill: theme.textSecondary,
             "font-family": theme.fontFamily,
             "font-size": 9.5
@@ -464,6 +538,40 @@ function renderVpcMode<TSelectionId>(
           "Sim p50 (p5–p95 band)"
         )
       );
+      nextLy += 14;
+    }
+    if (groupNames.length > 1) {
+      let gx = lx;
+      for (const grp of groupNames.slice(0, 4)) {
+        const gLabel = truncateLabel(grp, 12);
+        const itemW = gLabel.length * 5.4 + 18;
+        if (gx + itemW > plotRect.x + plotRect.width * 0.65 && gx > lx) break;
+        const itemG = elSvg("g", { class: "ggbi-legend-item" });
+        itemG.appendChild(
+          elSvg("circle", {
+            cx: safeNum(gx + 4),
+            cy: safeNum(nextLy),
+            r: 3.2,
+            fill: colorByGroup.get(grp) ?? theme.accent
+          })
+        );
+        itemG.appendChild(
+          elSvg(
+            "text",
+            {
+              x: safeNum(gx + 10),
+              y: safeNum(nextLy + 3.2),
+              fill: theme.textSecondary,
+              "font-family": theme.fontFamily,
+              "font-size": 9
+            },
+            gLabel
+          )
+        );
+        attachLegendSelection(itemG, grp, idsByGroup.get(grp) ?? [], callbacks);
+        lg.appendChild(itemG);
+        gx += itemW;
+      }
     }
     panelGroup.appendChild(lg);
   }
@@ -477,14 +585,14 @@ function renderVpcMode<TSelectionId>(
     highContrast
   );
 
-  return { renderMode: "svg", markCount, visibleLabelCount: 1 };
+  return { renderMode, markCount, visibleLabelCount: 1 };
 }
 
 function renderSpiderMode<TSelectionId>(
   ctx: PanelRenderContext<TSelectionId>,
   plotRect: GGPanelRect
 ): PanelRenderResult {
-  const { panelGroup, rows, spec, theme, columnLabels, highContrast, callbacks, clipId } = ctx;
+  const { panelGroup, rows, spec, theme, columnLabels, columnFormats, highContrast, callbacks, clipId } = ctx;
   const isCompact = plotRect.width < 280 || plotRect.height < 160;
   const isHC = Boolean(highContrast?.isHighContrast);
 
@@ -556,9 +664,13 @@ function renderSpiderMode<TSelectionId>(
   const xScale = createLinearScale(xDomain, [plotRect.x, plotRect.x + plotRect.width]);
   const yScale = createStyledYScale(yDomain, plotRect.y + plotRect.height, plotRect.y, spec.styling);
 
+  const fmtTime = (v: number): string => formatRoleValue("x", v, 1, columnFormats?.x);
+  const fmtPct = (v: number): string =>
+    columnFormats?.y ? formatRoleValue("y", v, 1, columnFormats.y) : `${formatNum(v, 1)}%`;
+
   drawAxesAndGrid(panelGroup, plotRect, theme, {
-    xTicks: buildNumericTicks(xScale, plotRect.width, 1),
-    yTicks: buildNumericTicks(yScale, plotRect.height, 0, ctx.columnFormats?.y),
+    xTicks: buildNumericTicks(xScale, plotRect.width, 1, columnFormats?.x),
+    yTicks: buildNumericTicks(yScale, plotRect.height, 0, columnFormats?.y),
     xTitle: ctx.panelCount === 1 ? (columnLabels.x ?? "Time") : undefined,
     yTitle: ctx.panelCount === 1 ? (columnLabels.y ?? "% Change from Baseline") : undefined
   });
@@ -649,86 +761,159 @@ function renderSpiderMode<TSelectionId>(
   });
 
   const respBySubject = new Map<string, SpiderResponse>();
+  const idsByResponse = new Map<SpiderResponse, TSelectionId[]>();
+  const useCanvas = parsed.length > ctx.canvasThreshold || spider.trajectories.length > ctx.canvasThreshold;
+  let renderMode: "svg" | "hybrid_canvas" = "svg";
+  const c2d = useCanvas ? ctx.ensureCanvas(parsed.length + spider.trajectories.length) : null;
   let markCount = 0;
+
+  if (useCanvas) {
+    renderMode = "hybrid_canvas";
+  }
+
+  if (c2d) {
+    c2d.save();
+    c2d.beginPath();
+    c2d.rect(plotRect.x, plotRect.y, plotRect.width, plotRect.height);
+    c2d.clip();
+    c2d.lineJoin = "round";
+    c2d.lineCap = "round";
+    c2d.globalAlpha = isHC ? 0.95 : 0.72;
+  }
 
   for (const traj of spider.trajectories) {
     respBySubject.set(traj.subject, traj.response);
     const style = getSpiderResponseStyle(traj.response, theme.isDark, highContrast);
-    const pts = traj.points.map((pt) => ({
+    const sampled =
+      traj.points.length > LTTB_THRESHOLD
+        ? lttbDownsample(traj.points, (pt) => pt.time, (pt) => pt.pctChange, LTTB_THRESHOLD)
+        : traj.points;
+    const pts = sampled.map((pt) => ({
       x: xScale.scale(pt.time),
       y: yScale.scale(pt.pctChange)
     }));
-    const pathEl = elSvg("path", {
-      class: "ggbi-spider-trajectory",
-      "data-response": traj.response,
-      "data-subject": traj.subject,
-      d: buildLinePath(pts),
-      fill: "none",
-      stroke: style.color,
-      "stroke-width": style.width,
-      "stroke-dasharray": style.dash || undefined,
-      "stroke-linejoin": "round",
-      "stroke-linecap": "round"
-    });
-    const repRow = repRowBySubject.get(traj.subject);
-    if (repRow) {
-      attachMarkInteractivity(pathEl, {
-        rowIndex: repRow.rowIndex,
-        ariaLabel: `${traj.subject} (${traj.response}): best ${formatNum(traj.bestPctChange, 1)}%`,
-        selectionId: repRow.selectionId,
-        tooltip: {
-          items: [
-            { displayName: "Subject", value: traj.subject },
-            { displayName: "Best Response", value: traj.response },
-            { displayName: "Best % Change", value: `${formatNum(traj.bestPctChange, 1)}%` },
-            { displayName: "Last % Change", value: `${formatNum(traj.lastPctChange, 1)}%` }
-          ],
-          selectionId: repRow.selectionId
-        },
-        callbacks,
-        theme,
-        highContrast,
-        baseOpacity: 0.85
+
+    if (useCanvas) {
+      if (c2d && pts.length >= 2) {
+        c2d.strokeStyle = style.color;
+        c2d.lineWidth = style.width;
+        c2d.setLineDash(parseDashArray(style.dash));
+        c2d.beginPath();
+        c2d.moveTo(safeNum(pts[0].x), safeNum(pts[0].y));
+        for (let i = 1; i < pts.length; i++) {
+          c2d.lineTo(safeNum(pts[i].x), safeNum(pts[i].y));
+        }
+        c2d.stroke();
+      }
+    } else {
+      const pathEl = elSvg("path", {
+        class: "ggbi-spider-trajectory",
+        "data-response": traj.response,
+        "data-subject": traj.subject,
+        d: buildLinePath(pts),
+        fill: "none",
+        stroke: style.color,
+        "stroke-width": style.width,
+        "stroke-dasharray": style.dash || undefined,
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
       });
+      const repRow = repRowBySubject.get(traj.subject);
+      if (repRow) {
+        attachMarkInteractivity(pathEl, {
+          rowIndex: repRow.rowIndex,
+          ariaLabel: `${traj.subject} (${traj.response}): best ${formatNum(traj.bestPctChange, 1)}%`,
+          selectionId: repRow.selectionId,
+          tooltip: {
+            items: [
+              { displayName: "Subject", value: traj.subject },
+              { displayName: "Best Response", value: traj.response },
+              { displayName: "Best % Change", value: fmtPct(traj.bestPctChange) },
+              { displayName: "Last % Change", value: fmtPct(traj.lastPctChange) }
+            ],
+            selectionId: repRow.selectionId
+          },
+          callbacks,
+          theme,
+          highContrast,
+          baseOpacity: 0.85
+        });
+      }
+      marksGroup.appendChild(pathEl);
     }
-    marksGroup.appendChild(pathEl);
     markCount++;
   }
 
   // Interactive observation dots
   const dotR = isCompact ? 2.2 : 3.0;
+  const dotStroke = isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground;
+  const canvasItems: CanvasPointItem<TSelectionId>[] = [];
   for (const p of parsed) {
     const resp = respBySubject.get(p.subject) ?? "SD";
+    const respIds = idsByResponse.get(resp);
+    if (respIds) {
+      respIds.push(p.row.selectionId);
+    } else {
+      idsByResponse.set(resp, [p.row.selectionId]);
+    }
     const style = getSpiderResponseStyle(resp, theme.isDark, highContrast);
-    const dot = elSvg("circle", {
-      class: "ggbi-spider-point",
-      "data-response": resp,
-      cx: safeNum(xScale.scale(p.time)),
-      cy: safeNum(yScale.scale(p.pctChange)),
-      r: dotR,
-      fill: style.color,
-      stroke: isHC ? (highContrast?.background ?? "#000000") : theme.panelBackground,
-      "stroke-width": 0.7
-    });
-    attachMarkInteractivity(dot, {
-      rowIndex: p.row.rowIndex,
-      ariaLabel: `${p.subject} t=${formatNum(p.time, 1)} ${formatNum(p.pctChange, 1)}% (${resp})`,
-      selectionId: p.row.selectionId,
-      tooltip: buildRowTooltip(p.row, columnLabels, [
-        { displayName: "Subject", value: p.subject },
-        { displayName: "Best Response", value: resp },
-        { displayName: "% Change", value: `${formatNum(p.pctChange, 1)}%` }
-      ]),
-      callbacks,
-      theme,
-      highContrast,
-      baseOpacity: 0.9
-    });
-    marksGroup.appendChild(dot);
+    const px = safeNum(xScale.scale(p.time));
+    const py = safeNum(yScale.scale(p.pctChange));
+    const tooltip = buildRowTooltip(p.row, columnLabels, [
+      { displayName: "Subject", value: p.subject },
+      { displayName: "Best Response", value: resp },
+      { displayName: columnLabels.x ?? "Time", value: fmtTime(p.time) },
+      { displayName: columnLabels.y ?? "% Change", value: fmtPct(p.pctChange) }
+    ]);
+
+    if (useCanvas) {
+      canvasItems.push({
+        x: px,
+        y: py,
+        r: Math.max(1.6, Math.min(3.8, dotR * 0.78)),
+        fill: style.color,
+        stroke: dotStroke,
+        opacity: 0.82,
+        rowIndex: p.row.rowIndex,
+        selectionId: p.row.selectionId,
+        tooltip
+      });
+    } else {
+      const dot = elSvg("circle", {
+        class: "ggbi-spider-point",
+        "data-response": resp,
+        cx: px,
+        cy: py,
+        r: dotR,
+        fill: style.color,
+        stroke: dotStroke,
+        "stroke-width": 0.7
+      });
+      attachMarkInteractivity(dot, {
+        rowIndex: p.row.rowIndex,
+        ariaLabel: `${p.subject} t=${fmtTime(p.time)} ${fmtPct(p.pctChange)} (${resp})`,
+        selectionId: p.row.selectionId,
+        tooltip,
+        callbacks,
+        theme,
+        highContrast,
+        baseOpacity: 0.9
+      });
+      marksGroup.appendChild(dot);
+    }
     markCount++;
   }
 
   panelGroup.appendChild(marksGroup);
+
+  if (useCanvas) {
+    if (c2d) {
+      c2d.setLineDash([]);
+      drawCanvasPoints(c2d, canvasItems);
+      c2d.restore();
+    }
+    attachCanvasPointHitOverlay(panelGroup, plotRect, canvasItems, callbacks);
+  }
 
   drawValueDataLabels(
     panelGroup,
@@ -752,7 +937,7 @@ function renderSpiderMode<TSelectionId>(
   const summaryText = `n=${spider.summary.nSubjects} | ORR: ${formatNum(spider.summary.orrPct, 1)}% | PD: ${formatNum(spider.summary.pdPct, 1)}%`;
   drawSummaryBadge(panelGroup, plotRect, summaryText, "ggbi-spider-summary-badge", theme, highContrast);
 
-  // Compact CR/PR/SD/PD legend
+  // Compact clickable CR/PR/SD/PD legend
   if (!isCompact && plotRect.width >= 320) {
     const items: SpiderResponse[] = ["CR", "PR", "SD", "PD"];
     const lg = elSvg("g", { class: "ggbi-spider-legend" });
@@ -760,7 +945,8 @@ function renderSpiderMode<TSelectionId>(
     const ly = plotRect.y + 12;
     for (const r of items) {
       const st = getSpiderResponseStyle(r, theme.isDark, highContrast);
-      lg.appendChild(
+      const itemG = elSvg("g", { class: "ggbi-legend-item" });
+      itemG.appendChild(
         elSvg("line", {
           x1: safeNum(lx),
           y1: safeNum(ly),
@@ -772,7 +958,7 @@ function renderSpiderMode<TSelectionId>(
         })
       );
       const count = spider.summary.responseCounts[r];
-      lg.appendChild(
+      itemG.appendChild(
         elSvg(
           "text",
           {
@@ -785,6 +971,8 @@ function renderSpiderMode<TSelectionId>(
           `${r}(${count})`
         )
       );
+      attachLegendSelection(itemG, r, idsByResponse.get(r) ?? [], callbacks);
+      lg.appendChild(itemG);
       lx += 48;
     }
     panelGroup.appendChild(lg);
@@ -799,7 +987,7 @@ function renderSpiderMode<TSelectionId>(
     highContrast
   );
 
-  return { renderMode: "svg", markCount, visibleLabelCount: 1 };
+  return { renderMode, markCount, visibleLabelCount: 1 };
 }
 
 export function renderPkpdVpcSpider<TSelectionId>(

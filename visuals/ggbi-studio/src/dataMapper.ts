@@ -1,4 +1,4 @@
-import type { GGDataRow } from "@ggbi/core";
+import type { GGDataRow, GGPreset } from "@ggbi/core";
 import powerbi from "powerbi-visuals-api";
 import { formatPbiValue } from "./renderers/svgHelpers";
 import type { GGColumnFormats, GGColumnLabels } from "./renderers/types";
@@ -18,6 +18,7 @@ export interface MappedDataView {
   columnFormats: GGColumnFormats;
   isSegmented: boolean;
   totalRows: number;
+  wideSource?: boolean;
 }
 
 export interface FilterTargetSpec {
@@ -50,6 +51,7 @@ interface RoleColumnIndices {
   facetRow: number;
   facetCol: number;
   tooltips: number[];
+  features: number[];
 }
 
 interface SegmentWithMergeIndex {
@@ -68,8 +70,9 @@ function getLastMergeIndex(dataView: DataView): number | undefined {
   return undefined;
 }
 
-function buildColumnSignature(columns: DataViewMetadataColumn[]): string {
-  return columns
+function buildColumnSignature(columns: DataViewMetadataColumn[], preset?: GGPreset): string {
+  const hasFeatures = columns.some((col) => Boolean(col.roles?.["features"]));
+  const base = columns
     .map((col) => {
       const roles = col.roles
         ? Object.keys(col.roles)
@@ -80,6 +83,7 @@ function buildColumnSignature(columns: DataViewMetadataColumn[]): string {
       return `${col.queryName ?? col.displayName ?? ""}:${roles}`;
     })
     .join("|");
+  return hasFeatures && preset ? `${base}#wide:${preset}` : base;
 }
 
 function indexColumns(columns: DataViewMetadataColumn[]): {
@@ -97,7 +101,8 @@ function indexColumns(columns: DataViewMetadataColumn[]): {
     labelPriority: -1,
     facetRow: -1,
     facetCol: -1,
-    tooltips: []
+    tooltips: [],
+    features: []
   };
   const labels: GGColumnLabels = {};
   const formats: GGColumnFormats = {};
@@ -153,6 +158,9 @@ function indexColumns(columns: DataViewMetadataColumn[]): {
     }
     if (roles["tooltips"]) {
       indices.tooltips.push(i);
+    }
+    if (roles["features"]) {
+      indices.features.push(i);
     }
   }
 
@@ -354,18 +362,103 @@ export function createEmptyDataCache(): DataCache {
   };
 }
 
+function unpivotWideRow(
+  rawRow: DataViewTableRow,
+  columns: DataViewMetadataColumn[],
+  indices: RoleColumnIndices,
+  baseRow: GGDataRow<ISelectionId>,
+  globalRowStart: number,
+  preset?: GGPreset
+): GGDataRow<ISelectionId>[] {
+  const out: GGDataRow<ISelectionId>[] = [];
+  const isTimeSeriesWide = preset === "multi_axis_strip";
+  const obsLabel =
+    baseRow.label ??
+    (baseRow.y2Label && baseRow.y2Label.trim() !== "" ? baseRow.y2Label : null) ??
+    (baseRow.x !== null && baseRow.x !== undefined && String(baseRow.x).trim() !== ""
+      ? String(baseRow.x)
+      : `Row ${baseRow.rowIndex + 1}`);
+
+  for (let f = 0; f < indices.features.length; f++) {
+    const colIdx = indices.features[f];
+    const col = columns[colIdx];
+    const colName = col?.displayName ?? col?.queryName ?? `Feature ${f + 1}`;
+    const yVal = toFiniteNumber(rawRow[colIdx]);
+    if (yVal === null) {
+      continue;
+    }
+    const fmt = typeof col?.format === "string" && col.format.trim().length > 0 ? col.format : undefined;
+    const extras = baseRow.tooltipExtras.slice();
+    extras.push({ displayName: colName, value: formatTooltipValue(rawRow[colIdx], fmt) });
+
+    if (isTimeSeriesWide) {
+      out.push({
+        ...baseRow,
+        rowIndex: globalRowStart + out.length,
+        color: colName,
+        y: yVal,
+        label: baseRow.label ?? colName,
+        tooltipExtras: extras
+      });
+    } else {
+      out.push({
+        ...baseRow,
+        rowIndex: globalRowStart + out.length,
+        x: colName,
+        y: yVal,
+        label: obsLabel,
+        tooltipExtras: extras
+      });
+    }
+  }
+  return out;
+}
+
+function shouldUnpivotWide(indices: RoleColumnIndices): boolean {
+  return indices.features.length >= 2 || (indices.features.length >= 1 && indices.y === -1);
+}
+
 export function mapDataViewToRows(
   dataView: DataView,
   host: IVisualHost,
-  prevCache?: DataCache
+  prevCache?: DataCache,
+  preset?: GGPreset
 ): MapDataViewResult {
   const table = dataView?.table;
   const columns = table?.columns ?? [];
   const rawRows = table?.rows ?? [];
   const isSegmented = Boolean(dataView?.metadata?.segment);
   const rawLastMergeIndex = getLastMergeIndex(dataView);
-  const columnSignature = buildColumnSignature(columns);
+  const columnSignature = buildColumnSignature(columns, preset);
   const { indices, labels, formats } = indexColumns(columns);
+  const wideActive = shouldUnpivotWide(indices);
+  if (wideActive) {
+    if (preset === "multi_axis_strip") {
+      labels.color = labels.color ?? "Series";
+      labels.y = labels.y ?? "Value";
+    } else {
+      labels.x = labels.x ?? "Feature";
+      labels.y = labels.y ?? "Value";
+      labels.label = labels.label ?? "Observation";
+    }
+  }
+
+  const pushMappedRow = (
+    target: GGDataRow<ISelectionId>[],
+    rawRow: DataViewTableRow,
+    localIdx: number,
+    baseGlobalIdx: number
+  ): void => {
+    const baseRow = mapSingleRow(rawRow, columns, indices, table!, host, localIdx, baseGlobalIdx);
+    if (wideActive) {
+      const expanded = unpivotWideRow(rawRow, columns, indices, baseRow, target.length, preset);
+      for (let e = 0; e < expanded.length; e++) {
+        target.push(expanded[e]);
+      }
+    } else {
+      target.push(baseRow);
+    }
+  };
 
   const canContinueCache =
     Boolean(prevCache) &&
@@ -388,7 +481,7 @@ export function mapDataViewToRows(
         if (!Array.isArray(rawRow)) {
           continue;
         }
-        mergedRows.push(mapSingleRow(rawRow, columns, indices, table!, host, i, i));
+        pushMappedRow(mergedRows, rawRow, i, i);
       }
       nextLastMergeIndex = rawRows.length - 1;
     } else if (rawLastMergeIndex > prevCache.lastMergeIndex) {
@@ -398,8 +491,7 @@ export function mapDataViewToRows(
         if (!Array.isArray(rawRow)) {
           continue;
         }
-        const globalIndex = mergedRows.length;
-        mergedRows.push(mapSingleRow(rawRow, columns, indices, table!, host, i, globalIndex));
+        pushMappedRow(mergedRows, rawRow, i, mergedRows.length);
       }
       nextLastMergeIndex = Math.max(rawLastMergeIndex, mergedRows.length - 1);
     } else {
@@ -414,7 +506,7 @@ export function mapDataViewToRows(
         if (!Array.isArray(rawRow)) {
           continue;
         }
-        mergedRows.push(mapSingleRow(rawRow, columns, indices, table, host, i, i));
+        pushMappedRow(mergedRows, rawRow, i, i);
       }
     }
     nextLastMergeIndex =
@@ -438,6 +530,7 @@ export function mapDataViewToRows(
     columnFormats: formats,
     isSegmented,
     totalRows: mergedRows.length,
+    wideSource: wideActive,
     cache
   };
 }

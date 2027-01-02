@@ -4,6 +4,7 @@ import {
   DEFAULT_GG_ANALYTICS_CONFIG,
   DEFAULT_GG_CLINICAL_CONFIG,
   DEFAULT_GG_CLINICAL_V4_CONFIG,
+  DEFAULT_GG_ENG_V9_CONFIG,
   DEFAULT_GG_ESG_OPS_V8_CONFIG,
   DEFAULT_GG_FINANCE_V5_CONFIG,
   DEFAULT_GG_MLOPS_V6_CONFIG,
@@ -19,6 +20,7 @@ import {
   type GGCategorySort,
   type GGClinicalConfig,
   type GGClinicalV4Config,
+  type GGEngV9Config,
   type GGEsgOpsV8Config,
   type GGFacetConfig,
   type GGFinanceV5Config,
@@ -129,7 +131,22 @@ const VALID_PRESETS: ReadonlySet<GGPreset> = new Set<GGPreset>([
   "edish_hys_law",
   "epi_curve_rt",
   "splom_pairs",
-  "bode_nyquist_freq"
+  "bode_nyquist_freq",
+  "multi_axis_strip",
+  "smith_chart",
+  "od_flow_map",
+  "doe_effects_rsm"
+]);
+
+const VALID_OD_REGIONS: ReadonlySet<GGEngV9Config["odRegion"]> = new Set([
+  "world",
+  "us",
+  "europe",
+  "apac"
+]);
+const VALID_DOE_MODES: ReadonlySet<GGEngV9Config["doeMode"]> = new Set([
+  "half_normal",
+  "rsm_contour"
 ]);
 
 const VALID_LOAD_MODES: ReadonlySet<GGEsgOpsV8Config["loadMode"]> = new Set([
@@ -473,7 +490,11 @@ export class ChartConfigCard extends FormattingSettingsCard {
       { value: "edish_hys_law", displayName: "77. [Clinical v8] FDA eDISH / Hy's Law (DILI)" },
       { value: "epi_curve_rt", displayName: "78. [Clinical v8] Epi Curve + Instantaneous Rt" },
       { value: "splom_pairs", displayName: "79. [Analytics v8] Scatterplot Matrix (SPLOM)" },
-      { value: "bode_nyquist_freq", displayName: "80. [Engineering v8] Bode & Nyquist Response" }
+      { value: "bode_nyquist_freq", displayName: "80. [Engineering v8] Bode & Nyquist Response" },
+      { value: "multi_axis_strip", displayName: "81. [Engineering v9] Multi-Y-Axis Telemetry Strip" },
+      { value: "smith_chart", displayName: "82. [Engineering v9] RF Impedance Smith Chart" },
+      { value: "od_flow_map", displayName: "83. [Geo v9] Offline OD Flow Arc Map" },
+      { value: "doe_effects_rsm", displayName: "84. [SPC v9] DOE Half-Normal & RSM Contour" }
     ],
     value: { value: "scatter_repel", displayName: "Scatter / Volcano (ggrepel)" }
   });
@@ -1681,6 +1702,66 @@ export class EsgOpsV8ConfigCard extends FormattingSettingsCard {
   ];
 }
 
+export class EngV9ConfigCard extends FormattingSettingsCard {
+  smithZ0 = new formattingSettings.NumUpDown({
+    name: "smithZ0",
+    displayName: "Smith Characteristic Z₀ (Ω)",
+    value: DEFAULT_GG_ENG_V9_CONFIG.smithZ0
+  });
+  smithShowVswr = new formattingSettings.ToggleSwitch({
+    name: "smithShowVswr",
+    displayName: "Show VSWR Circles (1.5/2/3)",
+    value: DEFAULT_GG_ENG_V9_CONFIG.smithShowVswr
+  });
+  odRegion = new formattingSettings.ItemDropdown({
+    name: "odRegion",
+    displayName: "OD Flow Region",
+    items: [
+      { value: "world", displayName: "World" },
+      { value: "us", displayName: "United States" },
+      { value: "europe", displayName: "Europe" },
+      { value: "apac", displayName: "Asia-Pacific" }
+    ],
+    value: { value: "world", displayName: "World" }
+  });
+  odTopN = new formattingSettings.NumUpDown({
+    name: "odTopN",
+    displayName: "OD Top N Corridors",
+    value: DEFAULT_GG_ENG_V9_CONFIG.odTopN
+  });
+  doeMode = new formattingSettings.ItemDropdown({
+    name: "doeMode",
+    displayName: "DOE / RSM Mode",
+    items: [
+      { value: "half_normal", displayName: "Half-Normal Effects (Lenth)" },
+      { value: "rsm_contour", displayName: "RSM Quadratic Contour" }
+    ],
+    value: { value: "half_normal", displayName: "Half-Normal Effects (Lenth)" }
+  });
+  doeAlpha = new formattingSettings.NumUpDown({
+    name: "doeAlpha",
+    displayName: "Lenth Significance (α)",
+    value: DEFAULT_GG_ENG_V9_CONFIG.doeAlpha
+  });
+  stripMaxAxes = new formattingSettings.NumUpDown({
+    name: "stripMaxAxes",
+    displayName: "Strip Max Y-Axes (2–4)",
+    value: DEFAULT_GG_ENG_V9_CONFIG.stripMaxAxes
+  });
+
+  name = "engV9";
+  displayName = "Engineering, Geo & DOE (v9)";
+  slices: Array<FormattingSettingsSlice> = [
+    this.smithZ0,
+    this.smithShowVswr,
+    this.odRegion,
+    this.odTopN,
+    this.doeMode,
+    this.doeAlpha,
+    this.stripMaxAxes
+  ];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   chartConfigCard = new ChartConfigCard();
   axisStylingCard = new AxisStylingCard();
@@ -1700,6 +1781,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
   mlopsV6ConfigCard = new MlopsV6ConfigCard();
   surveyEconV7ConfigCard = new SurveyEconV7ConfigCard();
   esgOpsV8ConfigCard = new EsgOpsV8ConfigCard();
+  engV9ConfigCard = new EngV9ConfigCard();
   accessibilityConfigCard = new AccessibilityConfigCard();
   dataReductionCard = new DataReductionCard();
 
@@ -1722,6 +1804,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.mlopsV6ConfigCard,
     this.surveyEconV7ConfigCard,
     this.esgOpsV8ConfigCard,
+    this.engV9ConfigCard,
     this.accessibilityConfigCard,
     this.dataReductionCard
   ];
@@ -1846,6 +1929,12 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "splom_pairs",
       "bode_nyquist_freq"
     ]);
+    const engV9Presets = new Set<GGPreset>([
+      "multi_axis_strip",
+      "smith_chart",
+      "od_flow_map",
+      "doe_effects_rsm"
+    ]);
 
     this.chartConfigCard.visible = true;
     this.axisStylingCard.visible = true;
@@ -1868,6 +1957,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     this.mlopsV6ConfigCard.visible = mlopsV6Presets.has(preset);
     this.surveyEconV7ConfigCard.visible = surveyEconV7Presets.has(preset);
     this.esgOpsV8ConfigCard.visible = esgOpsV8Presets.has(preset);
+    this.engV9ConfigCard.visible = engV9Presets.has(preset);
   }
 
   /**
@@ -1964,6 +2054,11 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
       "Visual_Esg_Ops_V8",
       "ESG, HR & Engineering (v8)"
     );
+    this.engV9ConfigCard.displayName = resolveLocalizedLabel(
+      localizationManager,
+      "Visual_Eng_V9",
+      "Engineering, Geo & DOE (v9)"
+    );
     this.accessibilityConfigCard.displayName = resolveLocalizedLabel(
       localizationManager,
       "Visual_Accessibility",
@@ -1994,6 +2089,7 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
   const mlopsV6 = model.mlopsV6ConfigCard;
   const surveyEconV7 = model.surveyEconV7ConfigCard;
   const esgOpsV8 = model.esgOpsV8ConfigCard;
+  const engV9 = model.engV9ConfigCard;
   const axisStyling = model.axisStylingCard;
   const dataColors = model.dataColorsCard;
   const a11y = model.accessibilityConfigCard;
@@ -2447,6 +2543,43 @@ export function toGGSpec(model: VisualFormattingSettingsModel): GGSpec {
           3,
           21
         )
+      )
+    },
+    engV9: {
+      smithZ0: clampNumber(
+        engV9.smithZ0.value,
+        DEFAULT_GG_ENG_V9_CONFIG.smithZ0,
+        1,
+        1000
+      ),
+      smithShowVswr: Boolean(engV9.smithShowVswr.value),
+      odRegion: asEnum(
+        engV9.odRegion.value?.value,
+        VALID_OD_REGIONS,
+        DEFAULT_GG_ENG_V9_CONFIG.odRegion
+      ),
+      odTopN: clampInt(
+        engV9.odTopN.value,
+        DEFAULT_GG_ENG_V9_CONFIG.odTopN,
+        5,
+        200
+      ),
+      doeMode: asEnum(
+        engV9.doeMode.value?.value,
+        VALID_DOE_MODES,
+        DEFAULT_GG_ENG_V9_CONFIG.doeMode
+      ),
+      doeAlpha: clampNumber(
+        engV9.doeAlpha.value,
+        DEFAULT_GG_ENG_V9_CONFIG.doeAlpha,
+        0.001,
+        0.25
+      ),
+      stripMaxAxes: clampInt(
+        engV9.stripMaxAxes.value,
+        DEFAULT_GG_ENG_V9_CONFIG.stripMaxAxes,
+        2,
+        4
       )
     },
     styling: {
